@@ -1,0 +1,3 @@
+Davflare authenticated acceptance test V1.0
+Run requested after repository secret configuration, 2026-12-15.
+Only isolated synthetic test files; no business data.
