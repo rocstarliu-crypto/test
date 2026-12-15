@@ -1,0 +1,154 @@
+name: EIA cloud API and MCP test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/eia-cloud-test.yml'
+      - '云盘读写测试/run-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: eia-cloud-test
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test HTTPS, API and MCP without exposing private data
+        env:
+          DAVFLARE_API_KEY: ${{ secrets.DAVFLARE_API_KEY }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, sys, json, base64, hashlib, urllib.request, urllib.parse, urllib.error
+          base = 'https://files.eia-ai.com'
+          original = 'https://llm-handoff-91db3400da.pages.dev'
+          secret = os.environ.get('DAVFLARE_API_KEY', '')
+          folder = 'LLM-Test/github-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'] + '/'
+          results = []
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def check(name, fn):
+              try:
+                  fn()
+                  results.append((name, 'PASS', 'verified'))
+                  print(name + ': PASS')
+                  return True
+              except Exception as e:
+                  reason = ('HTTP ' + str(e.code)) if isinstance(e, urllib.error.HTTPError) else type(e).__name__
+                  results.append((name, 'FAIL', reason))
+                  print(name + ': FAIL (' + reason + ')')
+                  return False
+          def skip(name, reason='prerequisite not passed'):
+              results.append((name, 'BLOCKED', reason))
+              print(name + ': BLOCKED (' + reason + ')')
+          def req(endpoint, method='GET', data=None, params=None, auth=True, extra=None, origin=base):
+              url = origin + endpoint + ('?' + urllib.parse.urlencode(params) if params else '')
+              headers = {'User-Agent':'EIA-cloud-test/1.0'}
+              if auth:
+                  if not secret or origin != base:
+                      raise RuntimeError('authentication unavailable')
+                  headers['X-Api-Key'] = secret
+              if extra:
+                  headers.update(extra)
+              if isinstance(data, dict):
+                  headers['Content-Type'] = 'application/json'
+                  data = json.dumps(data).encode()
+              with opener.open(urllib.request.Request(url, data=data, headers=headers, method=method), timeout=15) as r:
+                  return r.status, r.read(2*1024*1024+1)
+          def ensure(flag):
+              if not flag: raise ValueError('verification mismatch')
+          def probe(origin):
+              try:
+                  code, _ = req('/api/list', auth=False, origin=origin)
+              except urllib.error.HTTPError as e:
+                  code = e.code
+              print('Anonymous endpoint HTTP status: ' + str(code))
+              ensure(code in (401, 403))
+          reachable = check('Custom domain HTTPS and anonymous denial', lambda:probe(base))
+          check('Pages domain HTTPS and anonymous denial', lambda:probe(original))
+          api_names = ['API authenticated list', 'API mkdir', 'API upload', 'API download SHA256', 'API edit overwrite', 'API edited download SHA256']
+          mcp_names = ['MCP initialize', 'MCP tools/list', 'MCP list', 'MCP upload', 'MCP download SHA256']
+          def jreq(*a, **kw):
+              status, body = req(*a, **kw)
+              return status, json.loads(body)
+          def list_api():
+              s, r = jreq('/api/list', params={'path':''})
+              ensure(s == 200 and isinstance(r.get('items'), list))
+          def mkdir():
+              s, r = jreq('/api/mkdir', 'POST', {'path':folder})
+              ensure(s == 201 and r.get('created') is True)
+          name = 'api-test.txt'
+          first = b'EIA GitHub Actions API test V1.0\n'
+          edited = b'EIA GitHub Actions API edited V1.1\n'
+          def upload(content, overwrite=False):
+              p = {'path':folder}
+              if overwrite: p['overwrite']='1'
+              s, r = jreq('/api/upload','POST',content,p,extra={'X-File-Name':name,'Content-Type':'application/octet-stream'})
+              ensure(s == 201 and r.get('key') == folder+name and r.get('size') == len(content))
+              if overwrite: ensure(r.get('overwritten') is True)
+          def download(expected):
+              s, b = req('/api/download',params={'path':folder+name})
+              ensure(s == 200 and hashlib.sha256(b).digest() == hashlib.sha256(expected).digest())
+          rpc_id = 0
+          def rpc(method, params):
+              global rpc_id
+              rpc_id += 1
+              s,b = req('/mcp','POST',{'jsonrpc':'2.0','id':rpc_id,'method':method,'params':params},extra={'Accept':'application/json, text/event-stream'})
+              ensure(s == 200)
+              try:
+                  data = json.loads(b)
+              except ValueError:
+                  lines = [x[6:] for x in b.decode().splitlines() if x.startswith('data: ')]
+                  data = next(json.loads(x) for x in lines if json.loads(x).get('id') == rpc_id)
+              ensure(data.get('id') == rpc_id and 'error' not in data and isinstance(data.get('result'),dict))
+              return data['result']
+          def init():
+              ensure(bool(rpc('initialize',{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'EIA-test','version':'1.0'}}).get('protocolVersion')))
+          def tools():
+              names = {t['name'] for t in rpc('tools/list',{}).get('tools',[])}
+              ensure({'list','mkdir','upload','download'}.issubset(names))
+          def call(name,args):
+              r=rpc('tools/call',{'name':name,'arguments':args})
+              ensure(not r.get('isError'))
+              return json.loads(r['content'][0]['text'])
+          mcp_bytes = b'EIA GitHub Actions MCP test V1.0\n'
+          def mcp_list():
+              r=call('list',{'path':folder})
+              ensure(isinstance(r.get('items'),list))
+          def mcp_upload():
+              r=call('upload',{'path':folder,'name':'mcp-test.txt','content':mcp_bytes.decode()})
+              ensure(r.get('key') == folder+'mcp-test.txt')
+          def mcp_download():
+              r=call('download',{'path':folder+'mcp-test.txt'})
+              b=base64.b64decode(r['content']) if r.get('encoding')=='base64' else r['content'].encode()
+              ensure(hashlib.sha256(b).digest()==hashlib.sha256(mcp_bytes).digest())
+          if not secret:
+              for n in api_names+mcp_names: skip(n,'DAVFLARE_API_KEY not configured')
+          elif not reachable:
+              for n in api_names+mcp_names: skip(n,'custom domain security probe failed')
+          else:
+              a=check(api_names[0],list_api)
+              created=check(api_names[1],mkdir) if a else False
+              if not a: skip(api_names[1])
+              ok=created
+              for n,fn in zip(api_names[2:],[lambda:upload(first),lambda:download(first),lambda:upload(edited,True),lambda:download(edited)]):
+                  if ok: ok=check(n,fn)
+                  else: skip(n)
+              m=check(mcp_names[0],init)
+              if m: m=check(mcp_names[1],tools)
+              else: skip(mcp_names[1])
+              m=m and created
+              for n,fn in zip(mcp_names[2:],[mcp_list,mcp_upload,mcp_download]):
+                  if m: m=check(n,fn)
+                  else: skip(n)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:
+              f.write('# EIA cloud acceptance test V1.0\n\n| Test | Result | Detail |\n|---|---|---|\n')
+              for n,s,d in results: f.write(f'| {n} | {s} | {d} |\n')
+              f.write('\nOnly synthetic test files; no secret or business directory listing is logged.\n')
+          sys.exit(0 if all(s=='PASS' for _,s,_ in results) else 1)
+          PY
