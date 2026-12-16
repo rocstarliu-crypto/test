@@ -1,0 +1,12 @@
+PASS embedded original examples, project and offline Excel library byte-identical; all 4 CSP hashes valid
+PASS eight unaffected result views: rendered table HTML byte-identical
+PASS seven recalculated case-2 individual unit balances [{"name":"氯化","in":7617.254123284642,"out":7617.254123284642,"diff":0},{"name":"精馏Ⅰ","in":5729.294693851908,"out":5729.294693851908,"diff":0},{"name":"水解","in":4130.39837665078,"out":4130.39837665078,"diff":0},{"name":"纯碱中和","in":18388.103477706216,"out":18388.103477706216,"diff":0},{"name":"水洗分层","in":22061.1331020374,"out":22061.1331020374,"diff":0},{"name":"精馏Ⅱ","in":2683.6021252826886,"out":2683.602125282688,"diff":4.547473508864641e-13},{"name":"灌装","in":2520.014642713318,"out":2520.014642713318,"diff":0}]
+Case 2 water total 17522.62031571107 17522.62031571108
+Case 2 elements: missing composition message true
+PASS case-2 JSON round trip via stored project data
+PASS unchanged original project/example 示例装置 183.93486654356218 183.9348665435622 false
+PASS unchanged original project/example 乙酸乙酯生产线（示例） 1270 1270.0000000000002 false
+PASS unchanged original project/example 聚合氯化铝生产线（盐酸-氢氧化铝法，示例） 20386.590000000004 20386.59 false
+PASS unchanged original project/example 验收 · 100 t 母液分离 100 100 false
+PASS unchanged original project/example 验收 · 110 t 母液分离 110 110 false
+PASS unchanged original project/example 对氯氯苄联产对氯苯甲醛 30364.7 30364.7 false

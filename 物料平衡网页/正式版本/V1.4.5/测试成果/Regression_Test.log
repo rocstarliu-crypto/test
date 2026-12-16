@@ -1,0 +1,16 @@
+PASS Same-data full numerical and flow ledger: exact V1.4.4 comparison
+PASS All 7 unit balances original and 30364.7 terminal mass
+[{"key":"u9lcxy:oawmny|cb","stream":"u9lcxy:oawmny","sid":"cb","label":"P1 对氯氯苄产品 / 对氯氯苄（纯组分）","v":2000,"goal":2000,"actual":2000},{"key":"uadbe4:obtyhk|ald","stream":"uadbe4:obtyhk","sid":"ald","label":"P2 对氯苯甲醛产品 / 对氯苯甲醛（纯组分）","v":2950.375082119093,"goal":2500,"actual":2499.9999999999995}] {"input":26798.72032908582,"output":26798.72032908582,"diff":0}
+PASS Case 2 2000 / 2500, actual forward run, source untouched
+{"input":30757.620157797057,"output":30757.620157797057,"diff":0}
+PASS Independent inverse case 1: 2000 / 3000
+PASS Invalid conflicting duplicate target rejected, source unchanged
+PASS Event-driven result default, prefill, preview not applied
+PASS Apply from preview modal atomically; undo returns exact original ledger
+PASS Selection draft permits main-first edit without clipping or changing actual data
+K changed 0.8610639166365675 gross 3500
+PASS K change controls actual gross; manual changes reverse K
+shortages [{"rid":"rapmz2","sid":"cl2","need":3161.0434782608695,"available":2608.898846367867,"gap":552.1446318930025,"remainingNeed":3168.452173913043,"remainingGap":559.5533275451762,"base":4400,"conversion":0.64,"nu":2,"nuKey":1,"ratio":1.1225296442687747}]
+PASS Shortage numeric diagnostics / downstream block / not incorrectly stoich imbalance
+PASS Restore automatic and inverse pure quantity update
+ALL PASS
