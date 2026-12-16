@@ -1,0 +1,48 @@
+PASS embedded libraries, project and sample data unchanged; CSP hashes valid
+PASS original same-data entire solver result identical
+氯化 feed 8541.89 8541.890000000001 -1.8189894035458565e-12
+氯化 deduct 8541.89 8541.89 0
+氯化 split 6398.313565217392 6398.313565217392 0
+氯化 unit 8541.89 8541.89 0
+精馏Ⅰ feed 6398.313565217392 6398.313565217392 0
+精馏Ⅰ deduct 6398.313565217392 6398.313565217392 0
+精馏Ⅰ split 6377.040000000001 6377.040000000002 -9.094947017729282e-13
+精馏Ⅰ unit 6398.313565217392 6398.313565217393 -9.094947017729282e-13
+水解 feed 4872.680000000001 4872.680000000001 0
+水解 deduct 4872.68 4872.68 0
+水解 split 4872.68 4872.68 0
+水解 unit 4872.680000000001 4872.68 9.094947017729282e-13
+纯碱中和 feed 21695.49 21695.490000000005 -3.637978807091713e-12
+纯碱中和 deduct 21695.49 21695.49 0
+纯碱中和 split 20719.738686434783 20719.738686434783 0
+纯碱中和 unit 21695.49 21695.49 0
+水洗分层 feed 25219.738686434783 25219.738686434786 -3.637978807091713e-12
+水洗分层 deduct 25219.738686434786 25219.738686434786 0
+水洗分层 split 25219.738686434786 25219.738686434786 0
+水洗分层 unit 25219.738686434783 25219.738686434786 -3.637978807091713e-12
+精馏Ⅱ feed 3165.0895893969414 3165.0895893969414 0
+精馏Ⅱ deduct 3165.0895893969414 3165.089589396942 -4.547473508864641e-13
+精馏Ⅱ split 3149.250727200957 3149.2507272009566 4.547473508864641e-13
+精馏Ⅱ unit 3165.0895893969414 3165.0895893969414 0
+灌装 feed 2973.168543248476 2973.168543248476 0
+灌装 deduct 2973.168543248476 2973.168543248476 0
+灌装 split 2970.198546387093 2970.198546387093 0
+灌装 unit 2973.168543248476 2973.168543248476 0
+PASS all seven units: feed, deduction, phase, unit balance and no duplicate intermediate
+PASS original chlorination 8541.89, B1 2143.5764, intermediate 6398.3136
+PASS default collapsed four-column feed table, independent expand controls
+PASS distribution exact 8 physical columns, shared unit toggle, four independent expansion controls
+PASS edit intermediate name; stage1 output and stage2 input same; no calculation change; JSON persists
+PASS P4, water, element supplementary stage trace uses saved name without changing existing main table markup
+PASS other result views unchanged actual table HTML
+sheets 反应矩阵原值；反应质量校核；逐物质校核；流股追溯；全精度原始台账；模块阶段小计与内部流股
+PASS whole Excel supplemental worksheet actual numerical values and names, existing sheets unchanged
+PASS direct local XLSX export preserves eight columns, merged titles and unrounded numeric values
+case2 {"input":26798.72032908582,"output":26798.72032908582,"diff":0}
+PASS Case 2 inverse reused, project untouched
+basis {"period":"year","unit":"t","batchesPerYear":"","annualOnly":true}
+PASS nonunit annual batch count converts both sides from same solver basis
+example count 5
+PASS all embedded examples retain exact solver outputs
+PASS fresh case 2 backup excludes UI test names, exact target and stage balances
+ALL PASS
