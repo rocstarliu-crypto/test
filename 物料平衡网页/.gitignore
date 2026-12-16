@@ -1,0 +1,5 @@
+/dist/
+/.tmp/
+__pycache__/
+*.pyc
+# 正式测试日志、历史成果、JSON与HTML不得被忽略。

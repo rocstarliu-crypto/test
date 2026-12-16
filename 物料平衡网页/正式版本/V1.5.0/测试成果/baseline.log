@@ -1,0 +1,17 @@
+FROZEN 175
+normal:示例装置 {"input":183.93486654356218,"output":183.9348665435622,"blocked":false}
+normal:乙酸乙酯生产线（示例） {"input":1270,"output":1270.0000000000002,"blocked":false}
+normal:聚合氯化铝生产线（盐酸-氢氧化铝法，示例） {"input":20386.590000000004,"output":20386.59,"blocked":false}
+normal:验收 · 100 t 母液分离 {"input":100,"output":100,"blocked":false}
+normal:验收 · 110 t 母液分离 {"input":110,"output":110,"blocked":false}
+normal:对氯氯苄联产对氯苯甲醛 {"input":30364.7,"output":30364.7,"blocked":false}
+micro:default:0.0018 {"input":0.0018000000000000004,"output":0.00041444263940859725,"blocked":true,"first":"乙醇 · 微量流股最低量超过可用库存，差值 0.000097860728302 t/a"}
+micro:default:0.0002 {"input":0.00020873414255726934,"output":0.000098,"blocked":true,"first":"乙酸 · 投料废气超量，差值 -0.000002 t/a"}
+micro:mother:0.0002 {"input":0.00019999999999999998,"output":0,"blocked":true,"first":"水 · 微量流股最低量超过可用库存，差值 0.00012 t/批"}
+micro:Project_A:0.0018 {"input":0.0018703603197133514,"output":0.00012706984039390122,"blocked":true,"first":"氯气 · 产出分配前 · 废气合计超过可用量，差值 -0.000095195201636 t/a"}
+micro:Project_A:0.0002 {"input":0.0005108050466495636,"output":0.00005504554580813896,"blocked":true,"first":"氯气 · 产出分配前 · 废气合计超过可用量，差值 -0.00009230346605 t/a"}
+edit:amount {"input":30435.11213,"output":30435.11213,"blocked":false}
+edit:coefficient {"input":30488.956700000002,"output":30488.956700000002,"blocked":false}
+edit:shortage {"input":26222.82,"output":0,"blocked":true,"first":"一氯代 · 对氯氯苄 · 氯气 原料不足：需要 884.1043，可用 0.01，缺 884.0944；剩余各反应合计需要 4052.5565、缺 4052.5465 t/a"}
+edit:zero-selection {"input":30364.7,"output":4177.1965921787705,"blocked":true,"first":"三氯苄水解生成酸 · 对氯三氯苄 原料不足：需要 8，可用 0，缺 8；剩余各反应合计需要 8、缺 8 t/a"}
+edit:mass-difference {"input":30364.7,"output":0,"blocked":true,"first":"一氯代 · 对氯氯苄 · 反应物与生成物计量质量差 197.51 − 197.5 = 0.01 g/mol。计量质量不相等，请人工核对并修改摩尔质量或系数，差值为0后继续。"}

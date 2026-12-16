@@ -1,0 +1,1 @@
+window.EIA_LOCAL=true;

@@ -1,0 +1,26 @@
+[
+  [
+    "src/ui/preamble.js"
+  ],
+  [
+    "vendor/xlsx.full.js"
+  ],
+  [
+    "src/engine/physical-kernel.js",
+    "src/ui/legacy-shell.js",
+    "src/reports/result-tables.js"
+  ],
+  [
+    "src/engine/project-solver.js",
+    "src/ui/controller-prefix.js",
+    "src/data/embedded-projects.js",
+    "src/ui/project-management.js",
+    "src/storage/local-state.js",
+    "src/engine/ui-projection.js",
+    "src/ui/workspace.js",
+    "src/reports/stage-balances.js",
+    "src/ui/device-and-editing.js",
+    "src/engine/inverse-targets.js",
+    "src/ui/bootstrap.js"
+  ]
+]

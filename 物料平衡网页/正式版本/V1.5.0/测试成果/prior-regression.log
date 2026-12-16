@@ -1,0 +1,20 @@
+PASS embedded original data / Excel library and four CSP hashes unchanged/valid
+PASS original project entire solve object exactly equal
+PASS seven units and all stage checks equal baseline
+PASS six-column feed, separate whole stream and component, default collapsed and independent expanding
+PASS distribution twelve columns; shared intermediate, four separate expansion flags, batch switch
+PASS actual copy button supplies two 8-column HTML tables, 8-column TSV, proper Word borders and group state
+XLSX bytes 19640 504b0304140000000000
+EXPORT RANGE A1:H14 [ '氯化-deduct-split' ]
+PASS actual local Excel button writes one sheet A:H, two vertical stage headings, full precision
+PASS rename intermediate persists; view and export models same name and no extra mass
+PASS every original result page table unchanged and existing whole-workbook sheets equal except renamed internal ledger
+PASS device-copy dialog and duplicate-name protection; actual project copied, internal units new, exact streams and totals
+PASS example, blank device, repeated copy and cancel; production classification and independent IDs
+PASS synthetic return/branch flow, arrival coefficients and source/exclusion references all remapped without source edits
+recycle 100 99.99999999999972
+PASS actual recycle/return flow solve matches after copy, with incoming loss coefficient
+PASS feed and unit export exactly 8 columns with component rows; actual 100 batches and kg per batch conversion
+case2 {"input":26798.72032908582,"output":26798.72032908582,"diff":0}
+PASS five original samples and case 2 unchanged
+ALL PASS

@@ -1,0 +1,22 @@
+from pathlib import Path
+import hashlib,json,subprocess,tempfile,sys,re
+root=Path(__file__).resolve().parent.parent
+old=root/'正式版本/V1.4.7/EIA_Material_Balance_V1.4.7_Project_A.html'
+new=root/'正式版本/V1.5.0/EIA_Material_Balance_V1.5.0_Project_A.html'
+assert hashlib.sha256(old.read_bytes()).hexdigest()=='e5521d67bead24fcb3b9c954f4ca80ea537e7f6137acc5f7880867a2d2d21191'
+manifest=json.loads((new.parent/'文件校验-Artifact-Manifest.json').read_text())
+for name,v in manifest.items():
+    p=root/name;b=p.read_bytes()
+    assert len(b)==v['size'] and hashlib.sha256(b).hexdigest()==v['sha256'] and hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==v['git_blob'],name
+print('PASS file manifest',len(manifest),flush=True)
+with tempfile.TemporaryDirectory() as tmp:
+    rebuilt=Path(tmp)/new.name
+    subprocess.run([sys.executable,root/'scripts/build.py',rebuilt],check=True)
+    assert rebuilt.read_bytes()==new.read_bytes(),'build differs'
+print('PASS reproducible build',flush=True)
+for p in (root/'版本说明-Version-Records').glob('*.md'):
+    for ref in re.findall(r'\]\(([^)#]+)\)',p.read_text()):
+        if not ref.startswith(('https:','http:')):assert (p.parent/ref).exists(),f'{p}: {ref}'
+print('PASS version record links',flush=True)
+subprocess.run(['node',root/'tests/Regression_Test.cjs',old,new],check=True)
+subprocess.run(['node',root/'tests/Frozen_Baseline.cjs','verify',new,root/'tests/baseline-v147.json',root],check=True)

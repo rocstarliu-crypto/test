@@ -1,0 +1,43 @@
+name: EIA material balance regression
+on:
+  push:
+    paths:
+      - '物料平衡网页/**'
+      - '.github/workflows/eia-material-balance-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eia-material-balance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Protect archived versions
+        shell: bash
+        run: |
+          git diff --name-status 66ee9c1112cfc7bf4063a40386e09fb6368d4aad HEAD -- '物料平衡网页/正式版本' '物料平衡网页/历史档案' | tee /tmp/history-diff.txt
+          if grep -v '^A[[:space:]]' /tmp/history-diff.txt | grep -q .; then
+            echo 'Published historical files may not be modified or deleted.'
+            exit 1
+          fi
+          # For later versions, also compare to the immediately previous push.
+          BEFORE="${{ github.event.before }}"
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-status "$BEFORE" HEAD -- '物料平衡网页/正式版本' '物料平衡网页/历史档案' | tee /tmp/recent-history-diff.txt
+            if grep -v '^A[[:space:]]' /tmp/recent-history-diff.txt | grep -q .; then exit 1; fi
+          fi
+      - name: Verify build, artifacts, and regression
+        working-directory: 物料平衡网页
+        run: python scripts/verify_release.py
