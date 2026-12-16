@@ -1,0 +1,30 @@
+name: EIA V1.5.1 independent Chromium candidate
+on:
+  push:
+    branches:
+      - test/eia-v151-7810-20261216
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium
+      - name: Real Chromium approved features
+        run: node .eia-v151-test/Approved_Browser.cjs .eia-v151-test/EIA_Material_Balance_V1.5.1_Project_A.html browser151
+      - name: Original independent browser suite
+        if: always()
+        run: |
+          node .eia-v151-test/snapshot.js .eia-v151-test/EIA_Material_Balance_V1.5.1_Project_A.html snapshot151
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eia-v151-browser
+          path: |
+            browser151/
+            snapshot151/
