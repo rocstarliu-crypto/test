@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),http=require('http');
 (async()=>{
  const source=path.resolve(process.argv[2]),dir=path.resolve(process.argv[3]||'browser151');fs.mkdirSync(dir,{recursive:true});
- const server=http.createServer((req,res)=>{let p= req.url.startsWith('/base')?source:path.join(dir,'archive.html');res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(p))});await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+ const server=http.createServer((req,res)=>{if(!req.url.startsWith('/base')&&!req.url.startsWith('/archive')){res.writeHead(204);return res.end()}let p= req.url.startsWith('/base')?source:path.join(dir,'archive.html');res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(p))});await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
  const b=await chromium.launch({headless:true,args:['--no-sandbox']}),ctx=await b.newContext({acceptDownloads:true,viewport:{width:1440,height:900}}),page=await ctx.newPage(),errs=[];
  page.on('pageerror',e=>errs.push(e.message));page.on('console',msg=>{if(msg.type()==='error')console.log('console',msg.text())});
  const act=(p,a,v)=>p.locator('[data-do="'+a+'"]'+(v===undefined?'':'[data-a="'+v+'"]')).first().click();

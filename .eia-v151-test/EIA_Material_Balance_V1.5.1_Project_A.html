@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a9zkbQuTGP/1yZWXcHi13tbQ9GLTMpfJVUXaBO9Bsa8=' 'sha256-0gYfulAi7nHaRuZClQ4j+bqJ/kXpicnTyuPqSztbDlc=' 'sha256-V2ncxRkbCv/UGIgS5vLHx5VpRiAzn6oSW67AXgVZjJQ=' 'sha256-YM15s6aDXXsB3qdVwhGDHSeB3/JFsstfDruJQLDR0XM='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>物料平衡编制 · V1.5.1</title><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a9zkbQuTGP/1yZWXcHi13tbQ9GLTMpfJVUXaBO9Bsa8=' 'sha256-0gYfulAi7nHaRuZClQ4j+bqJ/kXpicnTyuPqSztbDlc=' 'sha256-V2ncxRkbCv/UGIgS5vLHx5VpRiAzn6oSW67AXgVZjJQ=' 'sha256-n0ZNdmddJVWJFSjjOuhLIdkdvdPtWv0RVdKygLvkfiM='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>物料平衡编制 · V1.5.1</title><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}
 
 /* 布局：顶栏 + 吸顶页签 + 单栏工作区；工艺页左侧工序列表，右侧编辑；结果页为宽表格 */
 :root {
@@ -2677,7 +2677,7 @@ function divideOutlet(j){
 // D24: enterprise archives; results are non-authoritative snapshots, never solver inputs.
 const embeddedEnterprise151=null;
 const archiveBase151='eia-v151-case-d1zrf-20261216';
-let archiveConflict151=null,cacheNotice151='',holdArchive151=false,cache151={};
+let archiveConflict151=null,cacheNotice151='',holdArchive151=false,cache151={},lastCacheRef151=null,lastCacheKey151='';
 const archiveRead151=key=>{try{const x=JSON.parse(localStorage.getItem(key));return x?.v==='14.0'&&Array.isArray(x.ds)&&Array.isArray(x.pool)?x:null}catch{return null}};
 function archiveInit151(){
  if(!embeddedEnterprise151)return null;
@@ -2704,14 +2704,15 @@ function archiveConflictDialog151(){
    U.P=D()||W.ds[0]||blank('空装置');W.active=U.P.id;UI.unit=U.P.units[0]?.id;UI.yr=U.P.basis.period==='year';UI.hist=[];UI.tab=U.P.units.length?'proc':'subs';UI.rtab='overview';lib=false;panel=0;document.documentElement.dataset.theme=W.theme||'light';redraw()
  },'确认打开','bigdlg');
 }
-function archiveLoadCache151(){try{cache151=JSON.parse(localStorage.getItem(U.KEY+'-results'))||{}}catch{cache151={}}}
+function archiveLoadCache151(){lastCacheRef151=null;lastCacheKey151='';try{cache151=JSON.parse(localStorage.getItem(U.KEY+'-results'))||{}}catch{cache151={}}}
 function archiveCacheActive151(){
  if(!U.R||U.R.units!==U.P?.units||!W.ds.some(d=>d.id===U.P.id))return;
+ if(lastCacheRef151===U.R&&lastCacheKey151===U.KEY)return;
  // Keep cached results separate; changes to the cache cannot influence source calculations.
  try{
   cache151[U.P.id]={version:'V1.5.1',computedAt:new Date().toISOString(),calculation:copy(U.R)};
   for(const k of Object.keys(cache151))if(!W.ds.some(d=>d.id===k))delete cache151[k];
-  localStorage.setItem(U.KEY+'-results',JSON.stringify(cache151));cacheNotice151=''
+  localStorage.setItem(U.KEY+'-results',JSON.stringify(cache151));cacheNotice151='';lastCacheRef151=U.R;lastCacheKey151=U.KEY
  }catch{cacheNotice151='本地计算结果缓存空间不足或不可用；原始输入照常保存，请导出完整网页或企业 JSON。'}
 }
 function archiveState151(){
@@ -4124,14 +4125,23 @@ function traceData151(ref,unit='year'){
     for(const e of evUnit?.emis||[]){
      if(e.when!==phase||e.dest+'|'+(e.group||e.sname)+'|'+phase!==key)continue;
      const actual=sv.byRow?.[e.id]||{};
-     if(sum(actual)>0)add('工艺废气/扣除',title+' / '+e.id,'源 '+(e.bf|| (phase==='pre'?'工序全部来料':'反应后釜内'))+'；系数 '+e.coef+(e.cu==='kgt'?' kg/t':'%')+'（现行微量规则不变）',q(sum(actual)),{kind:phase==='pre'?'traceSource':'traceDest',uid})
+     if(sum(actual)>0){
+      const fc=e.bf&&(R.feedList.find(f=>f.uid===uid&&f.id===e.bf)?.comp||sv.arrivals.find(a=>a.key===e.bf)?.comp),base=phase==='pre'?sv.inlet:sv.postSource;
+      const f=rate(e.coef,e.cu),select=e.sid||'',matches=sid=>select==='*'||select===sid||select==='*'+R.S[sid]?.phase;
+      for(const [sid,m]of Object.entries(actual)){if(d.sid&&sid!==d.sid)continue;
+       let basis=fc?(e.componentBasis&&select[0]!=='*'?(fc[select]||0):sum(fc)):(base[sid]||0),factor=1;
+       if(fc&&select[0]==='*'){const den=Object.entries(fc).filter(([k])=>matches(k)).reduce((a,[k,v])=>a+v,0);factor=den?(fc[sid]||0)/den:0}
+       const micro=sv.microAdjust.find(x=>x.row===e.id&&x.sid===sid);
+       add('工艺废气/扣除',title+' / '+sn(sid),q(basis)+' × '+value(f)+(factor!==1?' × '+value(factor):'')+(micro?'；微量原值 '+value(micro.raw)+' → '+value(micro.booked)+'（原基准单位）':''),q(m),{kind:phase==='pre'?'traceSource':'traceDest',uid},'来源 '+(e.bf|| (phase==='pre'?'工序全部来料':'反应后釜内'))+'；系数 '+e.coef+(e.cu==='kgt'?' kg/t':'%'))
+      }
+     }
     }
    }else if(st.isLoss){for(const [sid,m]of Object.entries(comp))if(!d.sid||d.sid===sid)add('其他损耗',title+' / '+sn(sid),'扣除前量 '+q((sv.cur[sid]||0)+m)+' × 损耗比例',q(m),{kind:'traceDest',uid})}
    else{
     const k=(R.units.find(x=>x.id===uid)?.outlets||[]).findIndex(o=>o.id===st.oid);
     for(const [sid,m] of Object.entries(comp))if(!d.sid||d.sid===sid){
      const whole=sv.outs[k]?.[sid]||0,stock=sv.cur[sid]||0;
-     add('分配及去向',title+' / '+sn(sid),'待分配 '+q(stock)+' → 相态出料 '+q(whole)+'；流向占比 '+value(st.pct)+'%',q(m),{kind:'traceDest',uid},'实际流股编号 '+st.key)
+     add('分配及去向',title+' / '+sn(sid),'待分配 '+q(stock)+' × 实际相态份额 '+(stock?value(whole/stock*100):'0')+'% = '+q(whole)+'；再乘流向占比 '+value(st.pct)+'%',q(m),{kind:'traceDest',uid},'实际流股编号 '+st.key)
     }
    }
    add('前置工序',source?.name||st.unitName,'查看本工序原投料、反应、分配计算链',q(sum(comp)),{kind:'traceUnit151',uid});
@@ -4154,8 +4164,12 @@ function traceData151(ref,unit='year'){
    if(!rec)return 0;comp=rec.comp;title=u.name+' / '+rec.name;loc='traceDest';
    if(R.streams.some(s=>s.key===d.key))return desc({...d,type:'stream'},depth+1);
    if(R.feedList.some(f=>f.uid===uid&&f.id===d.key))return desc({...d,type:'feed',id:d.key},depth+1);
-   const metrics={source:'入釜 − 反应消耗 + 反应生成',pending:'反应后量 − 分配前扣除 − 其他损耗',inlet:'来料 − 投料废气'};
-   add('内部流股',title,metrics[d.key.split(':').at(-1)]||'原计算结果',q(sum(comp)),{kind:'traceUnit151',uid})
+   const stage=d.key.split(':').at(-1);
+   for(const [sid,m]of Object.entries(comp)){
+    if(d.sid&&sid!==d.sid)continue;
+    const v=field=>q(ev[field]?.[sid]||0),expr=stage==='source'?v('pre')+' − '+v('con')+' + '+v('gen'):stage==='pending'?v('postSource')+' − '+v('postGas')+' − '+v('loss'):stage==='inlet'?v('inlet')+' − '+v('preGas'):'原计算结果';
+    add('内部流股',title+' / '+sn(sid),expr,q(m),{kind:'traceUnit151',uid},stage==='source'?'入釜 − 反应消耗 + 反应生成':stage==='pending'?'反应后量 − 分配前扣除 − 其他损耗':stage==='inlet'?'来料 − 投料废气':'内部流股')
+   }
   }
   if(d.sid)comp={[d.sid]:comp[d.sid]||0};
   let v=0;
@@ -4167,7 +4181,7 @@ function traceData151(ref,unit='year'){
    for(const [sid,m]of Object.entries(comp))if(m>0){
     const s=R.S[sid],known=s.mode==='formula'||Object.hasOwn(s.frac,d.el),f=s.frac[d.el]||0;
     if(d.el==='#none'||d.el==='#other'){const k=d.el==='#none'?R.elOf({[sid]:m}).none:R.elOf({[sid]:m}).other;if(k)add('元素组成缺项',title+' / '+sn(sid),d.el==='#none'?'未填写化学式或元素组成':'未涵盖的质量占比',q(k),{kind:'traceLib'});continue}
-    if(!known){missing.add(sn(sid)+' / '+d.el);add('元素缺项',title+' / '+sn(sid),'缺少 '+d.el+' 占比','未知（非零值）',{kind:'traceLib'});continue}
+    if(!known){missing.add(sn(sid)+' / '+d.el);add('元素缺项',title+' / '+sn(sid),'缺少 '+d.el+' 占比','未知（不能当作0）',{kind:'traceLib'});continue}
     if(f>0||Object.hasOwn(s.frac,d.el))add('元素平衡',title+' / '+sn(sid),q(m)+' × '+value(f*100)+'%',q(m*f),{kind:'traceLib'})
    }
   }else v=sum(comp);
