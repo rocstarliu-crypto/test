@@ -10,7 +10,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  try{
   await page.goto(url+'/base');await ready(page);const original=await page.evaluate(()=>EIAUI.R.totalIn);assert.equal(original,30364.7);
   for(const tab of ['mat','p4','water','element']){
-   await act(page,'tab','res');await act(page,'result',tab);
+   await act(page,'tab','res');await page.locator('[data-act=rtab][data-v="'+tab+'"]').click();
    const cell=page.locator('[data-trace151]').first();await cell.click();
    await page.locator('#modal').getByText('结果数据追踪').waitFor();assert.equal(await page.locator('#modal').getByText('追踪来源合计与该结果不一致',{exact:false}).count(),0);
    await act(page,'traceDown151');await page.locator('#modal').getByText('关联流股',{exact:true}).waitFor();await act(page,'traceUp151');await act(page,'cancel');await page.screenshot({path:path.join(dir,tab+'.png'),fullPage:true});
