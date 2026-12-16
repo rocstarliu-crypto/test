@@ -50,7 +50,7 @@ function navGroup(kind,label,items){
 }
 function visiblePanel(u,i){const x=u.mx;if(i===4)return true;return enabled(u,i+1)&&!(x.hiddenModules||[]).includes(i+1)&&(i!==0&&i!==2||x.rx.length>0)}
 function frame(main){
- const d=D(),libHead=`<div class="navtop"><div class="marklogo">${ico('logo',29)}</div><div><strong>物料平衡</strong><small>环评编制　V1.5.0</small></div></div>`
+ const d=D(),libHead=`<div class="navtop"><div class="marklogo">${ico('logo',29)}</div><div><strong>物料平衡</strong><small>环评编制　V1.5.1</small></div></div>`
  return `<div class="app13 ${drawer?'shown':''}">
  ${drawer?'<button class="veil" data-do="drawer" aria-label="关闭导航"></button>':''}
  <aside id="rail">${libHead}
@@ -59,7 +59,7 @@ function frame(main){
  <div class="navscroll">${navGroup('sample','示例装置',W.ds.filter(d=>d.example||d.id===W.sample))}${navGroup('production','生产装置',W.ds.filter(d=>!d.example&&d.id!==W.sample))}</div>
  ${btn('newDevice','新增装置','plus','addDev')}
  <div class="railbottom">${btn('guide','计算口径','help','navbtn')}<div>${ico('check',15)} ${storageOK?'数据保存在本机':'存储不可用，请导出备份'}</div></div></aside>
- <div class="work"><header class="top13"><div class="line crumb">${mini('drawer','展开导航','menu','','mobile')}<span>${h(W.company)}</span>${ico('next',15)}<b>${lib?'物质库':h(d?.name)}</b><small>V1.5.0</small></div>
+ <div class="work"><header class="top13"><div class="line crumb">${mini('drawer','展开导航','menu','','mobile')}<span>${h(W.company)}</span>${ico('next',15)}<b>${lib?'物质库':h(d?.name)}</b><small>V1.5.1</small></div>
  <div class="line topAct">${mini('theme','切换深色或浅色',W.theme==='dark'?'sun':'moon')}${btn('backupMenu','企业数据','file','ghost')}${!lib&&(d.example||d.id===W.sample)?btn('shareSample','分享示例','down','ghost')+btn('restoreSample','恢复示例','reset','ghost'):''}${!lib?`<button class="btn primary" data-act="exportXlsx" ${U.R?.blocked?`disabled title="请先核平各工序"`:""}>${ico('down')}导出 Excel</button>`:''}</div>
  </header><div class="content">
  ${lib?'':`<div class="tabs13"><nav class="devTabs">${[['subs','装置物质','flask'],['proc','工艺与反应','network'],['res','平衡结果','chart']].map(([k,label,i])=>btn('tab',label,i,UI.tab===k?'selected':'',k)).join('')}</nav><div class="line settings">${btn('basis',`${U.batches()} 批/年　·　${amount()}`,'gear','subtle')}<button data-act="undo" class="iconbtn" aria-label="撤销" title="撤销本装置的最近修改" ${UI.hist.length?'':'disabled'}>${ico('reset')}</button></div></div>`}
@@ -82,12 +82,12 @@ function libraryTable(){
 }
 function filters(){return `<div class="toolbar"><label class="find">${ico('search',19)}<input type="search" id="find13" placeholder="搜索物质名称或化学式" aria-label="搜索物质名称或化学式" value="${h(search)}"></label><div class="phasefilters">${[['','全部'],['l','液相'],['s','固相'],['g','气相']].map(([k,n])=>btn('filter',n+' <small>'+W.pool.filter(s=>!k||s.phase===k).length+'</small>','',k===filter?'active':'',k)).join('')}</div></div>`}
 function library(){
- return `<div class="pgtitle"><div><h1>常用物质库</h1><p>在此统一维护物质信息，勾选后导入指定装置。</p></div><div class="line">${W.ds.some(d=>d.id===W.sample)?btn('sample','示例工序','flask','btn'):''}${btn('import','导入表格','upload')}${btn('newChem','新增物质','plus','btn primary')}</div></div>
+ return `<div class="pgtitle"><div><h1>常用物质库</h1><p>在此统一维护物质信息，勾选后导入指定装置。</p></div><div class="line">${W.ds.some(d=>d.id===W.sample)?btn('sample','示例工序','flask','btn'):''}${btn('import','导入表格','upload')}${btn('atom151','统一原子量核查','','ghost','library')}${btn('newChem','新增物质','plus','btn primary')}</div></div>
  <section class="paper">${filters()}<div id="librarytable">${libraryTable()}</div></section><div class="footline">化学式可自动计算摩尔质量。示例物性仅供试用，空值需按项目资料补充。</div>`
 }
 function body(view){
  if(lib)return library()
- if(UI.tab==='subs')return '<div class="substances">'+U.viewSubs().replace('物质清单','装置物质清单 · '+names().length+' 种')+'</div>'
+ if(UI.tab==='subs')return '<div class="substances">'+U.viewSubs().replace('物质清单','装置物质清单 · '+names().length+' 种').replace('<button class="ghost" data-act="addSub">',btn('atom151','统一原子量核查','','ghost','device')+'<button class="ghost" data-act="addSub">')+'</div>'
  if(UI.tab==='res'&&U.R.blocked)return problemPanel()
  if(UI.tab==='res')return `${wholeLedger()}<div id="status" class="resstatus">${U.statusHtml()}</div>${view()}`
  return process()

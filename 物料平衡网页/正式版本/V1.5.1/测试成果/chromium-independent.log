@@ -1,0 +1,9 @@
+# 最终候选网页真实Chromium独立测试：run 49798237169 job 153423269567
+2026-12-16T12:40:33.3458105Z 完成：529 个记录；备注 0 条
+2026-12-16T12:40:33.3700654Z solve 7 same 7 changed 0
+2026-12-16T12:40:33.3701142Z micro 1 same 1 changed 0
+2026-12-16T12:40:33.3701579Z xlsx 12 same 12 changed 0
+2026-12-16T12:40:33.3701952Z scen 89 same 26 changed 63
+2026-12-16T12:40:33.3703253Z html 210 same 0 changed 210
+2026-12-16T12:40:33.3704719Z png 210 same 0 changed 210
+2026-12-16T12:40:33.3706190Z PASS full independent Chromium computational/Excel hashes and unchanged action scenario integrity; HTML and screenshots intentionally include version/approved UI and metadata changes.

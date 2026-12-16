@@ -1,3 +1,4 @@
+const normalize151=s=>s.replace(/ data-trace151="r\d+" tabindex="0" role="button" title="点击追踪此数字的来源和去向"/g,'').replace(/<button type="button" class="ghost" data-do="atom151" data-a="(?:library|device)" >统一原子量核查<\/button>/g,'');
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto'),assert=require('assert');
 function launch(file,storage=new Map()){
  const html=fs.readFileSync(file,'utf8'),scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),events={},elements={},captures={};
@@ -21,10 +22,10 @@ for(const p of ids){
  const a=select(p.id),U=a.ctx.EIAUI;box('normal:'+p.name,a);
  for(const u of U.P.units){
   a.click('unit',u.id);
-  for(let j=0;j<5;j++){a.click('jump',String(j));const html=a.el('#app').innerHTML.replace(/V1\.4\.7|V1\.5\.0/g,'VERSION');results['UI:'+p.name+':'+u.id+':'+j]=digest(html)}
+  for(let j=0;j<5;j++){a.click('jump',String(j));const html=normalize151(a.el('#app').innerHTML).replace(/V1\.4\.7|V1\.5\.[01]/g,'VERSION');results['UI:'+p.name+':'+u.id+':'+j]=digest(html)}
  }
  for(const k of ['overview','mat','p4','water','element','nums','batch','dest','streams']){
-  a.click('result',k); results['resultUI:'+p.name+':'+k]=digest(a.el('#app').innerHTML.replace(/V1\.4\.7|V1\.5\.0/g,'VERSION'))
+  a.click('result',k); results['resultUI:'+p.name+':'+k]=digest(normalize151(a.el('#app').innerHTML).replace(/V1\.4\.7|V1\.5\.[01]/g,'VERSION'))
  }
 }
 const regular=ids[0].id,actual=ids.at(-1).id,

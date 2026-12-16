@@ -15,12 +15,15 @@
     "src/ui/controller-prefix.js",
     "src/data/embedded-projects.js",
     "src/ui/project-management.js",
+    "src/storage/archive151.js",
     "src/storage/local-state.js",
     "src/engine/ui-projection.js",
     "src/ui/workspace.js",
     "src/reports/stage-balances.js",
     "src/ui/device-and-editing.js",
     "src/engine/inverse-targets.js",
+    "src/ui/atomic151.js",
+    "src/ui/trace151.js",
     "src/ui/bootstrap.js"
   ]
 ]

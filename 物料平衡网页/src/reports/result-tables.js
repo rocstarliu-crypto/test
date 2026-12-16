@@ -21,27 +21,27 @@ const toastU = (m) => { if (U.toast) U.toast(m); };
 function renderGrid(m, styled) {
   const cell = (c, tag) => { const o = typeof c === 'object' && c !== null ? c : { t: c }; const num = isNum(o.t)||Number.isFinite(o.raw);
     const st = styled ? ` style="border:1px solid #000;padding:2px 6px;text-align:center;${tag === 'th' ? 'font-weight:bold;' : ''}"` : (num ? ' class="num"' : '');
-    return `<${tag}${o.span ? ` colspan="${o.span}"` : ''}${Number.isFinite(o.raw)?` data-t="n" data-v="${o.raw}"`: ''}${st}>${esc(o.t)}</${tag}>`; };
+    return `<${tag}${o.span ? ` colspan="${o.span}"` : ''}${Number.isFinite(o.raw)?` data-t="n" data-v="${o.raw}"`: ''}${st}${!styled&&o.ref?window.D13.registerTrace151(o.ref,o.raw,o.unit):''}>${esc(o.t)}</${tag}>`; };
   const tr = (r, tag, cls) => `<tr${cls && !styled ? ` class="${cls}"` : ''}>${r.map(c => cell(c, tag)).join('')}</tr>`;
   const open = styled ? `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:宋体,SimSun,serif;font-size:10.5pt">`
     : `<table class="t res mb" id="${m.id}" data-sheet="${esc(m.sheet)}">`;
   return open + `<thead>${m.header.map(r => tr(r, 'th')).join('')}</thead><tbody>${m.rows.map(r => tr(r, 'td')).join('')}${m.foot ? m.foot.map(r => tr(r, 'td', 'tot')).join('') : ''}</tbody></table>`;
 }
 const MODELS = {};
-const rawcell=(x,d=4)=>({t:fa(x,d),raw:x});const rb=x=>rawcell(U.toB(x)),ra=x=>rawcell(U.toA(x));
+const rawcell=(x,d=4,ref,unit)=>({t:fa(x,d),raw:x,...(ref?{ref,unit}:{})});const rb=(x,ref)=>rawcell(U.toB(x),4,ref,"batch"),ra=(x,ref)=>rawcell(U.toA(x),4,ref,"year");
 
 /* ---------- 样例版式：物料平衡表（左投入 右产出） ---------- */
 function matItemsIn() {
-  return R().feedList.map(f => ({ name: f.name || '(未命名)', total: sum(f.comp), expand: UI.mbExpandIn !== false, dash: true,
-    comps: Object.keys(f.comp).filter(k => f.comp[k] > EPS).map(k => [sn(k), f.comp[k]]) }));
+  return R().feedList.map(f => ({ name: f.name || '(未命名)', total: sum(f.comp), expand: UI.mbExpandIn !== false, dash: true, ref:{type:'feed',uid:f.uid,id:f.id},
+    comps: Object.keys(f.comp).filter(k => f.comp[k] > EPS).map(k => [sn(k), f.comp[k],{type:"feed",uid:f.uid,id:f.id,sid:k}]) }));
 }
 function matItemsOut() {
   const out = [];
   CATS.forEach(c => R().terminals.filter(s => s.dest.cat === c[0]).forEach(s => {
-    const comps = s.pols ? Object.keys(s.pols).filter(k => s.pols[k] > EPS).map(k => [k, s.pols[k]])
-      : ordSids(Object.keys(s.comp)).filter(k => s.comp[k] > EPS).map(k => [sn(k), s.comp[k]]);
+    const comps = s.pols ? Object.keys(s.pols).filter(k => s.pols[k] > EPS).map(k => [k, s.pols[k],{type:"stream",key:s.key,pollutant:k}])
+      : ordSids(Object.keys(s.comp)).filter(k => s.comp[k] > EPS).map(k => [sn(k), s.comp[k],{type:"stream",key:s.key,sid:k}]);
     const prodLike = c[0] === 'product' || c[0] === 'byproduct';
-    out.push({ name: s.isLoss ? `${s.unitName}损耗/逸散` : s.name, total: sum(s.comp), comps, cat: c[0],
+    out.push({ name: s.isLoss ? `${s.unitName}损耗/逸散` : s.name, total: sum(s.comp), comps, cat: c[0],ref:{type:"stream",key:s.key},
       expand: s.pols ? true : prodLike ? UI.mbExpandProd !== false : !!UI.mbExpandAll });
   }));
   return out;
@@ -50,9 +50,9 @@ function sideRows(items) {
   const rows = [];
   items.forEach(it => {
     const cs = it.comps.filter(c => c[1] > EPS);
-    if (it.dash && cs.length <= 1) rows.push([it.name, '-', rb(it.total), ra(it.total)]);
-    else if (it.expand && cs.length === 1) rows.push([it.name, cs[0][0], rb(it.total), ra(it.total)]);
-    else { rows.push([it.name, '-', rb(it.total), ra(it.total)]); if (it.expand) cs.forEach(c => rows.push(['-', c[0], rb(c[1]), ra(c[1])])); }
+    if (it.dash && cs.length <= 1) rows.push([it.name, '-', rb(it.total,it.ref), ra(it.total,it.ref)]);
+    else if (it.expand && cs.length === 1) rows.push([it.name, cs[0][0], rb(it.total,it.ref), ra(it.total,it.ref)]);
+    else { rows.push([it.name, '-', rb(it.total,it.ref), ra(it.total,it.ref)]); if (it.expand) cs.forEach(c => rows.push(['-', c[0], rb(c[1],c[2]), ra(c[1],c[2])])); }
   });
   return rows;
 }
@@ -62,7 +62,7 @@ function matModel() {
   for (let i = 0; i < n; i++) rows.push([String(i + 1)].concat(L[i] || pad, Rr[i] || pad));
   return { id: 'mbTable', sheet: '物料平衡表', file: '物料平衡表',
     header: [['序号', { t: '名称', span: 2 }, LB(), 't/a', { t: '名称', span: 2 }, LB(), 't/a']],
-    rows, foot: [['-', '合计', '-', rb(r.totalIn), ra(r.totalIn), '合计', '-', rb(r.totalOut), ra(r.totalOut)]] };
+    rows, foot: [['-', '合计', '-', rb(r.totalIn,{type:"sum",items:matItemsIn().map(x=>x.ref)}), ra(r.totalIn,{type:"sum",items:matItemsIn().map(x=>x.ref)}), '合计', '-', rb(r.totalOut,{type:"sum",items:matItemsOut().map(x=>x.ref)}), ra(r.totalOut,{type:"sum",items:matItemsOut().map(x=>x.ref)})]] };
 }
 function roundNote(){return '所有合计按未舍入值加和后显示（最多4位小数）；逐行显示数相加可能有尾差，实际物料量不变。'}
 function viewMat3() {
@@ -78,11 +78,15 @@ function viewMat3() {
 
 /* V1.4.3: results display only. The accepted material-balance grid is reused unchanged. */
 const pairHead=()=>[['序号',{t:'名称',span:2},LB(),'t/a',{t:'名称',span:2},LB(),'t/a']];
-const pairCells=(x)=>x?[x[0],x[1]||'-',rb(x[2]),ra(x[2])]:['-','-','-','-'];
+const pairCells=(x)=>x?[x[0],x[1]||'-',rb(x[2],x[3]),ra(x[2],x[3])]:['-','-','-','-'];
 const pairLine=(n,L,R)=>[n,...pairCells(L),...pairCells(R)];
 function pairModel(key,title,L,Rr,ti,to,extraFoot=[]){
   const rows=Array.from({length:Math.max(L.length,Rr.length)},(_,i)=>pairLine(String(i+1),L[i],Rr[i]));
-  return {id:key,sheet:title,file:title,header:pairHead(),rows,foot:[pairLine('-',['合计','-',ti],['合计','-',to]),...extraFoot],ti,to};
+  const refs=a=>a.filter(x=>x[0]!=='-'&&x[3]).map(x=>x[3]),l=refs(L),rr=refs(Rr);
+  const lf=l.length?{type:'sum',items:l}:null,rf=rr.length?{type:'sum',items:rr}:null;
+  // Element summary rows can share a parent name; each row reference identifies its own distinct contribution.
+  if(extraFoot.length&&extraFoot[0][1]==='投入 − 产出'&&(lf||rf))for(const n of [3,4]){const c=extraFoot[0][n];if(typeof c==='object'&&!c.ref){c.ref={type:'difference',left:l,right:rr};c.unit=n===3?'batch':'year'}}
+  return {id:key,sheet:title,file:title,header:pairHead(),rows,foot:[pairLine('-',['合计','-',ti,lf],['合计','-',to,rf]),...extraFoot],ti,to};
 }
 const pairCheck=(ti,to)=>{
   const diff=ti-to,ok=Math.abs(diff)<=Math.max(1e-9,Math.abs(ti)*1e-12);
@@ -160,24 +164,24 @@ function effEl() { const list = elementsPresent(); const t = U.P.elTarget; if (t
 function elModel(el) {
   const r = R(), S = r.S; const skip = {}; const srcMap = {}, dst = [];
   r.feedList.forEach(f => Object.keys(f.comp).forEach(sid => { const m = f.comp[sid]; if (!(m > EPS)) return; const s = S[sid];
-    if (!(s.mode==='formula'||Object.prototype.hasOwnProperty.call(s.frac,el))) { skip[s.name+'（投入缺 '+el+'）'] = 1; return; } const fr = s.frac[el] || 0; if (fr > 0) { const x = srcMap[sid] || (srcMap[sid] = { n1: s.name, n2: '-', pct: fr * 100, amt: 0, sid }); x.amt += m * fr; } }));
+    if (!(s.mode==='formula'||Object.prototype.hasOwnProperty.call(s.frac,el))) { skip[s.name+'（投入缺 '+el+'）'] = 1; return; } const fr = s.frac[el] || 0; if (fr > 0) { const x = srcMap[sid] || (srcMap[sid] = { n1: s.name, n2: '-', pct: fr * 100, amt: 0, sid }); x.amt += m * fr; (x.refs??=[]).push({type:'feed',uid:f.uid,id:f.id,sid,metric:'element',el}); } }));
   const src = ordSids(Object.keys(srcMap)).map(k => srcMap[k]);
   const dmap = {}; const dkeys = [];
-  const addD = (key, n1, n2, pct, amt, cat) => { if (!(amt > EPS)) return; const x = dmap[key] || (dmap[key] = (dkeys.push(key), { n1, n2, pct, amt: 0, cat })); x.amt += amt; };
+  const addD = (key, n1, n2, pct, amt, cat, ref) => { if (!(amt > EPS)) return; const x = dmap[key] || (dmap[key] = (dkeys.push(key), { n1, n2, pct, amt: 0, cat })); x.amt += amt; (x.refs??=[]).push(ref); };
   CATS.forEach(c => r.terminals.filter(s => s.dest.cat === c[0]).forEach(s => {
     for(const [sid,m] of Object.entries(s.comp))if(m>0&&!(S[sid].mode==='formula'||Object.prototype.hasOwnProperty.call(S[sid].frac,el)))skip[S[sid].name+'（产出缺 '+el+'）']=1;
     const nm = s.isLoss ? `${s.unitName}损耗/逸散` : s.name;
     if (s.pols) {
       Object.keys(s.pols).forEach(k => { let m = 0, t = 0; for (const sid in s.polComp[k]) { const x = s.polComp[k][sid]; if (!(x > 0)) continue; t += x; m += x * ((S[sid].frac && S[sid].frac[el]) || 0); }
-        addD(s.key + '|' + k, nm, k, t ? m / t * 100 : 0, m, c[0]); });
+        addD(s.key + '|' + k, nm, k, t ? m / t * 100 : 0, m, c[0],{type:'stream',key:s.key,pollutant:k,metric:'element',el}); });
     } else {
       const prodLike = c[0] === 'product' || c[0] === 'byproduct';
       ordSids(Object.keys(s.comp)).forEach(sid => { const x = s.comp[sid]; if (!(x > 0)) return; const fr = (S[sid].frac && S[sid].frac[el]) || 0; if (!(fr > 0)) return;
-        if (prodLike) addD('p|' + sid, S[sid].name, '-', fr * 100, x * fr, c[0]); else addD(s.key + '|' + sid, nm, S[sid].name, fr * 100, x * fr, c[0]); });
+        if (prodLike) addD('p|' + sid, S[sid].name, '-', fr * 100, x * fr, c[0],{type:'stream',key:s.key,sid,metric:'element',el}); else addD(s.key + '|' + sid, nm, S[sid].name, fr * 100, x * fr, c[0],{type:'stream',key:s.key,sid,metric:'element',el}); });
     }
   }));
   const dd = dkeys.map(k => dmap[k]);
-  const elementRow = x => [x.n1, (x.n2==='-'?'':x.n2+' · ')+'占比 '+fa(x.pct,4)+'%', x.amt];
+  const elementRow = x => [x.n1, (x.n2==='-'?'':x.n2+' · ')+'占比 '+fa(x.pct,4)+'%', x.amt,{type:'sum',items:x.refs}];
   const tS = src.reduce((t, x) => t + x.amt, 0), tD = dd.reduce((t, x) => t + x.amt, 0);
   const use = dd.filter(x => x.cat === 'product' || x.cat === 'byproduct').reduce((t, x) => t + x.amt, 0);
   return {...pairModel('elTable',el+'元素平衡表',src.map(elementRow),dd.map(elementRow),tS,tD),skip:Object.keys(skip),tS,tD,use:tS>0?use/tS*100:0,el};
@@ -482,8 +486,8 @@ function viewBatch() {
 const p4Components=(records,expand)=>{
   const rows=[];
   for(const x of records){
-    rows.push([x.name,x.detail,sum(x.comp)]);
-    if(expand)for(const sid of ordSids(Object.keys(x.comp)))if(x.comp[sid]>EPS)rows.push(['-',U.R.S[sid]?.name||sid,x.comp[sid]]);
+    rows.push([x.name,x.detail,sum(x.comp),x.ref]);
+    if(expand)for(const sid of ordSids(Object.keys(x.comp)))if(x.comp[sid]>EPS)rows.push(['-',U.R.S[sid]?.name||sid,x.comp[sid],{...x.ref,sid}]);
   }
   return rows;
 }
@@ -491,12 +495,12 @@ function viewP4(forExport=false){
   const r=U.R,V3=U.v3;
   return r.units.map((u,i)=>{
     const ev=r.ev[u.id];
-    const ins=r.feedList.filter(f=>f.uid===u.id).map(f=>({name:f.name,detail:u.name+' · 新投料',comp:f.comp}));
+    const ins=r.feedList.filter(f=>f.uid===u.id).map(f=>({name:f.name,detail:u.name+' · 新投料',comp:f.comp,ref:{type:'feed',uid:f.uid,id:f.id}}));
     for(const a of ev.arrivals){
       const s=r.streams.find(s=>s.key===a.key);
-      if(s&&sum(a.comp)>0)ins.push({name:s.name,detail:s.unitName+' · '+(s.unitIdx>=i?'循环回用':'上游转入'),comp:a.comp});
+      if(s&&sum(a.comp)>0)ins.push({name:s.name,detail:s.unitName+' · '+(s.unitIdx>=i?'循环回用':'上游转入'),comp:a.comp,ref:{type:'arrival',uid:u.id,key:a.key}});
     }
-    const outs=r.streams.filter(s=>s.uid===u.id&&sum(s.comp)>0).map(s=>({name:s.name,detail:u.name+' · '+destLabel(s.dest),comp:s.comp}));
+    const outs=r.streams.filter(s=>s.uid===u.id&&sum(s.comp)>0).map(s=>({name:s.name,detail:u.name+' · '+destLabel(s.dest),comp:s.comp,ref:{type:'stream',key:s.key}}));
     const ti=ins.reduce((a,x)=>a+sum(x.comp),0),to=outs.reduce((a,x)=>a+sum(x.comp),0);
     const ik='p4In_'+u.id,ok='p4Out_'+u.id;
     const title=String(i+1).padStart(2,'0')+' '+u.name+' · 分工序物料平衡';
@@ -509,28 +513,28 @@ function viewWater(forExport=false){
   const R=U.R,S=R.S,W=R.waterOf,V3=U.v3;
   if(!Object.keys(S).some(k=>S[k].isWater))return `<section class="panel"><p class="empty">还没有物质被标记为“水”。请在“物质”页给水（H2O）勾选“计入水平衡”。</p></section>`;
   const ins=[],outs=[];
-  R.feedList.forEach(f=>{const w=W(f.comp);if(w>EPS)ins.push(['带入水：'+f.name,f.unitName+' · '+(FEED_CATS[f.cat]||''),w]);});
+  R.feedList.forEach(f=>{const w=W(f.comp);if(w>EPS)ins.push(['带入水：'+f.name,f.unitName+' · '+(FEED_CATS[f.cat]||''),w,{type:'feed',uid:f.uid,id:f.id,metric:'water'}]);});
   R.rlogs.forEach(l=>{
     let w=0,c=0;
     for(const k in l.made)if(S[k]&&S[k].isWater)w+=l.made[k];
     for(const k in l.used)if(S[k]&&S[k].isWater)c+=l.used[k];
-    if(w>EPS)ins.push(['反应生成水：'+l.name,l.unitName+' · 反应生成',w]);
-    if(c>EPS)outs.push(['反应消耗水：'+l.name,l.unitName+' · 反应消耗',c]);
+    if(w>EPS)ins.push(['反应生成水：'+l.name,l.unitName+' · 反应生成',w,{type:'rx',uid:l.uid,rid:l.rid,field:'made',metric:'water'}]);
+    if(c>EPS)outs.push(['反应消耗水：'+l.name,l.unitName+' · 反应消耗',c,{type:'rx',uid:l.uid,rid:l.rid,field:'used',metric:'water'}]);
   });
-  R.terminals.forEach(s=>{const w=W(s.comp);if(w>EPS)outs.push([s.name,s.unitName+' · '+CAT_LABEL[s.dest.cat],w]);});
+  R.terminals.forEach(s=>{const w=W(s.comp);if(w>EPS)outs.push([s.name,s.unitName+' · '+CAT_LABEL[s.dest.cat],w,{type:'stream',key:s.key,metric:'water'}]);});
   const tin=ins.reduce((a,x)=>a+x[2],0),tout=outs.reduce((a,x)=>a+x[2],0);
   let html=V3.pairPanel(V3.pairModel('waterTotal','总水平衡',ins,outs,tin,tout,V3.pairCheck(tin,tout)));
   R.units.forEach((u,i)=>{
     const r=R.ev[u.id],feed=W(r.inlet)-W(r.up),up=W(r.up),gen=W(r.gen),con=W(r.con),loss=W(r.loss)+r.emis.reduce((a,e)=>a+W(e.comp),0),outT=r.outs.reduce((a,o)=>a+W(o),0);
-    const I=[['投料带入',u.name,feed],['上游转入',u.name,up],['反应生成',u.name,gen]];
-    const O=[['反应消耗',u.name,con],['损耗/产污带出',u.name,loss],['出料带出',u.name,outT]];
+    const I=[['投料带入',u.name,feed,{type:'unit',uid:u.id,field:'feed',metric:'water'}],['上游转入',u.name,up,{type:'unit',uid:u.id,field:'up',metric:'water'}],['反应生成',u.name,gen,{type:'unit',uid:u.id,field:'gen',metric:'water'}]];
+    const O=[['反应消耗',u.name,con,{type:'unit',uid:u.id,field:'con',metric:'water'}],['损耗/产污带出',u.name,loss,{type:'unit',uid:u.id,field:'lossEmis',metric:'water'}],['出料带出',u.name,outT,{type:'unit',uid:u.id,field:'outs',metric:'water'}]];
     const ti=feed+up+gen,to=con+loss+outT;
     html+=V3.pairPanel(V3.pairModel('water_'+u.id,String(i+1).padStart(2,'0')+' '+u.name+' · 分工序水平衡',I,O,ti,to,V3.pairCheck(ti,to)));
   });
   // This is supporting stream composition data, not an independent balance.
   // Keep its existing columns and show batch and year quantities together.
-  const both=(x)=>`<td class="num" data-t="n" data-v="${U.toB(x)}">${fmt(U.toB(x),4)}</td><td class="num" data-t="n" data-v="${U.toA(x)}">${fmt(U.toA(x),4)}</td>`;
-  const srows=R.streams.filter(s=>sum(s.comp)>EPS).map(s=>{const t=sum(s.comp),w=W(s.comp);return `<tr><td>${esc(s.unitName)}</td><td>${esc(s.name)}</td><td>${esc(destLabel(s.dest))}</td>${both(t)}${both(w)}<td class="num">${pctOf(w,t)}</td></tr>`;}).join('');
+  const both=(x,ref)=>`<td class="num" data-t="n" data-v="${U.toB(x)}"${window.D13.registerTrace151(ref,U.toB(x),"batch")}>${fmt(U.toB(x),4)}</td><td class="num" data-t="n" data-v="${U.toA(x)}"${window.D13.registerTrace151(ref,U.toA(x),"year")}>${fmt(U.toA(x),4)}</td>`;
+  const srows=R.streams.filter(s=>sum(s.comp)>EPS).map(s=>{const t=sum(s.comp),w=W(s.comp);return `<tr><td>${esc(s.unitName)}</td><td>${esc(s.name)}</td><td>${esc(destLabel(s.dest))}</td>${both(t,{type:"stream",key:s.key})}${both(w,{type:"stream",key:s.key,metric:"water"})}<td class="num">${pctOf(w,t)}</td></tr>`;}).join('');
   return html+`<section class="panel"><h3>各流股含水量</h3>
     ${wrap(`<thead><tr><th rowspan="2">来源工序</th><th rowspan="2">流股</th><th rowspan="2">去向</th><th colspan="2">流股总量</th><th colspan="2">其中水</th><th rowspan="2">含水率 %</th></tr><tr><th>${U.unitL()}/批次</th><th>t/a</th><th>${U.unitL()}/批次</th><th>t/a</th></tr></thead><tbody>${srows}</tbody>`)}
     <p class="hint small">水 = 在“物质”页标记为“计入水平衡”的物质（H2O 会自动识别）。含结晶水或溶液中的水按所填化学式/组分分别计入。</p></section>`+(forExport?'':window.D13.stageResult146('water'));
@@ -540,7 +544,7 @@ function viewWater(forExport=false){
 
 function elTable(ins,outs,title,key){
   const R=U.R,V3=U.v3;
-  const calc=it=>{const r=R.elOf(it.comp);return {label:it.label,el:r.el,none:r.none,other:r.other,tot:sum(it.comp)};};
+  const calc=it=>{const r=R.elOf(it.comp);return {label:it.label,el:r.el,none:r.none,other:r.other,tot:sum(it.comp),ref:it.ref};};
   const I=ins.map(calc),O=outs.map(calc),all=I.concat(O),set={};
   all.forEach(x=>{for(const e in x.el)if(x.el[e]>1e-12)set[e]=1;});
   const cols=Object.keys(set).sort(elCmp);
@@ -548,25 +552,25 @@ function elTable(ins,outs,title,key){
   if(all.some(x=>x.other>EPS))cols.push('#other');
   const cn=c=>c==='#none'?'未填组成的物质':c==='#other'?'元素占比未涵盖部分':c;
   const val=(x,c)=>c==='#none'?x.none:c==='#other'?x.other:(x.el[c]||0);
-  const flatten=records=>records.flatMap(x=>[[x.label,'物料合计',x.tot],...cols.filter(c=>val(x,c)!==0).map(c=>['-',cn(c),val(x,c)])]);
+  const flatten=records=>records.flatMap(x=>[[x.label,'物料合计',x.tot,x.ref],...cols.filter(c=>val(x,c)!==0).map(c=>['-',cn(c),val(x,c),{...x.ref,metric:'element',el:c}])]);
   const tI=cols.map(c=>I.reduce((a,x)=>a+val(x,c),0)),tO=cols.map(c=>O.reduce((a,x)=>a+val(x,c),0));
   const TI=I.reduce((a,x)=>a+x.tot,0),TO=O.reduce((a,x)=>a+x.tot,0);
   const extra=[];
   cols.forEach((c,i)=>{
-    extra.push(V3.pairLine('-',['元素合计',cn(c),tI[i]],['元素合计',cn(c),tO[i]]));
-    extra.push(V3.pairLine('-',['投入 − 产出',cn(c),tI[i]-tO[i]],null).map((x,j)=>j===5?'产出 / 投入':j===6?(tI[i]>EPS?fmt(tO[i]/tI[i]*100,3)+'%':'—'):x));
+    extra.push(V3.pairLine('-',['元素合计',cn(c),tI[i],{type:'sum',items:I.map(x=>({...x.ref,metric:'element',el:c}))}],['元素合计',cn(c),tO[i],{type:'sum',items:O.map(x=>({...x.ref,metric:'element',el:c}))}]));
+    extra.push(V3.pairLine('-',['投入 − 产出',cn(c),tI[i]-tO[i],{type:'difference',left:I.map(x=>({...x.ref,metric:'element',el:c})),right:O.map(x=>({...x.ref,metric:'element',el:c}))}],null).map((x,j)=>j===5?'产出 / 投入':j===6?(tI[i]>EPS?fmt(tO[i]/tI[i]*100,3)+'%':'—'):x));
   });
-  extra.push(V3.pairLine('-',['投入 − 产出','物料合计',TI-TO],null).map((x,j)=>j===5?'产出 / 投入':j===6?(TI>EPS?fmt(TO/TI*100,3)+'%':'—'):x));
+  extra.push(V3.pairLine('-',['投入 − 产出','物料合计',TI-TO,{type:'difference',left:I.map(x=>x.ref),right:O.map(x=>x.ref)}],null).map((x,j)=>j===5?'产出 / 投入':j===6?(TI>EPS?fmt(TO/TI*100,3)+'%':'—'):x));
   const note=all.some(x=>x.none>EPS||x.other>EPS)?'<p class="bad">元素数据不完整：存在未填组成或元素占比未涵盖部分，仅展示已知元素及缺失量，不判定元素平衡。</p>':'';
   return V3.pairPanel(V3.pairModel(key,title,flatten(I),flatten(O),TI,TO,extra),'',note);
 }
 function elItems(scope) {
   const R = U.R;
-  if (scope === 'all') return { ins: R.feedList.map(f => ({ label: f.unitName + ' · ' + f.name, comp: f.comp })), outs: R.terminals.map(s => ({ label: s.unitName + ' · ' + s.name + ' → ' + CAT_LABEL[s.dest.cat], comp: s.comp })) };
+  if (scope === 'all') return { ins: R.feedList.map(f => ({ label: f.unitName + ' · ' + f.name, comp: f.comp,ref:{type:'feed',uid:f.uid,id:f.id} })), outs: R.terminals.map(s => ({ label: s.unitName + ' · ' + s.name + ' → ' + CAT_LABEL[s.dest.cat], comp: s.comp,ref:{type:'stream',key:s.key} })) };
   const u = R.units.find(x => x.id === scope); if (!u) return null; const r = R.ev[u.id];
-  const ins = R.feedList.filter(f => f.uid === u.id).map(f => ({ label: '投料 · ' + f.name, comp: f.comp }));
-  if (sum(r.up) > EPS) ins.push({ label: '上游/循环转入', comp: r.up });
-  const outs = R.streams.filter(s => s.uid === u.id && sum(s.comp) > EPS).map(s => ({ label: s.name + ' ' + destLabel(s.dest), comp: s.comp }));
+  const ins = R.feedList.filter(f => f.uid === u.id).map(f => ({ label: '投料 · ' + f.name, comp: f.comp,ref:{type:'feed',uid:f.uid,id:f.id} }));
+  if (sum(r.up) > EPS) ins.push({ label: '上游/循环转入', comp: r.up,ref:{type:'unit',uid:u.id,field:'up'} });
+  const outs = R.streams.filter(s => s.uid === u.id && sum(s.comp) > EPS).map(s => ({ label: s.name + ' ' + destLabel(s.dest), comp: s.comp,ref:{type:'stream',key:s.key} }));
   return { ins, outs };
 }
 function viewElementOld(forExport) {
@@ -650,7 +654,7 @@ function render() {
   const f = snapFocus(), sy = window.scrollY, app = $('#app'); if (!app) return;
   const scs = $$('.scroll').map(n => n.scrollLeft);
   const navY=$('#rail .navscroll')?.scrollTop||0, navFocus=document.activeElement?.dataset?.do==='tree'?document.activeElement.dataset.a:null;
-  app.innerHTML=window.D13.frame(bodyHtml());window.D13.after();
+  window.D13.startTrace151();try{app.innerHTML=window.D13.frame(bodyHtml());window.D13.after()}finally{window.D13.endTrace151()}
   $$('.scroll').forEach((n, i) => { if (scs[i]) n.scrollLeft = scs[i]; });
   const navRail=$('#rail .navscroll');if(navRail)navRail.scrollTop=navY;
   if(navFocus){const button=$$('#rail [data-do=tree]').find(n=>n.dataset.a===navFocus);button?.focus({preventScroll:true})}

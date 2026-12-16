@@ -1,0 +1,9 @@
+# 第一轮（旧候选）测试步骤证据，run 49797589412, job 153421015651
+2026-12-16T12:35:09.0173075Z locator.click: Timeout 30000ms exceeded.
+2026-12-16T12:35:09.0174212Z   - waiting for locator('[data-do="result"][data-a="mat"]').first()
+2026-12-16T12:37:46.7686706Z 完成：529 个记录；备注 0 条
+# 最终网页真实 Chromium 交互测试，run 49798492155, job 153424146797
+2026-12-16T12:39:15.9671480Z PASS browser 08 all four result tabs, upstream/downstream click
+2026-12-16T12:39:16.3413302Z PASS browser 10 actual selection, preview and confirm
+2026-12-16T12:39:17.3900598Z PASS browser 07 actual JSON/HTML downloads, new offline context, conflict choice, original protected, restore
+2026-12-16T12:39:17.3917887Z PASS all real Chromium approved 7/8/10

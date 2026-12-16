@@ -46,7 +46,7 @@ function dialog(title,content,action,ok='确定',cx=''){
  modalOK=action;pop.className=cx;pop.innerHTML=`<form id="modalform"><div class="modalhead"><h2>${h(title)}</h2>${mini('cancel','关闭','close')}</div><div class="modalbody">${content}<p id="invalid" role="alert" class="bad"></p></div>${action?`<div class="modalfoot">${btn('cancel','取消')}<button class="btn primary" type="submit">${ok}</button></div>`:''}</form>`
  if(!pop.open)pop.showModal()
 }
-function close(){if(pick){pick=false;resetFilter()}pop.close()}
+function close(){if(holdArchive151){return fail('请先确认网页或本机数据的打开方式')}if(pick){pick=false;resetFilter()}pop.close()}
 const nameField=(v,title='名称')=>`<label>${title}<input name="label" required maxlength="45" autocomplete="off" value="${h(v)}"></label>`
 function fail(msg){$('#invalid').textContent=msg;return false}
 function confirm13(title,text,done){dialog(title,`<p>${h(text)}</p>`,done,'确认删除')}
@@ -156,12 +156,12 @@ $('#upl').addEventListener('change',async e=>{
  }catch(err){fail('无法读取，请检查文件格式')}finally{e.target.value=''}
 })
 function backMenu(){
- dialog('企业数据',`<p>本地独立保存本企业的物质库、装置、工序及输入参数。请在更换电脑或浏览器前导出备份。</p><div class="line">${btn('backout','导出企业 JSON','down','btn primary')}${btn('backin','恢复企业 JSON','upload')}</div>${!lib?'<p class="muted">各装置完整报表请在对应装置右上角导出 Excel。</p>':''}`,null)
+ dialog('企业数据',`<p>本地独立保存本企业的物质库、装置、工序及输入参数。请在更换电脑或浏览器前导出备份。</p><div class="line">${btn('backout','导出企业 JSON','down','btn primary')}${btn('backin','恢复企业 JSON','upload')}${btn('archive151','保存完整网页','down','ghost')}</div>${cacheNotice151?'<p class="bad">'+h(cacheNotice151)+'</p>':''}${!lib?'<p class="muted">各装置完整报表请在对应装置右上角导出 Excel。</p>':''}`,null)
 }
 $('#backup').addEventListener('change',async e=>{
  try{
  const f=e.target.files[0];if(!f)return
- const w=JSON.parse(await f.text())
+ const w=JSON.parse(await f.text());delete w._eia151;
  if(!['13.demo1','13.1','13.2','14.0'].includes(w.v)||!Array.isArray(w.ds)||!Array.isArray(w.pool))throw Error()
  const ids=(v,k)=>{if(k==='carry'&&typeof v==='number')return;if(k==='sid'&&['*s','*g','*l','*'].includes(v))return;if(['id','sid','uid','rid','carry','oid'].includes(k)||(k==='basis'&&typeof v==='string')){if(typeof v!=='string'||!/^[a-zA-Z0-9_-]*$/.test(v))throw Error()}if(typeof v==='object'&&v)Object.entries(v).forEach(([a,b])=>{if(['__proto__','constructor','prototype'].includes(a))throw Error();ids(b,a)})}
  ids(w,'');for(let d of w.ds){if(!d.units.every(u=>u.mx&&u.mx.cols.every(c=>d.substances.some(s=>s.id===c.sid))))throw Error()}
@@ -230,7 +230,11 @@ function act(k,a){
  case 'openSheet':return $('#upl').click()
  case 'template':return template()
  case 'backupMenu':return backMenu()
- case 'backout':save();return U.save('物料平衡_企业备份_V1.4.1.json',JSON.stringify(W,null,2))
+ case 'backout':return U.save('物料平衡_企业备份_V1.5.1.json',archiveJSON151())
+ case 'archive151':return archiveMenu151()
+ case 'atomRefresh151':{const q=atomRead151(Object.fromEntries(new FormData($('#modalform'))));return atomDialog151(a,q.weights,q.selected)}
+ case 'atomBack151':return atomDialog151(a,atomBackState151?.weights,atomBackState151?.selected)
+ case 'atom151':return atomDialog151(a==='library'?'library':'device')
  case 'backin':return $('#backup').click()
  case 'tab':lastTab[W.active]=UI.tab=a;branch=0;if(a==='res')UI.rtab='overview';render();return window.scrollTo(0,0)
  case 'basis':return dialog('装置基准设置',`<div class="form13"><label>数据基准<select name="period">${opt('year','年度',P().basis.period)+opt('batch','批次',P().basis.period)}</select></label><label>数量单位<select name="unit">${opt('t','t',P().basis.unit)+opt('kg','kg',P().basis.unit)}</select></label><label>年生产批次<input name="count" type="number" min="1" required value="${U.batches()}"></label></div><p class="muted">计量质量必须严格相等；有差值时停止计算，人工核对摩尔质量及系数。</p>`,f=>{
@@ -265,6 +269,9 @@ function act(k,a){
  case 'knownReaction':return knownReaction()
  case 'sourceGas':return sourceGasForm()
  case 'removeSourceGas':U.snap();x.sourceGas.splice(+a,1);return redraw()
+ case 'traceUp151':return traceOpen151(a)
+ case 'traceDown151':return traceOpen151(a,true)
+ case 'traceUnit151':UI.unit=a;UI.tab='proc';panel=1;render();return traceDialog()
  case 'traceSource':close();UI.unit=a;UI.tab='proc';panel=1;return render()
  case 'traceDest':close();UI.unit=a;UI.tab='proc';panel=3;return render()
  case 'traceLib':close();UI.tab='subs';return render()

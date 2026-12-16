@@ -114,10 +114,11 @@ function stageResult146(kind,forExport=false){
    return parts;
   };
   const flatten=(items,open)=>items.flatMap(it=>{
-   const a=[[it.name,it.detail||'-',convert(it)]];
+   const ref={type:'stage',uid:u.id,key:it.key,...(kind==='water'?{metric:'water'}:{})};const a=[[it.name,it.detail||'-',convert(it),ref]];
    if(open&&kind!=='water'){
     const p=elements?elementParts(it):Object.fromEntries(entries(it.comp).map(([sid,v])=>[sn(sid),v]));
-    for(const [label,v]of Object.entries(p))if(v!==0)a.push(['-',label,v]);
+    if(elements){for(const [label,v]of Object.entries(p))if(v!==0)a.push(['-',label,v,{...ref,metric:'element',el:label==='未填组成的物质'?'#none':label==='元素占比未涵盖部分'?'#other':label}]);}
+    else for(const [label,v]of Object.entries(p))if(v!==0){const sid=entries(it.comp).filter(([id])=>sn(id)===label).at(-1)?.[0];a.push(['-',label,v,{...ref,sid}])}
    }
    return a;
   });
@@ -127,7 +128,8 @@ function stageResult146(kind,forExport=false){
    if(elements){
     const acc=items=>{const p={};for(const it of items)for(const [k,v] of Object.entries(elementParts(it)))p[k]=(p[k]||0)+v;return p};
     const l=acc(b.L),rr=acc(b.R),names=new Set([...Object.keys(l),...Object.keys(rr)]),missing=['未填组成的物质','元素占比未涵盖部分'].some(k=>(l[k]||0)>0||(rr[k]||0)>0);
-    check=[...names].flatMap(k=>[U.v3.pairLine('-',['元素合计',k,l[k]||0],['元素合计',k,rr[k]||0]),U.v3.pairLine('-',['投入 − 产出',k,(l[k]||0)-(rr[k]||0)],null)]);
+    const refs=(items,k)=>items.map(it=>({type:'stage',uid:u.id,key:it.key,metric:'element',el:k==='未填组成的物质'?'#none':k==='元素占比未涵盖部分'?'#other':k}));
+    check=[...names].flatMap(k=>[U.v3.pairLine('-',['元素合计',k,l[k]||0,{type:'sum',items:refs(b.L,k)}],['元素合计',k,rr[k]||0,{type:'sum',items:refs(b.R,k)}]),U.v3.pairLine('-',['投入 − 产出',k,(l[k]||0)-(rr[k]||0),{type:'difference',left:refs(b.L,k),right:refs(b.R,k)}],null)]);
     if(missing)note='<p class="bad">元素数据不完整：已知元素及缺失量分列，不判定整体元素平衡。</p>';
     else check.push(...U.v3.pairCheck(ti,to));
    }
