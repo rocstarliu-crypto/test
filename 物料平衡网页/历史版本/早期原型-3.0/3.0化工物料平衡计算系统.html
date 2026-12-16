@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化工生产物料平衡辅助计算系统</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#1c2b33;
+  --steel:#24384a;
+  --steel-2:#2f4a63;
+  --paper:#f4f5f1;
+  --card:#ffffff;
+  --line:#d8dcd3;
+  --amber:#b5732a;
+  --amber-2:#8a5620;
+  --ok:#2f7a4f;
+  --ok-bg:#e7f3ec;
+  --bad:#a3372c;
+  --bad-bg:#fbeae7;
+  --muted:#6c7a80;
+  --mono: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+  --sans: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;}
+.layout{display:flex;min-height:100vh;}
+
+/* ---- 导航窗格 ---- */
+#navpane{
+  width:280px;flex:0 0 280px;background:var(--steel);color:#dbe4ea;
+  position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 0 60px;
+}
+#navpane .navhead{padding:0 18px 16px;border-bottom:1px solid #3a5164;margin-bottom:10px;}
+#navpane .navhead .t1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.5px;}
+#navpane .navhead .t2{font-size:11px;color:#9fb2bd;margin-top:4px;}
+.navlist{list-style:none;margin:0;padding:0;}
+.navlist li{margin:0;}
+.navlist a{
+  display:block;padding:7px 18px;color:#c3d1d8;text-decoration:none;font-size:13px;
+  border-left:3px solid transparent;cursor:pointer;
+}
+.navlist a.lvl1{font-weight:700;color:#fff;padding-top:12px;font-size:13.5px;}
+.navlist a.lvl2{padding-left:30px;font-size:12.5px;}
+.navlist a.lvl3{padding-left:42px;font-size:12px;color:#9fb2bd;}
+.navlist a:hover{background:#2f4a63;color:#fff;}
+.navlist a.active{border-left-color:var(--amber);background:#2b4256;color:#fff;}
+
+/* ---- 主内容 ---- */
+#app{flex:1;min-width:0;padding:28px 36px 120px;max-width:1180px;}
+h1.pagehead{font-size:22px;margin:0 0 4px;color:var(--steel);}
+p.sub{color:var(--muted);font-size:13px;margin:0 0 28px;}
+
+h2{font-size:18px;color:var(--steel);border-bottom:2px solid var(--steel);padding-bottom:8px;margin:44px 0 16px;}
+h2:first-of-type{margin-top:0;}
+h3{font-size:15px;color:var(--amber-2);margin:22px 0 10px;}
+h4{font-size:13px;color:var(--steel-2);margin:14px 0 8px;text-transform:none;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:14px;}
+.card.dashed{border-style:dashed;background:#fafaf7;}
+.grid{display:grid;gap:10px;}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.row > *{flex:0 0 auto;}
+
+label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:3px;}
+input[type=text],input[type=number]{
+  border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:13px;
+  font-family:var(--mono);width:120px;background:#fff;color:var(--ink);
+}
+input[type=text].wide{width:200px;font-family:var(--sans);}
+select{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:13px;background:#fff;}
+input:focus,select:focus{outline:2px solid var(--amber);outline-offset:0;border-color:var(--amber);}
+
+button{
+  border:1px solid var(--steel);background:var(--steel);color:#fff;padding:7px 14px;
+  border-radius:4px;font-size:12.5px;cursor:pointer;font-family:var(--sans);
+}
+button:hover{background:var(--steel-2);}
+button.ghost{background:#fff;color:var(--steel);border:1px solid var(--line);}
+button.ghost:hover{background:#f0f1ec;}
+button.danger{background:#fff;color:var(--bad);border:1px solid #e2b6ae;}
+button.danger:hover{background:var(--bad-bg);}
+button.amber{background:var(--amber);border-color:var(--amber-2);}
+button.amber:hover{background:var(--amber-2);}
+button.small{padding:4px 9px;font-size:11.5px;}
+button:disabled{opacity:.45;cursor:not-allowed;}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.data th, table.data td{border:1px solid var(--line);padding:6px 8px;text-align:left;}
+table.data th{background:#eef0ea;color:var(--steel);font-weight:700;font-size:11.5px;}
+table.data td.num{font-family:var(--mono);text-align:right;}
+table.data tr.sum td{font-weight:700;background:#f7f7f3;}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+.badge.ok{background:var(--ok-bg);color:var(--ok);}
+.badge.bad{background:var(--bad-bg);color:var(--bad);}
+.badge.gas{background:#eef1fb;color:#42528c;}
+.badge.solid{background:#f5ecd9;color:#8a5620;}
+.badge.liquid{background:#e6f2f2;color:#2b6b6b;}
+
+.note{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.warn{background:var(--bad-bg);color:var(--bad);border:1px solid #e2b6ae;border-radius:4px;padding:8px 12px;font-size:12.5px;margin:8px 0;}
+.okbox{background:var(--ok-bg);color:var(--ok);border:1px solid #b9dcc7;border-radius:4px;padding:8px 12px;font-size:12.5px;margin:8px 0;}
+.tag{display:inline-block;background:#eef0ea;border-radius:3px;padding:1px 7px;font-size:11px;color:var(--steel-2);margin-left:6px;}
+.stepblock{border:1px solid var(--line);border-radius:8px;padding:0;margin-bottom:22px;overflow:hidden;}
+.stepblock .stephead{background:var(--steel);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;}
+.stepblock .stephead input{background:#2f4a63;border:1px solid #3a5164;color:#fff;font-family:var(--sans);width:220px;}
+.stepblock .stepbody{padding:16px;}
+.poolitem{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px;}
+.poolitem:last-child{border-bottom:none;}
+.small-muted{color:var(--muted);font-size:11.5px;}
+.divider{height:1px;background:var(--line);margin:14px 0;}
+.flexend{display:flex;justify-content:flex-end;}
+.footer-actions{position:sticky;bottom:0;background:linear-gradient(to top,var(--paper) 70%,transparent);padding:14px 0 4px;}
+@media (max-width:900px){
+  #navpane{position:fixed;left:-280px;transition:left .2s;z-index:50;}
+  #navpane.open{left:0;}
+  #app{padding:20px 16px 120px;}
+  #navtoggle{display:block !important;}
+}
+#navtoggle{display:none;position:fixed;top:14px;left:14px;z-index:60;background:var(--steel);color:#fff;border:none;border-radius:4px;padding:8px 12px;}
+</style>
+</head>
+<body>
+<button id="navtoggle" onclick="document.getElementById('navpane').classList.toggle('open')">☰ 目录</button>
+<div class="layout">
+  <nav id="navpane">
+    <div class="navhead">
+      <div class="t1">物料平衡系统</div>
+      <div class="t2">点击标题快速跳转</div>
+    </div>
+    <ul class="navlist" id="navlist"></ul>
+  </nav>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ========================= 状态 ========================= */
+let _c = 0;
+const uid = () => 'id' + (_c++);
+
+let state = {
+  unit: 'kg',
+  mode: 'batch',            // 'batch' | 'year'
+  yearBatches: 12,
+  feedstocks: [],
+  steps: [],
+  finalConfig: { sourceStepId:'', splits:{}, targetStream:'top' },
+  finalTarget: null,
+  scale: 1,
+  reverseResult: null
+};
+
+function fmt(n){
+  n = Number(n);
+  if(!isFinite(n)) n = 0;
+  return n.toLocaleString('zh-CN',{maximumFractionDigits:2});
+}
+function num(v,d){ let n=Number(v); return isFinite(n)?n:(d!==undefined?d:0); }
+
+/* ========================= 数据模型辅助 ========================= */
+function newFeedstock(){
+  return { id:uid(), name:'原料'+(state.feedstocks.length+1), amount:1000,
+           isPure:false, mainName:'主组分', mainPct:98, extra:[] };
+}
+function fsComponents(fs){
+  if(fs.isPure) return [{name: fs.mainName||'主组分', pct:100}];
+  let extraSum = fs.extra.reduce((s,e)=>s+num(e.pct,0),0);
+  let waterPct = Math.max(0, 100 - num(fs.mainPct,0) - extraSum);
+  let comps = [{name: fs.mainName||'主组分', pct: num(fs.mainPct,0)}];
+  fs.extra.forEach(e=> comps.push({name:e.name||'组分', pct:num(e.pct,0)}));
+  comps.push({name:'水', pct: waterPct, auto:true});
+  return comps;
+}
+function fsAmount(fs){ return num(fs.amount,0) * state.scale; }
+
+function newStep(){
+  return {
+    id: uid(), name: '第'+(state.steps.length+1)+'步反应',
+    inputs: { feedstockIds:[], prevStepId:'' },
+    reactants: [],           // {id, poolKey, molarMass}
+    limitingReactantId: '',
+    products: [],            // {id, name, molarMass}
+    reactions: [ {id:uid(), label:'主反应', reactantCoeffs:{}, productCoeffs:{}, pct:100} ],
+    phase: {},                // name -> 'gas'|'solid'|'liquid'
+    filtration: { enabled:false, lossType:'percent', lossValue:0 }
+  };
+}
+
+/* ========================= 计算引擎 ========================= */
+function getStepPrevLiquid(step){
+  if(!step.inputs.prevStepId) return [];
+  let prev = state.steps.find(s=>s.id===step.inputs.prevStepId);
+  if(!prev || !prev._computed || prev._computed.error) return [];
+  if(prev._computed.filtrationResult) return prev._computed.filtrationResult.liquidOutComponents;
+  return prev._computed.phaseSplit ? prev._computed.phaseSplit.liquid : [];
+}
+function getPool(step){
+  let pool = [];
+  (step.inputs.feedstockIds||[]).forEach(fid=>{
+    let fs = state.feedstocks.find(f=>f.id===fid);
+    if(!fs) return;
+    fsComponents(fs).forEach(c=>{
+      pool.push({ key:'fs:'+fid+':'+c.name, source:fs.name, name:c.name, mass: fsAmount(fs)*(c.pct/100) });
+    });
+  });
+  getStepPrevLiquid(step).forEach(c=>{
+    pool.push({ key:'prev:'+step.inputs.prevStepId+':'+c.name, source:'上一步液相', name:c.name, mass:c.mass });
+  });
+  return pool;
+}
+
+function computeStepCore(step, pool){
+  if(!step.reactants || step.reactants.length < 2){
+    return { error:'请至少选择 2 个反应物（从物料池中勾选）' };
+  }
+  if(!step.limitingReactantId){
+    return { error:'请指定限量反应物' };
+  }
+  let reactantsInfo = step.reactants.map(r=>{
+    let p = pool.find(x=>x.key===r.poolKey);
+    return { id:r.id, poolKey:r.poolKey, molarMass:num(r.molarMass,0), mass: p?p.mass:0, name: p?p.name:'(未在物料池中，请重新勾选)' };
+  });
+  let limiting = reactantsInfo.find(r=>r.id===step.limitingReactantId);
+  if(!limiting || !limiting.molarMass){
+    return { error:'限量反应物的摩尔质量未填写', reactantsInfo };
+  }
+  if(!step.products || step.products.length < 1){
+    return { error:'请至少设置 1 个生成物', reactantsInfo };
+  }
+  if(!step.reactions || step.reactions.length < 1){
+    return { error:'请至少保留 1 个反应（主反应）', reactantsInfo };
+  }
+  let reactionPctSum = step.reactions.reduce((s,r)=>s+num(r.pct,0),0);
+  if(reactionPctSum > 100.0001){
+    return { error:'反应选择性合计超过 100%（当前 '+reactionPctSum.toFixed(1)+'%），请调整', reactantsInfo };
+  }
+  let unreactedPct = Math.max(0, 100 - reactionPctSum);
+
+  let balanceResults = step.reactions.map(rxn=>{
+    let reactMass=0, prodMass=0, hasLimiting=false;
+    reactantsInfo.forEach(ri=>{
+      let c = num(rxn.reactantCoeffs[ri.id],0);
+      if(c){ reactMass += c*ri.molarMass; if(ri.id===limiting.id) hasLimiting=true; }
+    });
+    step.products.forEach(pd=>{
+      let c = num(rxn.productCoeffs[pd.id],0);
+      if(c) prodMass += c*num(pd.molarMass,0);
+    });
+    let tol = Math.max(0.01, reactMass*0.005);
+    let ok = reactMass>0 && Math.abs(reactMass-prodMass)<=tol && hasLimiting;
+    return { reactionId:rxn.id, label:rxn.label, reactMass, prodMass, ok, hasLimiting };
+  });
+  let allBalanceOK = balanceResults.length>0 && balanceResults.every(b=>b.ok);
+
+  let containerMap = {};
+  const add=(name,m)=>{ containerMap[name]=(containerMap[name]||0)+m; };
+
+  if(allBalanceOK){
+    let molesLimitingTotal = limiting.mass / limiting.molarMass;
+    let consumed = {}; reactantsInfo.forEach(ri=>consumed[ri.id]=0);
+    let produced = {}; step.products.forEach(pd=>produced[pd.id]=0);
+    step.reactions.forEach(rxn=>{
+      let lc = num(rxn.reactantCoeffs[limiting.id],0);
+      if(!lc) return;
+      let molesRxn = molesLimitingTotal * num(rxn.pct,0)/100;
+      let extent = molesRxn/lc;
+      reactantsInfo.forEach(ri=>{
+        let c = num(rxn.reactantCoeffs[ri.id],0);
+        if(c) consumed[ri.id] += extent*c*ri.molarMass;
+      });
+      step.products.forEach(pd=>{
+        let c = num(rxn.productCoeffs[pd.id],0);
+        if(c) produced[pd.id] += extent*c*num(pd.molarMass,0);
+      });
+    });
+    let unreactedMassLimiting = molesLimitingTotal*(unreactedPct/100)*limiting.molarMass;
+    step.products.forEach(pd=> add(pd.name, produced[pd.id]||0));
+    reactantsInfo.forEach(ri=>{
+      if(ri.id===limiting.id){ add(ri.name, unreactedMassLimiting); }
+      else{ add(ri.name, Math.max(0, ri.mass-(consumed[ri.id]||0))); }
+    });
+  }
+
+  let usedKeys = new Set(step.reactants.map(r=>r.poolKey));
+  pool.forEach(p=>{ if(!usedKeys.has(p.key)) add(p.name, p.mass); });
+
+  let containerComponents = Object.keys(containerMap).map(name=>({name, mass:containerMap[name]}));
+
+  let gas=[],solid=[],liquid=[];
+  containerComponents.forEach(c=>{
+    let ph = step.phase[c.name] || 'liquid';
+    if(ph==='gas') gas.push(c); else if(ph==='solid') solid.push(c); else liquid.push(c);
+  });
+
+  let filtrationResult=null;
+  if(solid.length>0 && step.filtration && step.filtration.enabled){
+    let solidMass = solid.reduce((s,c)=>s+c.mass,0);
+    let liquidMass = liquid.reduce((s,c)=>s+c.mass,0);
+    let lossVal = num(step.filtration.lossValue,0);
+    let loss = step.filtration.lossType==='percent' ? liquidMass*lossVal/100 : Math.min(lossVal, liquidMass);
+    let liquidOutComponents = liquid.map(c=>({ name:c.name, mass: liquidMass>0 ? c.mass*(1-loss/liquidMass) : 0 }));
+    filtrationResult = { solidMass, liquidMassBefore:liquidMass, loss, liquidOutComponents,
+                          cakeMass: solidMass+loss, liquidMassAfter: liquidMass-loss };
+  }
+
+  return { reactantsInfo, balanceResults, allBalanceOK, containerComponents, unreactedPct,
+           phaseSplit:{gas,solid,liquid}, filtrationResult };
+}
+
+function computeAll(){
+  let blocked=false;
+  state.steps.forEach(step=>{
+    if(blocked){ step._computed = { error:'上游步骤未通过校验或未完成计算，本步骤暂无法计算' }; return; }
+    let pool = getPool(step);
+    let res = computeStepCore(step, pool);
+    step._computed = Object.assign({pool}, res);
+    if(res.error || !res.allBalanceOK) blocked = true;
+  });
+}
+
+function computeFinal(){
+  let ok = state.steps.filter(s=>s._computed && !s._computed.error && s._computed.allBalanceOK);
+  if(ok.length===0) return null;
+  let sourceStep = state.finalConfig.sourceStepId
+      ? state.steps.find(s=>s.id===state.finalConfig.sourceStepId)
+      : ok[ok.length-1];
+  if(!sourceStep || !sourceStep._computed || sourceStep._computed.error) return null;
+  let liquidComponents = sourceStep._computed.filtrationResult
+      ? sourceStep._computed.filtrationResult.liquidOutComponents
+      : sourceStep._computed.phaseSplit.liquid;
+  let top=[], bottom=[];
+  liquidComponents.forEach(c=>{
+    let pct = state.finalConfig.splits[c.name];
+    pct = (pct===undefined || pct==='') ? 100 : num(pct,100);
+    let topMass = c.mass*pct/100;
+    top.push({name:c.name, mass:topMass});
+    bottom.push({name:c.name, mass:c.mass-topMass});
+  });
+  let target = state.finalConfig.targetStream==='bottom' ? bottom : top;
+  let totalMass = target.reduce((s,c)=>s+c.mass,0);
+  return { sourceStep, liquidComponents, top, bottom, target, totalMass };
+}
+
+function getFinalMassAtScale(testScale){
+  let saved = state.scale;
+  state.scale = testScale;
+  computeAll();
+  let f = computeFinal();
+  state.scale = saved;
+  return f ? f.totalMass : 0;
+}
+function reverseSolve(target){
+  let f0 = getFinalMassAtScale(0);
+  let f1 = getFinalMassAtScale(1);
+  let m = f1-f0;
+  if(Math.abs(m) < 1e-9) return null;
+  return (target - f0)/m;
+}
+
+/* ========================= 交互：投料 ========================= */
+function addFeedstock(){ state.feedstocks.push(newFeedstock()); render(); }
+function removeFeedstock(id){ state.feedstocks = state.feedstocks.filter(f=>f.id!==id); render(); }
+function updFeedstock(id, field, val){
+  let fs = state.feedstocks.find(f=>f.id===id); if(!fs) return;
+  fs[field] = (field==='amount'||field==='mainPct') ? val : val;
+  render();
+}
+function toggleFsPure(id, checked){
+  let fs = state.feedstocks.find(f=>f.id===id); if(!fs) return;
+  fs.isPure = checked; render();
+}
+function addExtraComp(fsId){
+  let fs = state.feedstocks.find(f=>f.id===fsId); if(!fs) return;
+  fs.extra.push({id:uid(), name:'组分', pct:0}); render();
+}
+function removeExtraComp(fsId, compId){
+  let fs = state.feedstocks.find(f=>f.id===fsId); if(!fs) return;
+  fs.extra = fs.extra.filter(e=>e.id!==compId); render();
+}
+function updExtraComp(fsId, compId, field, val){
+  let fs = state.feedstocks.find(f=>f.id===fsId); if(!fs) return;
+  let e = fs.extra.find(x=>x.id===compId); if(!e) return;
+  e[field]=val; render();
+}
+
+/* ========================= 交互：反应步 ========================= */
+function addStep(){ state.steps.push(newStep()); render(); }
+function removeStep(id){
+  state.steps = state.steps.filter(s=>s.id!==id);
+  state.steps.forEach(s=>{ if(s.inputs.prevStepId===id) s.inputs.prevStepId=''; });
+  render();
+}
+function updStepName(id,val){ let s=state.steps.find(x=>x.id===id); if(s){ s.name=val; render(); } }
+function toggleStepFeedstock(stepId, fsId, checked){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  if(checked){ if(!s.inputs.feedstockIds.includes(fsId)) s.inputs.feedstockIds.push(fsId); }
+  else{ s.inputs.feedstockIds = s.inputs.feedstockIds.filter(id=>id!==fsId); }
+  render();
+}
+function setStepPrev(stepId, prevId){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.inputs.prevStepId = prevId; render();
+}
+function togglePoolReactant(stepId, poolKey, checked, name){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  if(checked){
+    if(!s.reactants.find(r=>r.poolKey===poolKey)){
+      s.reactants.push({id:uid(), poolKey, molarMass:''});
+    }
+  }else{
+    let rem = s.reactants.find(r=>r.poolKey===poolKey);
+    s.reactants = s.reactants.filter(r=>r.poolKey!==poolKey);
+    if(rem){
+      if(s.limitingReactantId===rem.id) s.limitingReactantId='';
+      s.reactions.forEach(rx=>{ delete rx.reactantCoeffs[rem.id]; });
+    }
+  }
+  render();
+}
+function updReactantMM(stepId, reactantId, val){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  let r = s.reactants.find(x=>x.id===reactantId); if(!r) return;
+  r.molarMass = val; render();
+}
+function setLimiting(stepId, reactantId){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.limitingReactantId = reactantId; render();
+}
+function addProduct(stepId){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.products.push({id:uid(), name:'产物'+(s.products.length+1), molarMass:''}); render();
+}
+function removeProduct(stepId, prodId){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.products = s.products.filter(p=>p.id!==prodId);
+  s.reactions.forEach(rx=>{ delete rx.productCoeffs[prodId]; });
+  render();
+}
+function updProduct(stepId, prodId, field, val){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  let p = s.products.find(x=>x.id===prodId); if(!p) return;
+  p[field]=val; render();
+}
+function addReaction(stepId){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  let subCount = s.reactions.filter(r=>r.label.startsWith('副反应')).length+1;
+  s.reactions.push({id:uid(), label:'副反应'+subCount, reactantCoeffs:{}, productCoeffs:{}, pct:0});
+  render();
+}
+function removeReaction(stepId, rxnId){
+  let s = state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.reactions = s.reactions.filter(r=>r.id!==rxnId); render();
+}
+function updRxnLabel(stepId, rxnId, val){
+  let s=state.steps.find(x=>x.id===stepId); if(!s) return;
+  let r=s.reactions.find(x=>x.id===rxnId); if(!r) return;
+  r.label=val; render();
+}
+function updRxnPct(stepId, rxnId, val){
+  let s=state.steps.find(x=>x.id===stepId); if(!s) return;
+  let r=s.reactions.find(x=>x.id===rxnId); if(!r) return;
+  r.pct=val; render();
+}
+function updRxnCoeff(stepId, rxnId, kind, refId, val){
+  let s=state.steps.find(x=>x.id===stepId); if(!s) return;
+  let r=s.reactions.find(x=>x.id===rxnId); if(!r) return;
+  (kind==='r'? r.reactantCoeffs : r.productCoeffs)[refId] = val;
+  render();
+}
+function setPhase(stepId, name, val){
+  let s=state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.phase[name]=val; render();
+}
+function toggleFiltration(stepId, checked){
+  let s=state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.filtration.enabled = checked; render();
+}
+function updFiltration(stepId, field, val){
+  let s=state.steps.find(x=>x.id===stepId); if(!s) return;
+  s.filtration[field]=val; render();
+}
+
+/* ========================= 交互：最终产品/凑整 ========================= */
+function setFinalSource(id){ state.finalConfig.sourceStepId=id; render(); }
+function updFinalSplit(name, val){ state.finalConfig.splits[name]=val; render(); }
+function setFinalTargetStream(val){ state.finalConfig.targetStream=val; render(); }
+function setFinalTarget(val){ state.finalTarget = val; render(); }
+function doReverseCalc(){
+  let target = num(state.finalTarget, null);
+  if(target===null || !isFinite(target) || target<=0){ alert('请输入有效的目标产量'); return; }
+  let scale = reverseSolve(target);
+  if(scale===null || !isFinite(scale) || scale<0){
+    alert('无法求解（当前流程与投料量无关，或反推结果为负，请检查参数）'); return;
+  }
+  state.reverseResult = { scale, target };
+  render();
+}
+function applyReverseToFeedstocks(){
+  if(!state.reverseResult) return;
+  state.feedstocks.forEach(fs=>{ fs.amount = num(fs.amount,0)*state.reverseResult.scale; });
+  state.scale = 1;
+  state.reverseResult = null;
+  render();
+}
+
+/* ========================= 渲染 ========================= */
+function checkbox(checked, onchange){
+  return '<input type="checkbox" '+(checked?'checked':'')+' onchange="'+onchange+'">';
+}
+
+function renderHeader(){
+  return '<h1 class="pagehead">化工生产物料平衡辅助计算系统</h1>'+
+         '<p class="sub">投料（混合物）→ 多步反应（主/副/未反应）→ 相态分流（气/固/液）→ 分离 → 最终产品 → 凑整反推 → 导出Excel</p>'+
+         renderModeBar();
+}
+
+function renderModeBar(){
+  return '<div class="card" data-nav="1" id="nav-mode"><h2 style="margin-top:0;border:none;padding-bottom:0" id="anchor-mode">计算模式设置</h2>'+
+    '<div class="row">'+
+      '<div><label>计算基准</label><select onchange="state.mode=this.value;render()">'+
+        '<option value="batch" '+(state.mode==='batch'?'selected':'')+'>按批量计算</option>'+
+        '<option value="year" '+(state.mode==='year'?'selected':'')+'>按年计算</option>'+
+      '</select></div>'+
+      (state.mode==='year' ? '<div><label>年生产批次数</label><input type="number" value="'+state.yearBatches+'" onchange="state.yearBatches=this.value;render()"></div>' : '')+
+      '<div><label>物料单位</label><input type="text" style="width:70px" value="'+state.unit+'" onchange="state.unit=this.value;render()"></div>'+
+      (state.scale!==1 ? '<div><label>当前缩放系数（凑整反推中）</label><div class="tag" style="font-family:var(--mono)">×'+fmt(state.scale)+'</div></div>' : '')+
+    '</div>'+
+    (state.mode==='year' ? '<div class="note">以下各模块数据均为"单批次"基准；最终产品部分会同时给出年总量 = 单批×批次数。</div>' : '')+
+  '</div>';
+}
+
+/* ---- 投料 ---- */
+function renderFeedstocks(){
+  let html = '<h2 data-nav="1" id="anchor-feed">一、投料模块（混合物）</h2>';
+  if(state.feedstocks.length===0){
+    html += '<div class="card dashed">暂无投料，点击下方按钮添加第一股投料。</div>';
+  }
+  state.feedstocks.forEach((fs,idx)=>{
+    let comps = fsComponents(fs);
+    let sum = comps.reduce((s,c)=>s+num(c.pct,0),0);
+    html += '<div class="card" data-nav="2" id="anchor-fs-'+fs.id+'">';
+    html += '<div class="row" style="justify-content:space-between">'+
+      '<div class="row">'+
+        '<div><label>投料名称</label><input type="text" class="wide" value="'+fs.name+'" onchange="updFeedstock(\''+fs.id+'\',\'name\',this.value)"></div>'+
+        '<div><label>投料量 ('+state.unit+'/批)</label><input type="number" value="'+fs.amount+'" onchange="updFeedstock(\''+fs.id+'\',\'amount\',this.value)"></div>'+
+        '<div><label>&nbsp;</label>'+checkbox(fs.isPure,"toggleFsPure('"+fs.id+"',this.checked)")+' <span class="small-muted">纯物质（含量100%）</span></div>'+
+      '</div>'+
+      '<button class="danger small" onclick="removeFeedstock(\''+fs.id+'\')">删除该投料</button>'+
+    '</div>';
+
+    if(!fs.isPure){
+      html += '<div class="divider"></div><h4>组分构成</h4>';
+      html += '<div class="row">'+
+        '<div><label>主组分名称</label><input type="text" value="'+fs.mainName+'" onchange="updFeedstock(\''+fs.id+'\',\'mainName\',this.value)"></div>'+
+        '<div><label>主组分含量 %</label><input type="number" value="'+fs.mainPct+'" onchange="updFeedstock(\''+fs.id+'\',\'mainPct\',this.value)"></div>'+
+      '</div>';
+      fs.extra.forEach(e=>{
+        html += '<div class="row">'+
+          '<div><label>附加组分名称</label><input type="text" value="'+e.name+'" onchange="updExtraComp(\''+fs.id+'\',\''+e.id+'\',\'name\',this.value)"></div>'+
+          '<div><label>含量 %</label><input type="number" value="'+e.pct+'" onchange="updExtraComp(\''+fs.id+'\',\''+e.id+'\',\'pct\',this.value)"></div>'+
+          '<button class="ghost small" onclick="removeExtraComp(\''+fs.id+'\',\''+e.id+'\')">移除</button>'+
+        '</div>';
+      });
+      html += '<button class="ghost small" onclick="addExtraComp(\''+fs.id+'\')">+ 添加其他组分</button>';
+      html += '<div class="note">剩余部分自动计为"水"，组分含量合计需=100%（当前合计 '+sum.toFixed(1)+'%'+(Math.abs(sum-100)>0.01?' <span style="color:var(--bad)">⚠ 请检查</span>':'')+'）</div>';
+    }
+
+    html += '<div class="divider"></div><table class="data"><tr><th>组分</th><th>含量%</th><th>折算质量 ('+state.unit+')</th></tr>';
+    comps.forEach(c=>{
+      html += '<tr><td>'+c.name+(c.auto?' <span class="tag">自动补齐</span>':'')+'</td><td class="num">'+num(c.pct,0).toFixed(2)+'</td><td class="num">'+fmt(fsAmount(fs)*c.pct/100)+'</td></tr>';
+    });
+    html += '</table></div>';
+  });
+  html += '<button onclick="addFeedstock()">+ 添加一股投料</button>';
+  return html;
+}
+
+/* ---- 反应步 ---- */
+function renderSteps(){
+  let html = '<h2 data-nav="1" id="anchor-steps">二、反应过程（多步反应）</h2>';
+  if(state.steps.length===0){
+    html += '<div class="card dashed">暂无反应步骤，点击下方按钮添加第一步反应。</div>';
+  }
+  state.steps.forEach((step, idx)=>{
+    let pool = getPool(step);
+    let comp = step._computed || {};
+    html += '<div class="stepblock" data-nav="2" id="anchor-step-'+step.id+'">';
+    html += '<div class="stephead"><input type="text" value="'+step.name+'" onchange="updStepName(\''+step.id+'\',this.value)">'+
+            '<button class="danger small" onclick="removeStep(\''+step.id+'\')">删除本步</button></div>';
+    html += '<div class="stepbody">';
+
+    // 输入来源
+    html += '<h4 data-nav="3" id="anchor-step-'+step.id+'-src">① 本步引用的投料 / 上一步液相</h4><div class="row">';
+    state.feedstocks.forEach(fs=>{
+      html += '<label style="display:inline-flex;align-items:center;gap:4px;margin-right:14px;font-size:12.5px;color:var(--ink)">'+
+        checkbox(step.inputs.feedstockIds.includes(fs.id), "toggleStepFeedstock('"+step.id+"','"+fs.id+"',this.checked)")+' '+fs.name+'</label>';
+    });
+    html += '</div>';
+    if(idx>0){
+      html += '<div class="row" style="margin-top:6px"><label style="margin:0">引用上一步液相流：</label><select onchange="setStepPrev(\''+step.id+'\',this.value)">'+
+        '<option value="">（不使用）</option>';
+      for(let j=0;j<idx;j++){
+        html += '<option value="'+state.steps[j].id+'" '+(step.inputs.prevStepId===state.steps[j].id?'selected':'')+'>'+state.steps[j].name+' 的液相输出</option>';
+      }
+      html += '</select></div>';
+    }
+
+    // 物料池 & 反应物勾选
+    html += '<h4 data-nav="3" id="anchor-step-'+step.id+'-pool">② 从物料池中勾选反应物（纯组分，2个以上）</h4>';
+    if(pool.length===0){
+      html += '<div class="note">请先在①中勾选投料或上一步液相来源</div>';
+    }else{
+      html += '<div class="card dashed">';
+      pool.forEach(p=>{
+        let r = step.reactants.find(x=>x.poolKey===p.key);
+        html += '<div class="poolitem">'+
+          checkbox(!!r, "togglePoolReactant('"+step.id+"','"+p.key+"',this.checked,'"+p.name+"')")+
+          '<span style="width:160px">'+p.name+' <span class="small-muted">（来自 '+p.source+'）</span></span>'+
+          '<span class="small-muted">可用质量 '+fmt(p.mass)+' '+state.unit+'</span>';
+        if(r){
+          html += '<label style="margin:0 4px 0 16px">摩尔质量</label><input type="number" style="width:90px" value="'+r.molarMass+'" onchange="updReactantMM(\''+step.id+'\',\''+r.id+'\',this.value)">'+
+            '<label style="margin:0 4px 0 12px"><input type="radio" name="lim-'+step.id+'" '+(step.limitingReactantId===r.id?'checked':'')+' onchange="setLimiting(\''+step.id+'\',\''+r.id+'\')"> 限量反应物</label>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    // 生成物
+    html += '<h4 data-nav="3" id="anchor-step-'+step.id+'-prod">③ 生成物（纯物质，可添加多个）</h4>';
+    step.products.forEach(pd=>{
+      html += '<div class="row"><input type="text" value="'+pd.name+'" onchange="updProduct(\''+step.id+'\',\''+pd.id+'\',\'name\',this.value)">'+
+        '<label style="margin:0">摩尔质量</label><input type="number" style="width:90px" value="'+pd.molarMass+'" onchange="updProduct(\''+step.id+'\',\''+pd.id+'\',\'molarMass\',this.value)">'+
+        '<button class="ghost small" onclick="removeProduct(\''+step.id+'\',\''+pd.id+'\')">移除</button></div>';
+    });
+    html += '<button class="ghost small" onclick="addProduct(\''+step.id+'\')">+ 添加生成物</button>';
+
+    // 反应定义
+    html += '<h4 data-nav="3" id="anchor-step-'+step.id+'-rxn">④ 反应定义（主反应/副反应 + 摩尔质量守恒强制校验）</h4>';
+    let reactionPctSum = step.reactions.reduce((s,r)=>s+num(r.pct,0),0);
+    step.reactions.forEach(rxn=>{
+      let isMain = rxn.label==='主反应';
+      let br = (comp.balanceResults||[]).find(b=>b.reactionId===rxn.id);
+      html += '<div class="card" style="background:#fafaf7">';
+      html += '<div class="row" style="justify-content:space-between">'+
+        '<div class="row">'+(isMain? '<b>主反应</b>' : '<input type="text" style="width:110px" value="'+rxn.label+'" onchange="updRxnLabel(\''+step.id+'\',\''+rxn.id+'\',this.value)">')+
+        '<label style="margin:0">选择性/分配比例 %</label><input type="number" style="width:80px" value="'+rxn.pct+'" onchange="updRxnPct(\''+step.id+'\',\''+rxn.id+'\',this.value)">'+
+        '</div>'+
+        (isMain?'':'<button class="ghost small" onclick="removeReaction(\''+step.id+'\',\''+rxn.id+'\')">删除该副反应</button>')+
+      '</div>';
+      html += '<div class="row" style="margin-top:8px">';
+      step.reactants.forEach(r=>{
+        let pinfo = pool.find(x=>x.key===r.poolKey);
+        html += '<div><label>'+(pinfo?pinfo.name:'?')+' 系数</label><input type="number" style="width:70px" value="'+(rxn.reactantCoeffs[r.id]||'')+'" onchange="updRxnCoeff(\''+step.id+'\',\''+rxn.id+'\',\'r\',\''+r.id+'\',this.value)"></div>';
+      });
+      html += '<span style="align-self:center;font-size:16px;color:var(--muted)">→</span>';
+      step.products.forEach(pd=>{
+        html += '<div><label>'+pd.name+' 系数</label><input type="number" style="width:70px" value="'+(rxn.productCoeffs[pd.id]||'')+'" onchange="updRxnCoeff(\''+step.id+'\',\''+rxn.id+'\',\'p\',\''+pd.id+'\',this.value)"></div>';
+      });
+      html += '</div>';
+      if(br){
+        html += '<div style="margin-top:8px">质量核算：反应物侧 '+fmt(br.reactMass)+' ／ 生成物侧 '+fmt(br.prodMass)+
+          ' &nbsp;<span class="badge '+(br.ok?'ok':'bad')+'">'+(br.ok?'✓ 守恒通过':'✗ 不守恒 — 已锁定后续计算')+'</span></div>';
+      }
+      html += '</div>';
+    });
+    html += '<button class="ghost small" onclick="addReaction(\''+step.id+'\')">+ 添加副反应</button>';
+    html += '<div class="note">未反应比例（自动） = 100% − 各反应分配比例合计 = <b>'+Math.max(0,100-reactionPctSum).toFixed(1)+'%</b>　（各反应分配比例合计当前 '+reactionPctSum.toFixed(1)+'%，不可超过100%）</div>';
+
+    // 计算结果
+    html += '<div class="divider"></div><h4 data-nav="3" id="anchor-step-'+step.id+'-result">⑤ 反应后容器总物料 与 相态分流</h4>';
+    if(comp.error){
+      html += '<div class="warn">⚠ '+comp.error+'</div>';
+    }else if(!comp.allBalanceOK){
+      html += '<div class="warn">⚠ 存在反应未通过摩尔质量守恒校验，无法计算容器物料，请先修正上方系数或摩尔质量。</div>';
+    }else{
+      html += '<table class="data"><tr><th>组分</th><th>质量 ('+state.unit+')</th><th>相态标记</th></tr>';
+      comp.containerComponents.forEach(c=>{
+        let ph = step.phase[c.name]||'liquid';
+        html += '<tr><td>'+c.name+'</td><td class="num">'+fmt(c.mass)+'</td><td>'+
+          '<select onchange="setPhase(\''+step.id+'\',\''+c.name+'\',this.value)">'+
+            '<option value="liquid" '+(ph==='liquid'?'selected':'')+'>液体</option>'+
+            '<option value="gas" '+(ph==='gas'?'selected':'')+'>气体</option>'+
+            '<option value="solid" '+(ph==='solid'?'selected':'')+'>沉淀（固体）</option>'+
+          '</select> <span class="badge '+ph+'">'+({liquid:'液相',gas:'气相',solid:'固相'})[ph]+'</span></td></tr>';
+      });
+      html += '</table>';
+
+      let sp = comp.phaseSplit;
+      html += '<div class="row" style="margin-top:10px">';
+      html += '<div class="tag">气相合计 '+fmt(sp.gas.reduce((s,c)=>s+c.mass,0))+' '+state.unit+'（仅展示，不参与后续核算）</div>';
+      html += '<div class="tag">固相合计 '+fmt(sp.solid.reduce((s,c)=>s+c.mass,0))+' '+state.unit+'</div>';
+      html += '<div class="tag">液相合计 '+fmt(sp.liquid.reduce((s,c)=>s+c.mass,0))+' '+state.unit+'</div>';
+      html += '</div>';
+
+      if(sp.solid.length>0){
+        html += '<h4 data-nav="3" id="anchor-step-'+step.id+'-filt">⑥ 固液分离（过滤）</h4>';
+        html += '<div class="row"><label style="margin:0">'+checkbox(step.filtration.enabled,"toggleFiltration('"+step.id+"',this.checked)")+' 启用过滤模块</label></div>';
+        if(step.filtration.enabled){
+          html += '<div class="row" style="margin-top:6px">'+
+            '<div><label>损耗类型</label><select onchange="updFiltration(\''+step.id+'\',\'lossType\',this.value)">'+
+              '<option value="percent" '+(step.filtration.lossType==='percent'?'selected':'')+'>比例损耗(%)</option>'+
+              '<option value="fixed" '+(step.filtration.lossType==='fixed'?'selected':'')+'>固定量损耗('+state.unit+')</option>'+
+            '</select></div>'+
+            '<div><label>损耗数值</label><input type="number" value="'+step.filtration.lossValue+'" onchange="updFiltration(\''+step.id+'\',\'lossValue\',this.value)"></div>'+
+          '</div>';
+          if(comp.filtrationResult){
+            let fr = comp.filtrationResult;
+            html += '<table class="data" style="margin-top:8px"><tr><th></th><th>质量 ('+state.unit+')</th></tr>'+
+              '<tr><td>过滤前固相（滤饼基础量）</td><td class="num">'+fmt(fr.solidMass)+'</td></tr>'+
+              '<tr><td>过滤前液相</td><td class="num">'+fmt(fr.liquidMassBefore)+'</td></tr>'+
+              '<tr><td>夹带/损耗量</td><td class="num">'+fmt(fr.loss)+'</td></tr>'+
+              '<tr class="sum"><td>滤饼（产物/废渣）输出</td><td class="num">'+fmt(fr.cakeMass)+'</td></tr>'+
+              '<tr class="sum"><td>滤液输出（进入下一步/精馏）</td><td class="num">'+fmt(fr.liquidMassAfter)+'</td></tr>'+
+            '</table>';
+          }
+        }
+      }
+    }
+    html += '</div></div>'; // stepbody, stepblock
+  });
+  html += '<button onclick="addStep()">+ 添加下一步反应</button>';
+  return html;
+}
+
+/* ---- 最终产品 / 精馏 / 凑整 ---- */
+function renderFinal(){
+  let html = '<h2 data-nav="1" id="anchor-final">三、最终分离（精馏）与产品凑整</h2>';
+  let validSteps = state.steps.filter(s=>s._computed && !s._computed.error && s._computed.allBalanceOK);
+  if(validSteps.length===0){
+    html += '<div class="card dashed">尚无可用的已通过校验的反应步骤，请先完成上方反应设置。</div>';
+    return html;
+  }
+  html += '<div class="card">';
+  html += '<div class="row"><label style="margin:0">精馏进料来源（默认取最后一步的液相/滤液）：</label><select onchange="setFinalSource(this.value)">'+
+    '<option value="">（自动取最后一步）</option>';
+  validSteps.forEach(s=> html += '<option value="'+s.id+'" '+(state.finalConfig.sourceStepId===s.id?'selected':'')+'>'+s.name+'</option>');
+  html += '</select></div>';
+
+  let f = computeFinal();
+  if(!f){ html += '<div class="warn">无法获取精馏进料，请检查步骤设置。</div>'; html+='</div>'; return html; }
+
+  html += '<h4>塔顶/塔釜分配（简化总体物料衡算，非严格塔板模拟）</h4>';
+  html += '<table class="data"><tr><th>组分</th><th>进料量</th><th>塔顶采出 %</th><th>塔顶量</th><th>塔釜量</th></tr>';
+  f.liquidComponents.forEach((c,i)=>{
+    let pct = state.finalConfig.splits[c.name]; pct = (pct===undefined||pct==='')?100:pct;
+    html += '<tr><td>'+c.name+'</td><td class="num">'+fmt(c.mass)+'</td>'+
+      '<td class="num"><input type="number" style="width:70px" value="'+pct+'" onchange="updFinalSplit(\''+c.name+'\',this.value)"></td>'+
+      '<td class="num">'+fmt(f.top[i].mass)+'</td><td class="num">'+fmt(f.bottom[i].mass)+'</td></tr>';
+  });
+  html += '</table>';
+  html += '<div class="row" style="margin-top:8px"><label style="margin:0">最终产品取自：</label><select onchange="setFinalTargetStream(this.value)">'+
+    '<option value="top" '+(state.finalConfig.targetStream==='top'?'selected':'')+'>塔顶采出</option>'+
+    '<option value="bottom" '+(state.finalConfig.targetStream==='bottom'?'selected':'')+'>塔釜残液</option>'+
+  '</select></div>';
+  html += '</div>';
+
+  // 最终产品展示
+  html += '<div class="card">';
+  html += '<h3 style="margin-top:0">最终产品</h3>';
+  let totalMass = f.totalMass;
+  html += '<table class="data"><tr><th>组分</th><th>质量 ('+state.unit+')</th><th>占比 %</th></tr>';
+  f.target.forEach(c=>{
+    html += '<tr><td>'+c.name+'</td><td class="num">'+fmt(c.mass)+'</td><td class="num">'+(totalMass>0?(c.mass/totalMass*100).toFixed(2):'0')+'</td></tr>';
+  });
+  html += '<tr class="sum"><td>合计（单批）</td><td class="num">'+fmt(totalMass)+'</td><td></td></tr>';
+  if(state.mode==='year'){
+    html += '<tr class="sum"><td>合计（年总量，×'+state.yearBatches+'批）</td><td class="num">'+fmt(totalMass*num(state.yearBatches,1))+'</td><td></td></tr>';
+  }
+  html += '</table></div>';
+
+  // 凑整反推
+  html += '<div class="card" data-nav="2" id="anchor-round"><h3 style="margin-top:0">最终产品凑整 → 反推最初投料量</h3>';
+  html += '<div class="row"><label style="margin:0">目标产量（凑整后，单批基准 '+state.unit+'）：</label>'+
+    '<input type="number" value="'+(state.finalTarget||'')+'" onchange="setFinalTarget(this.value)">'+
+    '<button class="amber" onclick="doReverseCalc()">反推最初投料量</button></div>';
+  html += '<div class="note">反推逻辑：转化率、选择性、分离效率、损耗等参数全部保持不变，仅对最初各投料量做统一缩放（含固定量损耗时按仿射关系两点法求解），反推结果不会自动覆盖投料表，需点击"应用"后生效。</div>';
+
+  if(state.reverseResult){
+    let rr = state.reverseResult;
+    html += '<div class="okbox">缩放系数 = <b>×'+fmt(rr.scale)+'</b>　（目标产量 '+fmt(rr.target)+' '+state.unit+'）</div>';
+    html += '<table class="data"><tr><th>投料</th><th>原投料量</th><th>反推后投料量</th></tr>';
+    state.feedstocks.forEach(fs=>{
+      html += '<tr><td>'+fs.name+'</td><td class="num">'+fmt(fs.amount)+'</td><td class="num">'+fmt(num(fs.amount,0)*rr.scale)+'</td></tr>';
+    });
+    html += '</table>';
+    html += '<div class="flexend" style="margin-top:8px"><button onclick="applyReverseToFeedstocks()">应用反推结果到投料表并重新计算</button></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+/* ---- 平衡校核 ---- */
+function renderBalance(){
+  let html = '<h2 data-nav="1" id="anchor-balance">四、平衡校核汇总</h2><div class="card">';
+  if(state.steps.length===0){
+    html += '<div class="small-muted">暂无反应步骤</div>';
+  }else{
+    html += '<table class="data"><tr><th>步骤</th><th>反应校验</th><th>说明</th></tr>';
+    state.steps.forEach(s=>{
+      let c = s._computed||{};
+      let ok = c.allBalanceOK && !c.error;
+      html += '<tr><td>'+s.name+'</td><td><span class="badge '+(ok?'ok':'bad')+'">'+(ok?'✓ 通过':'✗ 未通过')+'</span></td>'+
+        '<td>'+(c.error||'各反应摩尔质量守恒校验均通过，容器物料已生成')+'</td></tr>';
+    });
+    html += '</table>';
+  }
+  html += '</div>';
+  return html;
+}
+
+/* ---- 导出 ---- */
+function renderExport(){
+  let html = '<h2 data-nav="1" id="anchor-export">五、一键导出 Excel</h2><div class="card">'+
+    '<button class="amber" onclick="exportExcel()">导出全流程 Excel</button>'+
+    '<div class="note">导出内容包含：总览、原始投料、反应过程明细、反应后容器物料（含相态）、分离(过滤)、最终产品与凑整、平衡校核，共7个工作表。</div>'+
+    '</div>';
+  return html;
+}
+
+function exportExcel(){
+  let wb = XLSX.utils.book_new();
+
+  let overview = [
+    ['计算模式', state.mode==='year'?'按年计算':'按批量计算'],
+    ['年生产批次数', state.mode==='year'?state.yearBatches:''],
+    ['物料单位', state.unit],
+    ['当前缩放系数', state.scale],
+    ['凑整目标产量', state.finalTarget||''],
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(overview), '总览');
+
+  let fsRows = [['投料名称','投料量','组分','含量%','折算质量']];
+  state.feedstocks.forEach(fs=>{
+    fsComponents(fs).forEach(c=>{
+      fsRows.push([fs.name, fsAmount(fs), c.name, num(c.pct,0), fsAmount(fs)*c.pct/100]);
+    });
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(fsRows), '原始投料');
+
+  let rxnRows = [['步骤','反应类型','分配比例%','反应物侧质量','生成物侧质量','守恒校验']];
+  state.steps.forEach(s=>{
+    (s.reactions||[]).forEach(rx=>{
+      let c = s._computed||{};
+      let br = (c.balanceResults||[]).find(b=>b.reactionId===rx.id) || {};
+      rxnRows.push([s.name, rx.label, num(rx.pct,0), br.reactMass||'', br.prodMass||'', br.ok?'通过':'未通过']);
+    });
+    let c = s._computed||{};
+    rxnRows.push([s.name, '未反应', c.unreactedPct!==undefined?c.unreactedPct.toFixed(1):'', '', '', '']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rxnRows), '反应过程明细');
+
+  let contRows = [['步骤','组分','质量','相态']];
+  state.steps.forEach(s=>{
+    let c = s._computed||{};
+    if(c.containerComponents){
+      c.containerComponents.forEach(cc=>{
+        contRows.push([s.name, cc.name, cc.mass, ({gas:'气相',solid:'固相',liquid:'液相'})[s.phase[cc.name]||'liquid']]);
+      });
+    }
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(contRows), '反应后容器物料');
+
+  let filtRows = [['步骤','过滤前固相','过滤前液相','损耗量','滤饼输出','滤液输出']];
+  state.steps.forEach(s=>{
+    let c = s._computed||{};
+    if(c.filtrationResult){
+      let fr = c.filtrationResult;
+      filtRows.push([s.name, fr.solidMass, fr.liquidMassBefore, fr.loss, fr.cakeMass, fr.liquidMassAfter]);
+    }
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(filtRows), '分离(过滤)');
+
+  let f = computeFinal();
+  let finalRows = [['组分','质量','占比%']];
+  if(f){
+    f.target.forEach(c=> finalRows.push([c.name, c.mass, f.totalMass>0?(c.mass/f.totalMass*100):0]));
+    finalRows.push(['合计(单批)', f.totalMass, '']);
+    if(state.mode==='year') finalRows.push(['合计(年总量)', f.totalMass*num(state.yearBatches,1), '']);
+    finalRows.push(['凑整目标', state.finalTarget||'', '']);
+    if(state.reverseResult) finalRows.push(['反推缩放系数', state.reverseResult.scale, '']);
+  }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(finalRows), '最终产品与凑整');
+
+  let balRows = [['步骤','校验结果','说明']];
+  state.steps.forEach(s=>{
+    let c = s._computed||{};
+    let ok = c.allBalanceOK && !c.error;
+    balRows.push([s.name, ok?'通过':'未通过', c.error||'']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(balRows), '平衡校核');
+
+  XLSX.writeFile(wb, '物料平衡计算结果.xlsx');
+}
+
+/* ========================= 导航窗格 ========================= */
+function buildNav(){
+  let app = document.getElementById('app');
+  let nodes = app.querySelectorAll('[data-nav]');
+  let list = document.getElementById('navlist');
+  let html='';
+  nodes.forEach(n=>{
+    let lvl = n.getAttribute('data-nav');
+    let titleEl = n.tagName.match(/^H[1-4]$/) ? n : n.querySelector('h2,h3,h4');
+    let title = titleEl ? titleEl.textContent : n.id;
+    let targetId = n.id;
+    html += '<li><a class="lvl'+lvl+'" data-target="'+targetId+'" onclick="scrollToAnchor(\''+targetId+'\')">'+title+'</a></li>';
+  });
+  list.innerHTML = html;
+}
+function scrollToAnchor(id){
+  let el = document.getElementById(id);
+  if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  document.getElementById('navpane').classList.remove('open');
+}
+
+/* ========================= 主渲染 ========================= */
+function render(){
+  computeAll();
+  document.getElementById('app').innerHTML =
+    renderHeader() +
+    renderFeedstocks() +
+    renderSteps() +
+    renderFinal() +
+    renderBalance() +
+    renderExport();
+  buildNav();
+}
+
+render();
+</script>
+</body>
+</html>

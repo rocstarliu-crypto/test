@@ -1,0 +1,196 @@
+2026-12-14 | Independent rerun of exact source HTML script blocks; original files untouched.
+V1.2 HTML SHA256 e1b1d4435159389a521132f0e0a878ff3e4784b45d0d907f5c07fe30c4de6e88
+V3.1 HTML SHA256 181cc7d1c3ce5a81537366d5b09a3be33a8186ad0a08e5f9e62cf8c7eb8130b5
+Engine: Node VM; UI: DOM stub, not real browser. Earlier browser navigation failed ERR_BLOCKED_BY_ADMINISTRATOR; not retested through alternative routes.
+
+--- engine ---
+V31 neutralizationDevice {"in":423.7903225806452,"out":423.7903225806452,"diff":0,"unassigned":0,"units":[{"name":"工序 1：酸碱中和","diff":0,"blocked":"","phases":[["液相出料",423.7903225806452],["固相出料",0],["气相出料",0]],"consumed":{"NaOH":100,"HCl":91.25},"generated":{"NaCl":146.25,"水":45},"loss":[]},{"name":"工序 2：过滤分离","diff":0,"blocked":"","phases":[["滤液",394.5403225806452],["滤饼",29.25],["过滤尾气",0]],"consumed":{},"generated":{},"loss":[]}]}
+water {"sources":[{"label":"原料带水·31%盐酸","mass":223.41532258064518,"kind":"原料带水"},{"label":"反应生成水·工序 1：酸碱中和","mass":45,"kind":"反应生成水"}],"destinations":[{"label":"滤液·废水","mass":268.4153225806452,"kind":"废水"}],"input":268.4153225806452,"output":268.4153225806452,"diff":0}
+elements {"el":"Cl","sources":[{"label":"31%盐酸·HCl","mass":97.48750000000001,"materialMass":100.375,"fraction":0.9712328767123288,"source":"公式 HCl"}],"destinations":[{"label":"滤液·HCl","mass":8.8625,"materialMass":9.125,"fraction":0.9712328767123288,"source":"公式 HCl"},{"label":"滤液·NaCl","mass":70.9,"materialMass":117,"fraction":0.605982905982906,"source":"公式 NaCl"},{"label":"滤饼·NaCl","mass":17.725,"materialMass":29.25,"fraction":0.605982905982906,"source":"公式 NaCl"}],"input":97.48750000000001,"output":97.48750000000001,"diff":0,"unknownIn":[],"unknownOut":[]}
+V31 organicDevice {"in":223.1829212702685,"out":223.18292127026845,"diff":5.684341886080802e-14,"unassigned":0,"units":[{"name":"工序 1：乙醇酯化与脱水副反应","diff":5.684341886080802e-14,"blocked":"","phases":[["反应液",220.13814061516416],["固相出料",0],["反应尾气",3.044780655104299]],"consumed":{"乙醇":95,"乙酸":117.31706787644619},"generated":{"乙酸乙酯":172.12311966832357,"水":37.1491675530183,"乙烯":3.0447806551042995},"loss":[]},{"name":"工序 2：粗酯分离","diff":0,"blocked":"","phases":[["粗酯产品",217.78068223751325],["固废",0],["分离尾气",2.3574583776509153]],"consumed":{},"generated":{},"loss":[]}]}
+water {"sources":[{"label":"反应生成水·工序 1：乙醇酯化与脱水副反应","mass":37.1491675530183,"kind":"反应生成水"}],"destinations":[{"label":"粗酯产品·产品含水","mass":35.29170917536739,"kind":"产品含水"},{"label":"分离尾气·废气含水","mass":1.857458377650915,"kind":"废气含水"}],"input":37.1491675530183,"output":37.1491675530183,"diff":0}
+elements {"el":"C","sources":[{"label":"乙醇·乙醇","mass":52.14352384466777,"materialMass":100,"fraction":0.5214352384466777,"source":"公式 C2H5OH"},{"label":"乙酸·乙酸","mass":49.27563003321105,"materialMass":123.18292127026851,"fraction":0.4000199826816759,"source":"公式 CH3COOH"}],"destinations":[{"label":"反应尾气·乙烯","mass":2.6071761922333883,"materialMass":3.044780655104299,"fraction":0.8562771797248164,"source":"公式 C2H4"},{"label":"粗酯产品·乙醇","mass":2.34645857301005,"materialMass":4.5,"fraction":0.5214352384466777,"source":"公式 C2H5OH"},{"label":"粗酯产品·乙酸","mass":2.346458573010054,"materialMass":5.865853393822319,"fraction":0.4000199826816759,"source":"公式 CH3COOH"},{"label":"粗酯产品·乙酸乙酯","mass":93.858342920402,"mat
+V31 pacDevice {"in":7677.878936520074,"out":7677.878936520075,"diff":-9.094947017729282e-13,"unassigned":0,"units":[{"name":"工序 1：酸溶反应（示例）","diff":-9.094947017729282e-13,"blocked":"","phases":[["液相出料",7676.983993808811],["固相出料",0],["气相出料",0]],"consumed":{"氢氧化铝":1386,"HCl":1945.7307692307693},"generated":{"氯化铝":2372.1923076923076,"水":959.5384615384615},"loss":[{"name":"投料粉尘","source":"氢铝粉","mass":0.7003501750875435,"components":{"氢氧化铝":0.6933466733366681,"水":0.007003501750875437}},{"name":"HCl逸散","source":"31%盐酸","mass":0.19459253617669459,"components":{"HCl":0.19459253617669459}}]}]}
+water {"sources":[{"label":"原料带水·氢铝粉","mass":14.00700350175087,"kind":"原料带水"},{"label":"原料带水·31%盐酸","mass":4331.2532245780385,"kind":"原料带水"},{"label":"反应生成水·工序 1：酸溶反应（示例）","mass":959.538461538461,"kind":"反应生成水"}],"destinations":[{"label":"投料粉尘·逸散夹带水","mass":0.007003501750875435,"kind":"废气/逸散"},{"label":"液相出料·产品含水","mass":5304.791686116499,"kind":"产品含水"}],"input":5304.79868961825,"output":5304.798689618249,"diff":9.094947017729282e-13}
+elements {"el":"Al","sources":[{"label":"氢铝粉·氢氧化铝","mass":479.68922922999934,"materialMass":1386.693346673336,"fraction":0.3459230769230769,"source":"公式 Al(OH)3"}],"destinations":[{"label":"投料粉尘·氢氧化铝","mass":0.23984461461499967,"materialMass":0.693346673336668,"fraction":0.3459230769230769,"source":"公式 Al(OH)3"},{"label":"液相出料·氯化铝","mass":479.4493846153843,"materialMass":2372.1923076923063,"fraction":0.20211235955056178,"source":"公式 AlCl3"}],"input":479.68922922999934,"output":479.6892292299993,"diff":5.684341886080802e-14,"unknownIn":[],"unknownOut":[]}
+V31 scale120 {"in":508.5483870967742,"out":508.54838709677426,"diff":-5.684341886080802e-14,"unassigned":0,"units":[{"name":"工序 1：酸碱中和","diff":0,"blocked":"","phases":[["液相出料",508.5483870967742],["固相出料",0],["气相出料",0]],"consumed":{"NaOH":120,"HCl":109.5},"generated":{"NaCl":175.5,"水":54},"loss":[]},{"name":"工序 2：过滤分离","diff":-5.684341886080802e-14,"blocked":"","phases":[["滤液",473.44838709677424],["滤饼",35.1],["过滤尾气",0]],"consumed":{},"generated":{},"loss":[]}]}
+V31 loss1% {"in":512.4731182795699,"out":512.4731182795699,"diff":0,"unassigned":0,"units":[{"name":"工序 1：酸碱中和","diff":0,"blocked":"","phases":[["液相出料",511.2564516129033],["固相出料",0],["气相出料",0]],"consumed":{"NaOH":120,"HCl":109.5},"generated":{"NaCl":175.5,"水":54},"loss":[{"name":"逸散","source":"31%盐酸","mass":1.2166666666666668,"components":{"HCl":1.2166666666666668}}]},{"name":"工序 2：过滤分离","diff":-5.684341886080802e-14,"blocked":"","phases":[["滤液",476.1564516129033],["滤饼",35.1],["过滤尾气",0]],"consumed":{},"generated":{},"loss":[]}]}
+V31 shortage {"in":130,"out":0.031000000000000003,"diff":129.969,"unassigned":0,"units":[{"name":"工序 1：酸碱中和","diff":129.969,"blocked":"投料关系冲突：主/副反应合计需要 B · HCl 109.5 t/a，当前反应前有效量只有 3.069 t/a。请修正该物料投料；系统不会反向降低基准反应量。","phases":[],"consumed":{},"generated":{},"loss":[{"name":"逸散","source":"31%盐酸","mass":0.031000000000000003,"components":{"HCl":0.031000000000000003}}]},{"name":"工序 2：过滤分离","diff":0,"blocked":"","phases":[["滤液",0],["滤饼",0],["过滤尾气",0]],"consumed":{},"generated":{},"loss":[]}]}
+V31 split { gas: 80, solid: 20, liquid: 0 } {"in":223.1829212702685,"out":223.1829212702685,"diff":0,"unassigned":0,"units":[{"name":"工序 1：乙醇酯化与脱水副反应","diff":0,"blocked":"","phases":[["反应液",48.01502094684062],["固相出料",34.42462393366472],["反应尾气",140.74327638976317]],"consumed":{"乙醇":95,"乙酸":117.31706787644619},"generated":{"乙酸乙酯":172.12311966832357,"水":37.1491675530183,"乙烯":3.0447806551042995},"loss":[]},{"name":"工序 2：粗酯分离","diff":0,"blocked":"","phases":[["粗酯产品",45.65756256918971],["固废",0],["分离尾气",2.3574583776509153]],"consumed":{},"generated":{},"loss":[]}]}
+V31 backcalc {"ok":true,"target":150,"currentTotal":220.13814061516416,"currentBasis":100,"currentExternal":100,"fixedTotal":0,"basisPure":68.13903287984431,"basisExternal":68.13903287984431,"basisName":"乙醇","basisMaterial":"乙醇","basisCode":"A","calculatedTotal":150.0000000148446}
+V31 report render [
+  [ 'renderProcess', 24671 ],
+  [ 'renderAnnual', 1123 ],
+  [ 'renderElements', 8746 ],
+  [ 'renderWater', 977 ],
+  [ 'renderReport', 3593 ],
+  [ 'renderMapping', 1602 ],
+  [ 'renderProjectSettings', 1323 ]
+]
+V31 workbook [
+  [ '年度物料平衡', 17 ],
+  [ '各工序明细', 30 ],
+  [ '元素平衡', 34 ],
+  [ '水平衡', 6 ],
+  [ '平衡图取数', 13 ]
+]
+V12 unit reactor {"in":100,"out":100,"outs":[{"w":50,"s":30,"e":20}],"warnings":[]}
+V12 unit phase {"in":100,"out":100,"outs":[{"w":50,"s":30,"e":20},{}],"warnings":[]}
+V12 unit ratio {"in":100,"out":100,"outs":[{"w":50,"s":30,"e":20}],"warnings":[]}
+V12 unit filter {"in":100,"out":100,"outs":[{"w":9.137755102040817,"s":29.85,"e":3.655102040816327},{"w":40.86224489795918,"s":0.15000000000000013,"e":16.344897959183672}],"warnings":[]}
+V12 unit distill {"in":100,"out":100,"outs":[{"w":49,"s":0.3,"e":19.6},{"w":1.0000000000000009,"s":29.7,"e":0.40000000000000036}],"warnings":[]}
+V12 unit dry {"in":100,"out":100,"outs":[{"w":2.500000000000002,"s":30,"e":1.0000000000000009},{"w":47.5,"e":19}],"warnings":[]}
+V12 unit absorb {"in":100,"out":100,"outs":[{},{"w":50,"s":30,"e":20}],"warnings":[]}
+V12 unit extract {"in":100,"out":100.00000000000001,"outs":[{"w":1,"s":0.6,"e":19.6},{"w":49,"s":29.4,"e":0.40000000000000036}],"warnings":[]}
+V12 normalization [ 40, 60 ]
+V12 emissions [{"key":"U:emis:wastegas|G1","name":"G1","dest":"wastegas","comp":{"s":1},"pols":{"粉尘":1},"polComp":{"粉尘":{"s":1}}},{"key":"U:emis:wastegas|G2","name":"G2","dest":"wastegas","comp":{"e":1},"pols":{"VOCs":1},"polComp":{"VOCs":{"e":1}}}]
+V12 balance ratio {"val":{"x":110,"y":0},"total":110,"balId":"y","over":true,"others":110}
+V12 scale2 40773.18000000001 40773.18 39999.2113642864
+V12 formula { Cu: 1, S: 1, O: 9, H: 10 } 18.015
+V31 molar mismatch {"in":223.10008676789587,"out":223.03620390455535,"diff":0.06388286334052395,"unassigned":0,"units":[{"name":"工序 1：乙醇酯化与脱水副反应","diff":0.06388286334052395,"blocked":"","phases":[["反应液",219.99347071583517],["固相出料",0],["反应尾气",3.0427331887201734]],"consumed":{"乙醇":95,"乙酸":117.23817787418655},"generated":{"乙酸乙酯":172.00737527114967,"水":37.12418655097614,"乙烯":3.0427331887201734},"loss":[]},{"name":"工序 2：粗酯分离","diff":0,"blocked":"","phases":[["粗酯产品",217.63726138828636],["固废",0],["分离尾气",2.356209327548807]],"consumed":{},"generated":{},"loss":[]}]}
+V31 split10/20 {"in":223.1829212702685,"out":223.18292127026848,"diff":2.842170943040401e-14,"unassigned":0,"units":[{"name":"工序 1：乙醇酯化与脱水副反应","diff":2.842170943040401e-14,"blocked":"","phases":[["反应液",168.5012047146671],["固相出料",34.42462393366472],["反应尾气",20.257092621936657]],"consumed":{"乙醇":95,"乙酸":117.31706787644619},"generated":{"乙酸乙酯":172.12311966832357,"水":37.1491675530183,"乙烯":3.0447806551042995},"loss":[]},{"name":"工序 2：粗酯分离","diff":0,"blocked":"","phases":[["粗酯产品",166.14374633701618],["固废",0],["分离尾气",2.3574583776509153]],"consumed":{},"generated":{},"loss":[]}]}
+V31 round150 after split {"ok":true,"target":150,"currentTotal":168.5012047146671,"currentBasis":100,"currentExternal":100,"fixedTotal":0,"basisPure":89.02013504412025,"basisExternal":89.02013504412025,"basisName":"乙醇","basisMaterial":"乙醇","basisCode":"A","calculatedTotal":149.9999999879662}
+V31 passive split edit vs result {"in":423.7903225806452,"out":423.7903225806452,"diff":0,"unassigned":0,"units":[{"name":"工序 1：酸碱中和","diff":0,"blocked":"","phases":[["液相出料",423.7903225806452],["固相出料",0],["气相出料",0]],"consumed":{"NaOH":100,"HCl":91.25},"generated":{"NaCl":146.25,"水":45},"loss":[]},{"name":"工序 2：过滤分离","diff":0,"blocked":"","phases":[["滤液",394.5403225806452],["滤饼",29.25],["过滤尾气",0]],"consumed":{},"generated":{},"loss":[]}]}
+V31 unassigned {"in":423.7903225806452,"out":423.7903225806452,"diff":0,"unassigned":394.5403225806452,"units":[{"name":"工序 1：酸碱中和","diff":0,"blocked":"","phases":[["液相出料",423.7903225806452],["固相出料",0],["气相出料",0]],"consumed":{"NaOH":100,"HCl":91.25},"generated":{"NaCl":146.25,"水":45},"loss":[]},{"name":"工序 2：过滤分离","diff":0,"blocked":"","phases":[["滤液",394.5403225806452],["滤饼",29.25],["过滤尾气",0]],"consumed":{},"generated":{},"loss":[]}]}
+V31 multi-device A 423.7903225806452
+V31 multi-device B 223.1829212702685
+V31 multi-device back A 423.7903225806452
+V31 JSON reconstruction 2 423.7903225806452
+
+--- extra ---
+V12 autoHCl {"mass":16758.172973778434,"conv":[["氢氧化铝酸溶",1],["氧化铝酸溶",1],["氧化钙酸溶",1],["氧化镁酸溶",1]],"warnings":[]}
+V12 limited [
+  [ '氢氧化铝酸溶', 0.1594473599101855, 's_hcl' ],
+  [ '氧化铝酸溶', 2.4085159477331295e-17, 's_hcl' ],
+  [ '氧化钙酸溶', 8.089107812146097e-33, 's_hcl' ],
+  [ '氧化镁酸溶', 6.453686943496946e-48, 's_hcl' ]
+] 9.094947017729282e-13
+V12 mol 6272.80729280397 {
+  mass: 6272.80729280397,
+  n: 53.33434615384615,
+  nRef: 17.778115384615383,
+  msg: ''
+}
+V12 rename stable 20386.590000000004 20386.59 19999.6056821432
+V12 same named pre/post [
+  [
+    'G8-1废气',
+    {
+      s_oh: 0.70035,
+      s_al2o3: 0.5502749999999998,
+      s_cao: 0.3001499999999999,
+      s_mgo: 0.030015,
+      s_ins: 0.12006,
+      s_hcl: 1.6767400000000001
+    },
+    { '颗粒物': 1.7008499999999998, HCl: 1.6767400000000001 }
+  ]
+]
+
+--- extra2 ---
+v12 PAC {"in":20386.590000000004,"out":20386.59,"diff":3.637978807091713e-12,"unit":{"period":"year","unit":"t","batchesPerYear":330},"converged":true,"iterations":1,"back":false,"cats":{"product":{"s_w":13410.874610168696,"s_ins":9.839997539999983,"s_hcl":3.784152244742266,"s_pac":5245.992734040987,"s_cacl2":1187.3748814728956,"s_mgcl2":141.73930667587746},"byproduct":{},"wastewater":{},"wastegas":{"s_oh":0.70035,"s_al2o3":0.5502749999999998,"s_cao":0.3001499999999999,"s_mgo":0.030015,"s_ins":0.12006,"s_hcl":1.6835637568027813},"solid":{"s_w":153.43996164000004,"s_ins":230.15994246000002},"liquidwaste":{},"fugitive":{},"reuse":{}},"warnings":[],"logs":[{"name":"氢氧化铝酸溶","scaleP":0.9998932764140874,"conv":1,"yield":1},{"name":"氧化铝酸溶","scaleP":0.9999376441977925,"conv":1,"yield":1},{"name":"氧化钙酸溶","scaleP":1,"conv":1,"yield":1},{"name":"氧化镁酸溶","scaleP":0.9999116841826372,"conv":1,"yield":1}]}
+v12 ETAC {"in":1270,"out":1269.999999999599,"diff":4.0108716348186135e-10,"unit":{"period":"batch","unit":"kg","batchesPerYear":300},"converged":true,"iterations":7,"back":true,"cats":{"product":{"s_na2co3":0.004028986661616619,"s_h2o":0.0859786589541045,"s_etoh":0.046309803615751655,"s_h2so4":0.00005810905449487362,"s_etoac":570.83081273229,"by:r1":0.00003539908727901983,"s_ether":5.528362530648307,"s_naoac":0.0007304454773312906},"byproduct":{},"wastewater":{"s_na2co3":13.16135642794762,"s_h2o":281.7087454865343,"s_etoh":151.7338934919312,"s_h2so4":0.19039409363081294,"s_etoac":5.812379656937317,"by:r1":0.1159849733648928,"s_ether":0.05629153366040268,"s_naoac":2.3861218926155496},"wastegas":{"s_co2":0.6497596337598059},"solid":{},"liquidwaste":{"s_hac":176.42351885399998,"s_h2o":3.1294655374708,"s_etoh":3.172483438989452,"s_h2so4":19.310855227950565,"s_na2co3":0.2619244228716964,"s_etoac":11.909590021598385,"by:r1":11.763857725598417,"s_ether":0.11534158591692133,"s_naoac":0.047486260481307205},"fugitive":{"s_hac":0.8944254,"s_h2o":1.9558873855033054,"s_etoh":1.4266198406627741,"s_h2so4":0.09869256936412621,"s_na2co3":0,"s_etoac":7.04697257083051,"by:r1":0.06012190194937056,"s_ether":0.06824827645272279,"s_naoac":0,"s_co2":0.0032651237877377184},"reuse":{}},"warnings":[],"logs":[{"name":"酯化","scaleP":0.9999057759351739,"conv":0.7,"yield":0.68},{"name":"乙醇脱水副反应","scaleP":1,"conv":0.015,"yield":0.015},{"name":"中和残酸","scaleP":1,"conv":1,"yield":1}]}
+v12 formula [["H2O",{"H":2,"O":1}],["Ca(OH)2",{"Ca":1,"O":2,"H":2}],["FeSO4·7H2O",{"Fe":1,"S":1,"O":11,"H":14}],["Al2(SO4)3",{"Al":2,"S":3,"O":12}]]
+v12 feeds [{"name":"氢铝粉","mass":1400.7,"mode":"abs","comp":{"s_oh":1386.6930000000002,"s_w":14.007}},{"name":"铝酸钙粉","mass":2001,"mode":"abs","comp":{"s_al2o3":1100.55,"s_cao":600.3,"s_mgo":60.03,"s_ins":240.12}},{"name":"31%盐酸","mass":16767.4,"mode":"abs","comp":{"s_hcl":5197.894,"s_w":11569.506000000001}},{"name":"新鲜水","mass":217.49,"mode":"abs","comp":{"s_w":217.49}}]
+v12 unit reactor {"in":100,"out":100,"outputs":[["反应产物",{"sofzl":100}],["损耗/逸散",{"sofzl":0}]],"warnings":[]}
+v12 unit phase {"in":100,"out":100,"outputs":[["固液相",{"ssxg5":100}],["气相",{}],["损耗/逸散",{"ssxg5":0}]],"warnings":[]}
+v12 unit ratio {"in":100,"out":100,"outputs":[["出料",{"sx7zp":100}],["损耗/逸散",{"sx7zp":0}]],"warnings":[]}
+v12 unit filter {"in":100,"out":100,"outputs":[["滤饼",{}],["滤液",{"s11mim":100}],["损耗/逸散",{"s11mim":0}]],"warnings":[]}
+v12 unit distill {"in":100,"out":100,"outputs":[["馏出液",{"s16baf":1}],["釜残",{"s16baf":99}],["损耗/逸散",{"s16baf":0}]],"warnings":[]}
+v12 unit dry {"in":100,"out":100,"outputs":[["干燥产品",{"s1bglz":5.000000000000004}],["干燥废气",{"s1bglz":95}],["损耗/逸散",{"s1bglz":0}]],"warnings":[]}
+v12 unit absorb {"in":100,"out":100,"outputs":[["净化尾气",{}],["吸收液",{"s1gpmg":100}],["损耗/逸散",{"s1gpmg":0}]],"warnings":[]}
+v12 unit extract {"in":100,"out":100,"outputs":[["有机相",{"s1lcqk":2}],["水相",{"s1lcqk":98}],["损耗/逸散",{"s1lcqk":0}]],"warnings":[]}
+v31 acid {"in":423.7903225806452,"out":423.7903225806452,"diff":0,"unassigned":0,"process":[{"name":"工序 1：酸碱中和","in":423.7903225806452,"out":423.7903225806452,"diff":0,"blocked":"","feed":[["氢氧化钠",100,100],["31%盐酸",323.7903225806452,100.375]],"phases":[["液相出料",423.7903225806452,"下游"],["固相出料",0,"固废"],["气相出料",0,"废气"]],"loss":[]},{"name":"工序 2：过滤分离","in":423.7903225806452,"out":423.7903225806452,"diff":0,"blocked":"","feed":[],"phases":[["滤液",394.5403225806452,"废水"],["滤饼",29.25,"固废"],["过滤尾气",0,"废气"]],"loss":[]}]}
+v31 organic {"in":223.1829212702685,"out":223.18292127026845,"diff":5.684341886080802e-14,"unassigned":0,"process":[{"name":"工序 1：乙醇酯化与脱水副反应","in":223.1829212702685,"out":223.18292127026845,"diff":5.684341886080802e-14,"blocked":"","feed":[["乙醇",100,100],["乙酸",123.18292127026851,123.18292127026851]],"phases":[["反应液",220.13814061516416,"下游"],["固相出料",0,"固废"],["反应尾气",3.044780655104299,"废气"]],"loss":[]},{"name":"工序 2：粗酯分离","in":220.13814061516416,"out":220.13814061516416,"diff":0,"blocked":"","feed":[],"phases":[["粗酯产品",217.78068223751325,"产品"],["固废",0,"固废"],["分离尾气",2.3574583776509153,"废气"]],"loss":[]}]}
+v31 PAC {"in":7677.878936520074,"out":7677.878936520075,"diff":-9.094947017729282e-13,"unassigned":0,"process":[{"name":"工序 1：酸溶反应（示例）","in":7677.878936520074,"out":7677.878936520075,"diff":-9.094947017729282e-13,"blocked":"","feed":[["氢铝粉",1400.7003501750874,1385.9999999999995],["31%盐酸",6277.178586344987,1945.730769230769]],"phases":[["液相出料",7676.983993808811,"产品"],["固相出料",0,"固废"],["气相出料",0,"废气"]],"loss":[["投料粉尘",0.7003501750875435],["HCl逸散",0.19459253617669459]]}]}
+v31 acid 120 {"in":508.5483870967742,"out":508.54838709677426,"diff":-5.684341886080802e-14,"unassigned":0,"process":[{"name":"工序 1：酸碱中和","in":508.5483870967742,"out":508.5483870967742,"diff":0,"blocked":"","feed":[["氢氧化钠",120,120],["31%盐酸",388.5483870967742,120.45]],"phases":[["液相出料",508.5483870967742,"下游"],["固相出料",0,"固废"],["气相出料",0,"废气"]],"loss":[]},{"name":"工序 2：过滤分离","in":508.5483870967742,"out":508.54838709677426,"diff":-5.684341886080802e-14,"blocked":"","feed":[],"phases":[["滤液",473.44838709677424,"废水"],["滤饼",35.1,"固废"],["过滤尾气",0,"废气"]],"loss":[]}]}
+v31 shortage {"in":150,"out":0,"diff":150,"unassigned":0,"process":[{"name":"工序 1：乙醇酯化与脱水副反应","in":150,"out":0,"diff":150,"blocked":"投料关系冲突：主/副反应合计需要 B · 乙酸 117.317 t/a，当前反应前有效量只有 50 t/a。请修正该物料投料；系统不会反向降低基准反应量。","feed":[["乙醇",100,100],["乙酸",50,50]],"phases":[],"loss":[]},{"name":"工序 2：粗酯分离","in":0,"out":0,"diff":0,"blocked":"","feed":[],"phases":[["粗酯产品",0,"产品"],["固废",0,"固废"],["分离尾气",0,"废气"]],"loss":[]}]}
+v31 conversion sum >100 {"in":100,"out":0,"diff":100,"unassigned":0,"process":[{"name":"工序 1：乙醇酯化与脱水副反应","in":100,"out":0,"diff":100,"blocked":"主反应 + 副反应转化率合计不能超过 100%","feed":[["乙醇",100,100],["乙酸",0,0]],"phases":[],"loss":[]},{"name":"工序 2：粗酯分离","in":0,"out":0,"diff":0,"blocked":"","feed":[],"phases":[["粗酯产品",0,"产品"],["固废",0,"固废"],["分离尾气",0,"废气"]],"loss":[]}]}
+v31 split over100 {"gas":80,"solid":20,"liquid":0}
+v31 backcalc {"ok":true,"target":150,"currentTotal":220.13814061516416,"currentBasis":100,"currentExternal":100,"fixedTotal":0,"basisPure":68.13903287984431,"basisExternal":68.13903287984431,"basisName":"乙醇","basisMaterial":"乙醇","basisCode":"A","calculatedTotal":150.0000000148446}
+v31 mixed loss {"in":427.0609318996416,"out":427.0609318996416,"diff":0,"unassigned":0,"process":[{"name":"工序 1：酸碱中和","in":427.0609318996416,"out":427.0609318996416,"diff":0,"blocked":"","feed":[["氢氧化钠",100,100],["31%盐酸",327.0609318996416,100.37500000000001]],"phases":[["液相出料",426.0470430107527,"下游"],["固相出料",0,"固废"],["气相出料",0,"废气"]],"loss":[["逸散",1.013888888888889]]},{"name":"工序 2：过滤分离","in":426.0470430107527,"out":426.0470430107527,"diff":0,"blocked":"","feed":[],"phases":[["滤液",396.7970430107527,"废水"],["滤饼",29.25,"固废"],["过滤尾气",0,"废气"]],"loss":[]}]}
+v31 JSON roundtrip {"before":223.1829212702685,"after":223.1829212702685,"diff":5.684341886080802e-14,"equal":true}
+v31 workbook [["年度物料平衡",17],["各工序明细",30],["元素平衡",34],["水平衡",6],["平衡图取数",13]]
+
+--- extra3 ---
+v12 manual {"totalIn":400,"totalOut":400,"feeds":[["NaOH",100],["HCl",300]],"conv":[1],"gas":0,"warnings":[]}
+v12 mol {"totalIn":423.44200008549035,"totalOut":423.44200008549035,"feeds":[["NaOH",100],["HCl",323.44200008549035]],"conv":[1],"gas":0,"warnings":[]}
+v12 stoich {"totalIn":394.0381818959003,"totalOut":394.03818189590027,"feeds":[["NaOH",100],["HCl",294.0381818959003]],"conv":[1],"gas":0,"warnings":[]}
+v12 stoich + 1% of whole raw pre-loss {"totalIn":394.0381818959003,"totalOut":394.0381818959003,"feeds":[["NaOH",100],["HCl",294.0381818959003]],"conv":[0.9677419354838712],"gas":2.940381818959003,"warnings":[{"lvl":"warn","msg":"工序“反应器/反应釜”反应“反应”：HCl 不足，实际转化量按可用量限制","unit":"ua73u"}]}
+v12 both emission {"totalIn":394.0381818959003,"totalOut":394.0381818959004,"feeds":[["NaOH",100],["HCl",294.0381818959003]],"conv":[0.9677419354838712],"gas":17.080151979140375,"warnings":[{"lvl":"warn","msg":"工序“反应器/反应釜”反应“反应”：HCl 不足，实际转化量按可用量限制","unit":"ua73u"}]}
+v12 remainder over {
+  val: { c8sxo: 110, c9r1p: 0 },
+  total: 110,
+  balId: 'c9r1p',
+  over: true,
+  others: 110
+}
+v12 PAC totals {
+  product: 19999.6056821432,
+  byproduct: 0,
+  wastewater: 0,
+  wastegas: 3.384413756802781,
+  solid: 383.59990410000006,
+  liquidwaste: 0,
+  fugitive: 0,
+  reuse: 0
+}
+聚合氯化铝生产线（盐酸-氢氧化铝法，示例） water 11801.003 1763.3115718086951 0 13564.314571808696 0
+乙酸乙酯生产线（示例） water 163.4 123.48007706873179 0 286.88007706846247 2.693241185625084e-10
+
+--- ui ---
+PAC substances 20860
+PAC 酸溶、反应（反应釜） feeds 22471
+PAC 酸溶、反应（反应釜） rxn 42103
+PAC 酸溶、反应（反应釜） emis 15206
+PAC 酸溶、反应（反应釜） out 11404
+PAC 过滤、压滤 feeds 7293
+PAC 过滤、压滤 rxn 7175
+PAC 过滤、压滤 emis 10301
+PAC 过滤、压滤 out 13842
+PAC overview 13546
+PAC mat 14437
+PAC nums 15516
+PAC batch 11208
+PAC water 6983
+PAC element 9258
+PAC dest 8802
+PAC streams 4928
+PAC selfChecks [{"ok":true,"t":"总物料闭合","d":"投入 20386.59 t/a，产出 20386.59 t/a"},{"ok":true,"t":"各工序进出闭合","d":"共 2 个工序均闭合"},{"ok":true,"t":"各元素守恒","d":"H、O、Cl、Ca、Mg、Al 来源与去向一致（容差 0.05%）"},{"ok":true,"t":"水平衡闭合","d":"带入 11801.00 + 生成 1763.31 − 消耗 0.00 = 带出 13564.31 t/a"},{"ok":false,"info":true,"t":"有物质没填元素组成","d":"240.12 t/a 的投料按“未填组成”处理，不进入元素平衡"}]
+ETAC substances 19406
+ETAC R1 酯化反应釜 feeds 18064
+ETAC R1 酯化反应釜 rxn 23351
+ETAC R1 酯化反应釜 emis 7591
+ETAC R1 酯化反应釜 out 13938
+ETAC D1 粗馏塔 feeds 7969
+ETAC D1 粗馏塔 rxn 7851
+ETAC D1 粗馏塔 emis 8391
+ETAC D1 粗馏塔 out 16944
+ETAC R2 碱洗中和釜 feeds 10776
+ETAC R2 碱洗中和釜 rxn 17161
+ETAC R2 碱洗中和釜 emis 7583
+ETAC R2 碱洗中和釜 out 17010
+ETAC E1 静置分层 feeds 7704
+ETAC E1 静置分层 rxn 7586
+ETAC E1 静置分层 emis 8126
+ETAC E1 静置分层 out 15997
+ETAC D2 精馏塔 feeds 7982
+ETAC D2 精馏塔 rxn 7864
+ETAC D2 精馏塔 emis 8404
+ETAC D2 精馏塔 out 16325
+ETAC overview 20424
+ETAC mat 24058
+ETAC nums 37840
+ETAC batch 23922
+ETAC water 9647
+ETAC element 18382
+ETAC dest 9994
+ETAC streams 7838
+ETAC selfChecks [{"ok":true,"t":"总物料闭合","d":"投入 381.00 t/a，产出 381.00 t/a"},{"ok":true,"t":"各工序进出闭合","d":"共 5 个工序均闭合"},{"ok":true,"t":"各元素守恒","d":"C、H、O、S、Na 来源与去向一致（容差 0.05%）"},{"ok":true,"t":"水平衡闭合","d":"带入 49.02 + 生成 37.04 − 消耗 0.00 = 带出 86.06 t/a"}]
+render function calls 46
+scale apply 19999.6056821432 20000.000000025313 1
+scale undo 19999.6056821432
+PAC reaction keys [["氢氧化铝酸溶","s_oh",100,""],["氧化铝酸溶","s_al2o3",100,""],["氧化钙酸溶","s_cao",100,""],["氧化镁酸溶","s_mgo",100,""]]
+invalid composition {"feed":1400.7,"componentSum":1540.77,"warning":[{"lvl":"warn","msg":"投料“氢铝粉”（酸溶、反应（反应釜））：除余量组分外其余组分合计 110.00%，已超过 100%，余量组分按 0 计","unit":"u1"}],"totalDiff":0}
+
+V3.1 XLSX opened successfully with openpyxl (5 sheets); V1.2 real browser export not verified.

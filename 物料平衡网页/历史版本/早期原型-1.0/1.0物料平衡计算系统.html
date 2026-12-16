@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通用物料平衡自动计算系统</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+    padding: 20px;
+  }
+  .container { max-width: 1450px; margin: 0 auto; }
+  h1 { text-align: center; color: #38bdf8; font-size: 2.2em; margin-bottom: 8px; text-shadow: 0 0 20px rgba(56,189,248,0.3); }
+  .subtitle { text-align: center; color: #94a3b8; margin-bottom: 25px; font-size: 0.95em; }
+  .top-bar {
+    display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 25px; padding: 15px 20px;
+    background: rgba(30,41,59,0.8); border-radius: 12px;
+    border: 1px solid rgba(56,189,248,0.2); backdrop-filter: blur(10px);
+  }
+  .top-bar label { color: #cbd5e1; font-weight: 500; font-size: 0.9em; }
+  .top-bar input, .top-bar select {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid #334155;
+    background: #0f172a; color: #e2e8f0; font-size: 14px;
+  }
+  .btn {
+    padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 500; transition: all 0.3s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(14,165,233,0.4); }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+  .btn-success:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(16,185,129,0.4); }
+  .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+  .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(239,68,68,0.4); }
+  .btn-secondary { background: rgba(148,163,184,0.15); color: #cbd5e1; border: 1px solid #475569; }
+  .btn-secondary:hover { background: rgba(148,163,184,0.25); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+  .module-card {
+    background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56,189,248,0.12);
+    border-radius: 16px; margin-bottom: 25px; overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  .module-header {
+    background: linear-gradient(90deg, rgba(56,189,248,0.12), rgba(16,185,129,0.05));
+    padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(56,189,248,0.1);
+  }
+  .module-title { font-size: 1.25em; color: #34d399; font-weight: 600; }
+  .module-body { padding: 20px; }
+  .section {
+    margin-bottom: 20px; padding: 18px;
+    background: rgba(15, 23, 42, 0.6); border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .section-title {
+    color: #38bdf8; font-size: 1.05em; font-weight: 600; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ""; display: inline-block; width: 4px; height: 18px;
+    background: #38bdf8; border-radius: 2px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+  @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .input-group { display: flex; flex-direction: column; gap: 5px; }
+  .input-group label { font-size: 0.85em; color: #94a3b8; font-weight: 500; }
+  .input-group input, .input-group select {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid #334155;
+    background: #0f172a; color: #e2e8f0; font-size: 14px; transition: all 0.2s;
+  }
+  .input-group input:focus, .input-group select:focus {
+    outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.1);
+  }
+  .input-group input[readonly] { background: #1e293b; color: #34d399; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9em; margin-top: 8px; }
+  th, td { padding: 10px 8px; text-align: center; border: 1px solid rgba(255,255,255,0.06); }
+  th { background: rgba(56,189,248,0.08); color: #38bdf8; font-weight: 600; font-size: 0.85em; }
+  td { background: rgba(255,255,255,0.02); }
+  tr:hover td { background: rgba(56,189,248,0.04); }
+  .table-input {
+    width: 100%; padding: 6px; border: 1px solid #334155; background: #0f172a;
+    color: #e2e8f0; border-radius: 6px; text-align: center; font-size: 0.9em;
+  }
+  .table-input:focus { border-color: #38bdf8; outline: none; }
+
+  .arrow-down { text-align: center; font-size: 1.8em; color: #34d399; margin: 8px 0; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+  .balance-check {
+    display: flex; align-items: center; justify-content: center; gap: 25px;
+    padding: 14px; border-radius: 10px; margin-top: 12px; font-weight: 600; flex-wrap: wrap;
+  }
+  .balance-ok { background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+  .balance-err { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+
+  .result-highlight { background: rgba(56,189,248,0.1); color: #38bdf8; font-weight: 700; }
+  .result-green { background: rgba(16,185,129,0.1); color: #34d399; font-weight: 600; }
+  .result-orange { background: rgba(245,158,11,0.1); color: #fbbf24; font-weight: 600; }
+
+  .inherit-toggle {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 15px; background: rgba(245,158,11,0.05);
+    border-radius: 10px; border: 1px dashed rgba(245,158,11,0.3); margin-bottom: 15px;
+  }
+  .inherit-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: #f59e0b; cursor: pointer; }
+  .inherit-toggle label { cursor: pointer; color: #e2e8f0; }
+
+  .delete-btn {
+    background: transparent; color: #f87171; border: 1px solid #f87171;
+    padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all 0.2s;
+  }
+  .delete-btn:hover { background: rgba(239,68,68,0.15); }
+  .add-row-btn {
+    margin-top: 10px; color: #34d399; background: transparent;
+    border: 1px dashed #34d399; padding: 6px 16px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; transition: all 0.2s;
+  }
+  .add-row-btn:hover { background: rgba(16,185,129,0.1); }
+
+  .reaction-eq {
+    text-align: center; font-size: 1.15em; color: #cbd5e1;
+    padding: 16px; background: rgba(56,189,248,0.04); border-radius: 10px;
+    margin: 12px 0; letter-spacing: 1px; font-weight: 500;
+  }
+  .reaction-eq span { color: #38bdf8; font-weight: 600; }
+  .reaction-eq .arrow { color: #34d399; font-size: 1.3em; margin: 0 10px; }
+
+  .component-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; background: rgba(56,189,248,0.1);
+    border-radius: 12px; font-size: 0.8em; color: #38bdf8;
+    margin: 2px; border: 1px solid rgba(56,189,248,0.15);
+  }
+
+  .summary-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(16,185,129,0.04));
+    border: 1px solid rgba(56,189,248,0.15); border-radius: 12px; padding: 18px; margin-top: 15px;
+  }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .summary-item { text-align: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 10px; }
+  .summary-item .label { font-size: 0.8em; color: #94a3b8; margin-bottom: 4px; }
+  .summary-item .value { font-size: 1.25em; color: #38bdf8; font-weight: 700; }
+
+  .flow-diagram {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    flex-wrap: wrap; padding: 18px; background: rgba(0,0,0,0.2); border-radius: 12px; margin: 15px 0;
+  }
+  .flow-box {
+    padding: 12px 18px; background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.2); border-radius: 10px;
+    text-align: center; min-width: 100px;
+  }
+  .flow-box .name { color: #38bdf8; font-weight: 600; font-size: 0.9em; }
+  .flow-box .amt { color: #34d399; font-size: 0.85em; margin-top: 4px; }
+  .flow-arrow { color: #64748b; font-size: 1.3em; }
+
+  .help-panel {
+    background: rgba(30,41,59,0.6); border-radius: 12px; padding: 18px;
+    margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.06);
+  }
+  .help-panel h4 { color: #fbbf24; margin-bottom: 10px; font-size: 1.05em; }
+  .help-panel ul { margin-left: 20px; color: #94a3b8; font-size: 0.88em; }
+  .help-panel li { margin: 5px 0; line-height: 1.5; }
+
+  .number-cell { font-family: "Consolas", "Monaco", monospace; }
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
+    z-index: 1000; backdrop-filter: blur(5px);
+  }
+  .modal-content {
+    background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+    padding: 25px; max-width: 550px; width: 90%; max-height: 80vh; overflow-y: auto;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .modal-header h3 { color: #38bdf8; }
+  .close-modal { background: none; border: none; color: #94a3b8; font-size: 1.8em; cursor: pointer; }
+  .close-modal:hover { color: #e2e8f0; }
+
+  .export-bar { position: fixed; bottom: 25px; right: 25px; display: flex; gap: 12px; z-index: 100; }
+  .fab {
+    width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 1.3em;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4); transition: all 0.3s;
+  }
+  .fab:hover { transform: scale(1.1) rotate(5deg); }
+  .fab-primary { background: #0ea5e9; color: white; }
+  .fab-success { background: #10b981; color: white; }
+  .hidden { display: none !important; }
+  .small-note { font-size: 0.8em; color: #64748b; margin-top: 4px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75em; font-weight: 600; }
+  .badge-blue { background: rgba(56,189,248,0.15); color: #38bdf8; }
+  .badge-green { background: rgba(16,185,129,0.15); color: #34d399; }
+  .badge-orange { background: rgba(245,158,11,0.15); color: #fbbf24; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚗️ 通用物料平衡自动计算系统</h1>
+  <p class="subtitle">多模块串联 · 自动配比 · 组分分解 · 实时平衡验证 · 气液分离</p>
+
+  <div class="help-panel">
+    <h4>📖 使用说明</h4>
+    <ul>
+      <li><b>反应定义</b>：添加反应物和生成物，输入分子量(MW)和化学计量比(配比)。如 2CH₃OH + HCHO → CH₃OCH₂OCH₃ + H₂O，甲醇配比=2，甲醛配比=1</li>
+      <li><b>基准设置</b>：选择基准物料（设为1 mol），其他反应物设置过量系数（1.0=理论量，1.1=过量10%）</li>
+      <li><b>物料组分</b>：每个物料可分解为多个组分（如99%甲醇 = 甲醇99% + 水1%），各组分占比之和须为100%</li>
+      <li><b>投料模式</b>："自动"按基准和过量系数计算理论投料量；"手动"可自由输入实际投料量（允许过量投料）</li>
+      <li><b>模块串联</b>：勾选"继承上一模块出料"，自动将上游所有出料物料作为本模块投料</li>
+      <li><b>气液分离</b>：第二模块可设置气相占比、冷凝效率，自动计算釜底液、不凝气、产品量</li>
+      <li><b>平衡验证</b>：系统自动校验 输入总量 = 输出总量，误差&gt;0.1kg标红提示</li>
+    </ul>
+  </div>
+
+  <div class="top-bar">
+    <label>装置名称：</label>
+    <input type="text" id="deviceName" value="甲醛生产装置" style="width:180px;" onchange="updateDeviceName(this.value)">
+    <label>模块数量：</label>
+    <select id="moduleCount" onchange="changeModuleCount()">
+      <option value="1">1个模块</option>
+      <option value="2" selected>2个模块</option>
+      <option value="3">3个模块</option>
+      <option value="4">4个模块</option>
+      <option value="5">5个模块</option>
+    </select>
+    <button class="btn btn-primary" onclick="calculateAll()">🔄 重新计算全部</button>
+    <button class="btn btn-success" onclick="loadDemo()">📋 载入甲醛示例</button>
+    <button class="btn btn-secondary" onclick="clearAll()">🗑️ 清空全部</button>
+  </div>
+
+  <div id="modulesContainer"></div>
+
+  <div class="export-bar">
+    <button class="fab fab-primary" onclick="exportData()" title="导出JSON">💾</button>
+    <button class="fab fab-success" onclick="importData()" title="导入JSON">📂</button>
+  </div>
+</div>
+
+<div id="importModal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>📂 导入数据</h3>
+      <button class="close-modal" onclick="closeImport()">&times;</button>
+    </div>
+    <p style="color:#94a3b8; font-size:0.85em; margin-bottom:10px;">粘贴之前导出的JSON数据：</p>
+    <textarea id="importText" style="width:100%; height:150px; background:#0f172a; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:10px; font-family:monospace; font-size:0.85em;"></textarea>
+    <button class="btn btn-primary" style="margin-top:12px; width:100%;" onclick="doImport()">确认导入</button>
+  </div>
+</div>
+
+<script>
+// ==================== 全局状态 ====================
+let state = { deviceName: "甲醛生产装置", modules: [] };
+
+function init() { loadDemo(); }
+function updateDeviceName(val) { state.deviceName = val; }
+
+// ==================== 甲醛示例 ====================
+function loadDemo() {
+  document.getElementById('deviceName').value = "甲醛生产装置";
+  document.getElementById('moduleCount').value = "2";
+  state = {
+    deviceName: "甲醛生产装置",
+    modules: [
+      {
+        id: 1, name: "反应器", inheritFromPrev: false,
+        reaction: {
+          reactants: [{ name: "甲醇", mw: 32, ratio: 2 }, { name: "甲醛", mw: 30, ratio: 1 }],
+          products: [{ name: "甲缩醛", mw: 76, ratio: 1 }, { name: "水", mw: 18, ratio: 1 }]
+        },
+        baseMaterial: "甲醛", excessFactors: { "甲醇": 1.0667 }, conversion: 100,
+        materials: {
+          "99%甲醇": { components: [{ name: "甲醇", fraction: 99 }, { name: "水", fraction: 1 }, { name: "杂质", fraction: 0.008 }], feedMode: "manual", feedAmount: 25002 },
+          "25%淡醛": { components: [{ name: "甲醛", fraction: 24.95 }, { name: "水", fraction: 72.36 }, { name: "甲醇", fraction: 2.69 }], feedMode: "manual", feedAmount: 24877 },
+          "50%甲醛": { components: [{ name: "甲醛", fraction: 50 }, { name: "水", fraction: 50 }], feedMode: "manual", feedAmount: 8902 }
+        },
+        results: {}
+      },
+      {
+        id: 2, name: "气液分离", inheritFromPrev: true,
+        reaction: { reactants: [], products: [] },
+        baseMaterial: "", excessFactors: {}, conversion: 100,
+        materials: {},
+        separation: {
+          "甲缩醛": { vaporRatio: 100, condenseEff: 99.8, productRatio: 90 },
+          "甲醇": { vaporRatio: 98, condenseEff: 99.0, productRatio: 9 },
+          "水": { vaporRatio: 1.584, condenseEff: 98.0, productRatio: 2 }
+        },
+        results: {}
+      }
+    ]
+  };
+  renderAll(); calculateAll();
+}
+
+function changeModuleCount() {
+  const count = parseInt(document.getElementById('moduleCount').value);
+  const current = state.modules.length;
+  if (count > current) {
+    for (let i = current; i < count; i++) state.modules.push(createEmptyModule(i + 1));
+  } else if (count < current) {
+    state.modules = state.modules.slice(0, count);
+  }
+  renderAll();
+}
+
+function createEmptyModule(id) {
+  return {
+    id: id, name: `模块${id}`, inheritFromPrev: id > 1,
+    reaction: { reactants: [], products: [] },
+    baseMaterial: "", excessFactors: {}, conversion: 100,
+    materials: {}, separation: {}, results: {}
+  };
+}
+
+// ==================== 渲染 ====================
+function renderAll() {
+  const container = document.getElementById('modulesContainer');
+  container.innerHTML = '';
+  state.modules.forEach((mod, idx) => {
+    const modEl = document.createElement('div');
+    modEl.innerHTML = renderModule(mod, idx);
+    container.appendChild(modEl.firstElementChild);
+    if (idx < state.modules.length - 1) {
+      const arrow = document.createElement('div');
+      arrow.className = 'arrow-down';
+      arrow.innerHTML = '⬇️ 下一模块承接';
+      container.appendChild(arrow);
+    }
+  });
+}
+
+function renderModule(mod, idx) {
+  const isReaction = mod.reaction.reactants.length > 0 && mod.reaction.products.length > 0;
+  const hasSeparation = mod.separation && Object.keys(mod.separation).length > 0;
+
+  let reactionEq = '';
+  if (isReaction) {
+    const left = mod.reaction.reactants.map(r => `<span>${r.ratio > 1 ? r.ratio : ''}${r.name}</span>`).join(' + ');
+    const right = mod.reaction.products.map(p => `<span>${p.ratio > 1 ? p.ratio : ''}${p.name}</span>`).join(' + ');
+    reactionEq = `<div class="reaction-eq">${left} <span class="arrow">→</span> ${right}</div>`;
+  }
+
+  let inheritSection = '';
+  if (idx > 0) {
+    inheritSection = `<div class="inherit-toggle">
+      <input type="checkbox" id="inherit_${mod.id}" ${mod.inheritFromPrev ? 'checked' : ''} onchange="toggleInherit(${mod.id})">
+      <label for="inherit_${mod.id}"><b>${mod.inheritFromPrev ? '✅' : '⬜'} 继承上一模块出料作为本模块投料</b>${mod.inheritFromPrev ? '<span class="badge badge-green" style="margin-left:8px;">已启用</span>' : ''}</label>
+    </div>`;
+  }
+
+  let reactantRows = mod.reaction.reactants.map((r, i) => `
+    <tr><td><input class="table-input" value="${r.name}" onchange="updateReactant(${mod.id},${i},'name',this.value)"></td>
+    <td><input class="table-input" type="number" step="0.01" value="${r.mw}" onchange="updateReactant(${mod.id},${i},'mw',this.value)"></td>
+    <td><input class="table-input" type="number" step="0.1" value="${r.ratio}" onchange="updateReactant(${mod.id},${i},'ratio',this.value)"></td>
+    <td class="number-cell">${(r.mw * r.ratio).toFixed(2)}</td>
+    <td><button class="delete-btn" onclick="removeReactant(${mod.id},${i})">删除</button></td></tr>
+  `).join('');
+
+  let productRows = mod.reaction.products.map((p, i) => `
+    <tr><td><input class="table-input" value="${p.name}" onchange="updateProduct(${mod.id},${i},'name',this.value)"></td>
+    <td><input class="table-input" type="number" step="0.01" value="${p.mw}" onchange="updateProduct(${mod.id},${i},'mw',this.value)"></td>
+    <td><input class="table-input" type="number" step="0.1" value="${p.ratio}" onchange="updateProduct(${mod.id},${i},'ratio',this.value)"></td>
+    <td class="number-cell">${(p.mw * p.ratio).toFixed(2)}</td>
+    <td><button class="delete-btn" onclick="removeProduct(${mod.id},${i})">删除</button></td></tr>
+  `).join('');
+
+  let baseOptions = mod.reaction.reactants.map(r => 
+    `<option value="${r.name}" ${mod.baseMaterial === r.name ? 'selected' : ''}>${r.name}</option>`
+  ).join('');
+
+  let excessRows = mod.reaction.reactants.filter(r => r.name !== mod.baseMaterial).map(r => {
+    const factor = mod.excessFactors[r.name] || 1.0;
+    return `<div class="input-group"><label>${r.name} 过量系数</label>
+      <input type="number" step="0.001" value="${factor}" onchange="updateExcess(${mod.id},'${r.name}',this.value)">
+      <div class="small-note">1.0=理论量, 1.1=过量10%</div></div>`;
+  }).join('');
+
+  let materialRows = '';
+  Object.keys(mod.materials).forEach((matName) => {
+    const mat = mod.materials[matName];
+    const compTags = mat.components.map(c => `<span class="component-tag">${c.name}:${c.fraction}%</span>`).join('');
+    const pureAmount = mod.results.feedPure && mod.results.feedPure[matName] !== undefined ? mod.results.feedPure[matName].toFixed(2) : '-';
+    materialRows += `<tr>
+      <td style="text-align:left; font-weight:600; color:#38bdf8;">${matName}</td>
+      <td>${compTags}</td>
+      <td><select class="table-input" onchange="updateFeedMode(${mod.id},'${matName}',this.value)" style="width:85px;">
+        <option value="auto" ${mat.feedMode === 'auto' ? 'selected' : ''}>自动</option>
+        <option value="manual" ${mat.feedMode === 'manual' ? 'selected' : ''}>手动</option>
+      </select></td>
+      <td><input class="table-input" type="number" step="0.01" value="${mat.feedAmount || 0}" ${mat.feedMode === 'auto' ? 'readonly style="background:#1e293b;"' : ''} onchange="updateFeedAmount(${mod.id},'${matName}',this.value)"></td>
+      <td class="number-cell result-green">${pureAmount}</td>
+      <td><button class="delete-btn" onclick="removeMaterial(${mod.id},'${matName}')">删除</button></td>
+    </tr>`;
+  });
+
+  let componentDetailRows = '';
+  if (mod.results.componentDetails && Object.keys(mod.results.componentDetails).length > 0) {
+    const compNames = new Set();
+    Object.values(mod.results.componentDetails).forEach(d => Object.keys(d).forEach(k => compNames.add(k)));
+    compNames.forEach(compName => {
+      let feedSum = 0, reactSum = 0, outSum = 0;
+      Object.entries(mod.results.componentDetails).forEach(([matName, comps]) => {
+        if (comps[compName]) { feedSum += comps[compName].feed || 0; reactSum += comps[compName].reacted || 0; outSum += comps[compName].output || 0; }
+      });
+      if (feedSum > 0.001) {
+        componentDetailRows += `<tr>
+          <td style="text-align:left; color:#e2e8f0; font-weight:500;">${compName}</td>
+          <td class="number-cell">${feedSum.toFixed(2)}</td>
+          <td class="number-cell result-orange">${reactSum.toFixed(2)}</td>
+          <td class="number-cell result-green">${outSum.toFixed(2)}</td>
+        </tr>`;
+      }
+    });
+  }
+
+  let reactionResultRows = '';
+  if (mod.results.reactedAmounts && Object.keys(mod.results.reactedAmounts).length > 0) {
+    Object.entries(mod.results.reactedAmounts).forEach(([name, amt]) => {
+      const isProduct = mod.reaction.products.some(p => p.name === name);
+      const isReactant = mod.reaction.reactants.some(r => r.name === name);
+      let cls = isProduct ? 'result-green' : (isReactant ? 'result-orange' : '');
+      let label = isProduct ? '生成' : (isReactant ? '消耗' : '');
+      reactionResultRows += `<tr>
+        <td style="text-align:left; font-weight:500;">${name} ${label ? '<span class="badge ' + (isProduct ? 'badge-green' : 'badge-orange') + '">' + label + '</span>' : ''}</td>
+        <td class="number-cell ${cls}">${amt.toFixed(2)}</td>
+        <td class="number-cell">${mod.results.theoreticalAmounts && mod.results.theoreticalAmounts[name] ? mod.results.theoreticalAmounts[name].toFixed(2) : '-'}</td>
+      </tr>`;
+    });
+  }
+
+  let outputRows = '';
+  if (mod.results.outputAmounts && Object.keys(mod.results.outputAmounts).length > 0) {
+    Object.entries(mod.results.outputAmounts).forEach(([name, amt]) => {
+      if (Math.abs(amt) > 0.001) {
+        outputRows += `<tr><td style="text-align:left; font-weight:500;">${name}</td><td class="number-cell result-highlight">${amt.toFixed(2)}</td></tr>`;
+      }
+    });
+  }
+
+  let balanceHtml = '';
+  if (mod.results.balance) {
+    const b = mod.results.balance;
+    const diff = Math.abs(b.input - b.output);
+    const isOk = diff < 0.1;
+    balanceHtml = `<div class="balance-check ${isOk ? 'balance-ok' : 'balance-err'}">
+      <span>📥 输入总量: <b>${b.input.toFixed(2)}</b> kg</span>
+      <span>📤 输出总量: <b>${b.output.toFixed(2)}</b> kg</span>
+      <span>⚖️ 差值: <b>${diff.toFixed(4)}</b> kg</span>
+      <span style="font-size:1.1em;">${isOk ? '✅ 物料平衡' : '❌ 不平衡'}</span>
+    </div>`;
+  }
+
+  let summaryHtml = '';
+  if (mod.results.summary) {
+    summaryHtml = `<div class="summary-box"><div class="summary-grid">
+      <div class="summary-item"><div class="label">总投料</div><div class="value">${mod.results.summary.totalFeed.toFixed(0)}</div></div>
+      <div class="summary-item"><div class="label">总出料</div><div class="value">${mod.results.summary.totalOutput.toFixed(0)}</div></div>
+      <div class="summary-item"><div class="label">反应消耗</div><div class="value">${mod.results.summary.totalReacted.toFixed(0)}</div></div>
+      <div class="summary-item"><div class="label">生成产物</div><div class="value">${mod.results.summary.totalProduced.toFixed(0)}</div></div>
+    </div></div>`;
+  }
+
+  let separationSection = '';
+  if (hasSeparation) {
+    let sepRows = Object.entries(mod.separation).map(([matName, sep]) => `
+      <tr><td><input class="table-input" value="${matName}" onchange="updateSepName(${mod.id},'${matName}',this.value)"></td>
+      <td><input class="table-input" type="number" step="0.01" value="${sep.vaporRatio}" onchange="updateSep(${mod.id},'${matName}','vaporRatio',this.value)"></td>
+      <td><input class="table-input" type="number" step="0.01" value="${sep.condenseEff}" onchange="updateSep(${mod.id},'${matName}','condenseEff',this.value)"></td>
+      <td><input class="table-input" type="number" step="0.01" value="${sep.productRatio}" onchange="updateSep(${mod.id},'${matName}','productRatio',this.value)"></td>
+      <td><button class="delete-btn" onclick="removeSep(${mod.id},'${matName}')">删除</button></td></tr>
+    `).join('');
+
+    let sepResultRows = '';
+    let totalProduct = 0;
+    if (mod.results.separation) {
+      Object.entries(mod.results.separation).forEach(([matName, res]) => {
+        totalProduct += res.product || 0;
+        sepResultRows += `<tr>
+          <td style="text-align:left; font-weight:500;">${matName}</td>
+          <td class="number-cell">${res.input.toFixed(2)}</td>
+          <td class="number-cell">${res.vapor.toFixed(2)}</td>
+          <td class="number-cell">${res.condensed.toFixed(2)}</td>
+          <td class="number-cell result-orange">${res.nonCondensable.toFixed(2)}</td>
+          <td class="number-cell result-green">${res.product.toFixed(2)}</td>
+        </tr>`;
+      });
+    }
+
+    separationSection = `<div class="section">
+      <div class="section-title">🌡️ 气液分离设置</div>
+      <table><thead><tr><th>物料</th><th>气相占比(%)</th><th>冷凝效率(%)</th><th>产品占比(%)</th><th>操作</th></tr></thead>
+      <tbody>${sepRows}</tbody></table>
+      <button class="add-row-btn" onclick="addSeparation(${mod.id})">+ 添加分离物料</button>
+      ${mod.results.separation ? `<div style="margin-top:18px;">
+        <div class="section-title" style="font-size:0.95em;">分离计算结果</div>
+        <table><thead><tr><th style="text-align:left;">物料</th><th>进料</th><th>气相</th><th>冷凝液</th><th>不凝气</th><th>产品</th></tr></thead>
+        <tbody>${sepResultRows}</tbody></table>
+        <div style="margin-top:10px; text-align:right; color:#34d399; font-weight:600;">产品汇总: ${totalProduct.toFixed(2)} kg</div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  let flowHtml = '';
+  if (mod.results.flowDiagram && mod.results.flowDiagram.length > 0) {
+    flowHtml = `<div class="section">
+      <div class="section-title">🔄 物料流程图</div>
+      <div class="flow-diagram">
+        ${mod.results.flowDiagram.map((box, i) => `
+          <div class="flow-box"><div class="name">${box.name}</div><div class="amt">${box.amount.toFixed(1)} kg</div></div>
+          ${i < mod.results.flowDiagram.length - 1 ? '<span class="flow-arrow">→</span>' : ''}
+        `).join('')}
+      </div>
+    </div>`;
+  }
+
+  return `<div class="module-card" id="module_${mod.id}">
+    <div class="module-header">
+      <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+        <span class="module-title">📦 ${mod.name}</span>
+        <input type="text" value="${mod.name}" onchange="renameModule(${mod.id},this.value)" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#34d399; padding:5px 12px; border-radius:6px; font-size:0.9em; width:150px;">
+        ${isReaction ? '<span class="badge badge-blue">反应模块</span>' : ''}
+        ${hasSeparation ? '<span class="badge badge-orange">分离模块</span>' : ''}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteModule(${mod.id})">删除模块</button>
+    </div>
+    <div class="module-body">
+      ${inheritSection}
+      <div class="section">
+        <div class="section-title">⚛️ 反应方程式定义</div>
+        ${reactionEq}
+        <div class="grid-2">
+          <div>
+            <div style="color:#f87171; font-weight:600; margin-bottom:10px; font-size:0.95em;">🔴 反应物（左侧）</div>
+            <table><thead><tr><th>名称</th><th>分子量</th><th>配比</th><th>摩尔质量</th><th>操作</th></tr></thead>
+            <tbody>${reactantRows}</tbody></table>
+            <button class="add-row-btn" onclick="addReactant(${mod.id})">+ 添加反应物</button>
+          </div>
+          <div>
+            <div style="color:#34d399; font-weight:600; margin-bottom:10px; font-size:0.95em;">🟢 生成物（右侧）</div>
+            <table><thead><tr><th>名称</th><th>分子量</th><th>配比</th><th>摩尔质量</th><th>操作</th></tr></thead>
+            <tbody>${productRows}</tbody></table>
+            <button class="add-row-btn" onclick="addProduct(${mod.id})">+ 添加生成物</button>
+          </div>
+        </div>
+      </div>
+      ${isReaction ? `<div class="section">
+        <div class="section-title">📐 基准与过量设置</div>
+        <div class="grid-3">
+          <div class="input-group"><label>基准物料（以1 mol为基准）</label>
+            <select onchange="setBaseMaterial(${mod.id},this.value)"><option value="">请选择...</option>${baseOptions}</select>
+          </div>
+          <div class="input-group"><label>转化率 (%)</label>
+            <input type="number" min="0" max="100" step="0.1" value="${mod.conversion}" onchange="updateConversion(${mod.id},this.value)">
+          </div>
+          ${excessRows}
+        </div>
+      </div>` : ''}
+      <div class="section">
+        <div class="section-title">🧪 物料组分与投料</div>
+        <table><thead><tr><th style="min-width:110px;">物料名称</th><th>组分构成</th><th style="width:85px;">投料模式</th><th style="width:110px;">投料量(kg)</th><th style="width:110px;">纯物质(kg)</th><th style="width:55px;">操作</th></tr></thead>
+        <tbody>${materialRows}</tbody></table>
+        <button class="add-row-btn" onclick="showAddMaterial(${mod.id})">+ 添加物料</button>
+        ${componentDetailRows ? `<div style="margin-top:18px;">
+          <div class="section-title" style="font-size:0.95em;">🔬 纯物质组分明细（自动分解）</div>
+          <table><thead><tr><th style="text-align:left;">纯物质</th><th>投料量(kg)</th><th>反应消耗(kg)</th><th>出料量(kg)</th></tr></thead>
+          <tbody>${componentDetailRows}</tbody></table>
+        </div>` : ''}
+      </div>
+      ${reactionResultRows ? `<div class="section">
+        <div class="section-title">⚡ 反应计算结果</div>
+        <div class="grid-2">
+          <div>
+            <div style="color:#f87171; font-weight:600; margin-bottom:10px; font-size:0.95em;">反应消耗 / 生成量</div>
+            <table><thead><tr><th style="text-align:left;">物料</th><th>实际量(kg)</th><th>理论量(kg)</th></tr></thead>
+            <tbody>${reactionResultRows}</tbody></table>
+          </div>
+          <div>
+            <div style="color:#38bdf8; font-weight:600; margin-bottom:10px; font-size:0.95em;">出料量（剩余/生成）</div>
+            <table><thead><tr><th style="text-align:left;">物料</th><th>出料量(kg)</th></tr></thead>
+            <tbody>${outputRows}</tbody></table>
+          </div>
+        </div>
+        ${summaryHtml}${balanceHtml}
+      </div>` : ''}
+      ${separationSection}${flowHtml}
+    </div>
+  </div>`;
+}
+
+// ==================== 数据操作 ====================
+function renameModule(id, name) { const mod = state.modules.find(m => m.id === id); if (mod) mod.name = name; }
+function deleteModule(id) {
+  if (!confirm('确定删除此模块？')) return;
+  state.modules = state.modules.filter(m => m.id !== id);
+  state.modules.forEach((m, i) => { m.id = i + 1; });
+  document.getElementById('moduleCount').value = state.modules.length;
+  renderAll(); calculateAll();
+}
+function toggleInherit(id) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { mod.inheritFromPrev = !mod.inheritFromPrev; renderAll(); calculateAll(); }
+}
+function addReactant(id) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { mod.reaction.reactants.push({ name: "新反应物", mw: 1, ratio: 1 }); renderAll(); }
+}
+function removeReactant(id, idx) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { mod.reaction.reactants.splice(idx, 1); renderAll(); calculateAll(); }
+}
+function updateReactant(id, idx, field, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod && mod.reaction.reactants[idx]) {
+    const oldName = mod.reaction.reactants[idx].name;
+    if (field === 'name') {
+      mod.reaction.reactants[idx].name = value;
+      if (mod.materials[oldName]) { mod.materials[value] = mod.materials[oldName]; delete mod.materials[oldName]; }
+      if (mod.baseMaterial === oldName) mod.baseMaterial = value;
+      if (mod.excessFactors[oldName] !== undefined) { mod.excessFactors[value] = mod.excessFactors[oldName]; delete mod.excessFactors[oldName]; }
+    } else { mod.reaction.reactants[idx][field] = parseFloat(value) || 0; }
+    calculateAll();
+  }
+}
+function addProduct(id) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { mod.reaction.products.push({ name: "新生成物", mw: 1, ratio: 1 }); renderAll(); }
+}
+function removeProduct(id, idx) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { mod.reaction.products.splice(idx, 1); renderAll(); calculateAll(); }
+}
+function updateProduct(id, idx, field, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod && mod.reaction.products[idx]) {
+    if (field === 'name') mod.reaction.products[idx].name = value;
+    else mod.reaction.products[idx][field] = parseFloat(value) || 0;
+    calculateAll();
+  }
+}
+function setBaseMaterial(id, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) {
+    mod.baseMaterial = value;
+    mod.reaction.reactants.forEach(r => { if (r.name !== value && mod.excessFactors[r.name] === undefined) mod.excessFactors[r.name] = 1.0; });
+    renderAll(); calculateAll();
+  }
+}
+function updateExcess(id, matName, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { mod.excessFactors[matName] = parseFloat(value) || 1.0; calculateAll(); }
+}
+function updateConversion(id, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { mod.conversion = parseFloat(value) || 100; calculateAll(); }
+}
+function showAddMaterial(id) {
+  const name = prompt('请输入物料名称（如：99%甲醇）：');
+  if (!name) return;
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) {
+    const mainComp = name.replace(/[0-9]+%/, '').replace(/[（(].*?[)）]/, '').trim();
+    mod.materials[name] = { components: [{ name: mainComp || name, fraction: 100 }], feedMode: 'manual', feedAmount: 0 };
+    renderAll(); calculateAll();
+  }
+}
+function removeMaterial(id, matName) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { delete mod.materials[matName]; renderAll(); calculateAll(); }
+}
+function updateFeedMode(id, matName, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod && mod.materials[matName]) {
+    mod.materials[matName].feedMode = value;
+    if (value === 'auto') calculateAll();
+    renderAll();
+  }
+}
+function updateFeedAmount(id, matName, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod && mod.materials[matName]) { mod.materials[matName].feedAmount = parseFloat(value) || 0; calculateAll(); }
+}
+function addSeparation(id) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) {
+    const name = prompt('分离物料名称：') || '新物料';
+    mod.separation[name] = { vaporRatio: 50, condenseEff: 95, productRatio: 0 };
+    renderAll(); calculateAll();
+  }
+}
+function updateSepName(id, oldName, newName) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod && mod.separation[oldName]) { mod.separation[newName] = mod.separation[oldName]; delete mod.separation[oldName]; calculateAll(); }
+}
+function updateSep(id, matName, field, value) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod && mod.separation[matName]) { mod.separation[matName][field] = parseFloat(value) || 0; calculateAll(); }
+}
+function removeSep(id, matName) {
+  const mod = state.modules.find(m => m.id === id);
+  if (mod) { delete mod.separation[matName]; renderAll(); calculateAll(); }
+}
+
+// ==================== 核心计算引擎 ====================
+function calculateAll() {
+  state.modules.forEach((mod, idx) => { calculateModule(mod, idx); });
+  renderAll();
+}
+
+function calculateModule(mod, idx) {
+  const results = {
+    feedPure: {}, componentDetails: {}, reactedAmounts: {}, theoreticalAmounts: {},
+    outputAmounts: {}, balance: { input: 0, output: 0 },
+    summary: { totalFeed: 0, totalOutput: 0, totalReacted: 0, totalProduced: 0 },
+    flowDiagram: []
+  };
+
+  // 1. 继承上游
+  if (mod.inheritFromPrev && idx > 0) {
+    const prevMod = state.modules[idx - 1];
+    if (prevMod.results && prevMod.results.outputAmounts) {
+      Object.entries(prevMod.results.outputAmounts).forEach(([name, amount]) => {
+        if (amount <= 0.001) return;
+        if (!mod.materials[name]) {
+          mod.materials[name] = { components: [{ name: name, fraction: 100 }], feedMode: 'auto', feedAmount: amount };
+        } else { mod.materials[name].feedAmount = amount; mod.materials[name].feedMode = 'auto'; }
+      });
+    }
+  }
+
+  // 2. 自动计算投料量
+  if (mod.reaction.reactants.length > 0 && mod.baseMaterial) {
+    const baseReactant = mod.reaction.reactants.find(r => r.name === mod.baseMaterial);
+    if (baseReactant) {
+      let baseFeedAmount = 0;
+      Object.entries(mod.materials).forEach(([matName, mat]) => {
+        const baseComp = mat.components.find(c => c.name === mod.baseMaterial);
+        if (baseComp) baseFeedAmount += (mat.feedAmount || 0) * (baseComp.fraction / 100);
+      });
+      const baseMoles = baseFeedAmount / (baseReactant.mw * baseReactant.ratio);
+      mod.reaction.reactants.forEach(r => {
+        if (r.name === mod.baseMaterial) return;
+        const excess = mod.excessFactors[r.name] || 1.0;
+        const theoreticalAmount = baseMoles * r.ratio * r.mw * excess;
+        Object.entries(mod.materials).forEach(([matName, mat]) => {
+          if (mat.feedMode === 'auto') {
+            const comp = mat.components.find(c => c.name === r.name);
+            if (comp) { const matAmount = theoreticalAmount / (comp.fraction / 100); mat.feedAmount = matAmount; }
+          }
+        });
+      });
+    }
+  }
+
+  // 3. 计算各物料纯物质投料量
+  Object.entries(mod.materials).forEach(([matName, mat]) => {
+    const totalFeed = mat.feedAmount || 0;
+    results.summary.totalFeed += totalFeed;
+    results.componentDetails[matName] = {};
+    mat.components.forEach(comp => {
+      const compAmount = totalFeed * (comp.fraction / 100);
+      results.componentDetails[matName][comp.name] = { feed: compAmount, reacted: 0, output: 0 };
+      if (!results.feedPure[comp.name]) results.feedPure[comp.name] = 0;
+      results.feedPure[comp.name] += compAmount;
+    });
+  });
+
+  // 4. 反应计算
+  if (mod.reaction.reactants.length > 0 && mod.baseMaterial && mod.reaction.products.length > 0) {
+    const baseReactant = mod.reaction.reactants.find(r => r.name === mod.baseMaterial);
+    if (!baseReactant) { mod.results = results; return; }
+    const baseMW = baseReactant.mw, baseRatio = baseReactant.ratio;
+    const baseFeed = results.feedPure[mod.baseMaterial] || 0;
+    const conv = (mod.conversion || 100) / 100;
+    const baseReacted = baseFeed * conv;
+    const baseMoles = baseReacted / (baseMW * baseRatio);
+
+    mod.reaction.reactants.forEach(r => {
+      const theoretical = baseMoles * r.ratio * r.mw;
+      const available = results.feedPure[r.name] || 0;
+      const actualReacted = Math.min(theoretical, available);
+      results.theoreticalAmounts[r.name] = theoretical;
+      results.reactedAmounts[r.name] = actualReacted;
+      results.summary.totalReacted += actualReacted;
+      distributeReaction(mod, r.name, actualReacted, results);
+    });
+
+    mod.reaction.products.forEach(p => {
+      const produced = baseMoles * p.ratio * p.mw;
+      results.reactedAmounts[p.name] = produced;
+      results.summary.totalProduced += produced;
+      results.outputAmounts[p.name] = (results.outputAmounts[p.name] || 0) + produced;
+    });
+
+    mod.reaction.reactants.forEach(r => {
+      const remaining = (results.feedPure[r.name] || 0) - (results.reactedAmounts[r.name] || 0);
+      if (remaining > 0.001) results.outputAmounts[r.name] = (results.outputAmounts[r.name] || 0) + remaining;
+    });
+  } else {
+    Object.keys(results.feedPure).forEach(pureName => {
+      const amount = results.feedPure[pureName];
+      if (amount > 0.001) results.outputAmounts[pureName] = amount;
+    });
+  }
+
+  // 5. 分离计算
+  if (mod.separation && Object.keys(mod.separation).length > 0) {
+    results.separation = {};
+    let totalProduct = 0;
+    Object.entries(mod.separation).forEach(([matName, sep]) => {
+      const inputAmt = results.outputAmounts[matName] || 0;
+      if (inputAmt <= 0.001) return;
+      const vapor = inputAmt * (sep.vaporRatio / 100);
+      const condensed = vapor * (sep.condenseEff / 100);
+      const nonCondensable = vapor - condensed;
+      const product = condensed;
+      results.separation[matName] = { input: inputAmt, vapor: vapor, condensed: condensed, nonCondensable: nonCondensable, product: product };
+      totalProduct += product;
+      const bottomLiquid = inputAmt - vapor;
+      if (bottomLiquid > 0.001) results.outputAmounts[`${matName}(釜底)`] = bottomLiquid;
+      delete results.outputAmounts[matName];
+    });
+    if (totalProduct > 0.001) results.outputAmounts['产品汇总'] = totalProduct;
+  }
+
+  // 6. 平衡验证
+  results.summary.totalOutput = Object.values(results.outputAmounts).reduce((a, b) => a + b, 0);
+  results.balance.input = results.summary.totalFeed;
+  results.balance.output = results.summary.totalOutput;
+
+  // 7. 流程图
+  Object.entries(mod.materials).forEach(([name, mat]) => {
+    if ((mat.feedAmount || 0) > 0.001) results.flowDiagram.push({ name: `${name}投`, amount: mat.feedAmount });
+  });
+  if (mod.reaction.products.length > 0 && results.flowDiagram.length > 0) {
+    results.flowDiagram.push({ name: '→反应→', amount: results.summary.totalFeed });
+  }
+  Object.entries(results.outputAmounts).forEach(([name, amt]) => {
+    if (amt > 0.001) results.flowDiagram.push({ name: `${name}出`, amount: amt });
+  });
+
+  mod.results = results;
+}
+
+function distributeReaction(mod, pureName, amount, results) {
+  let remaining = amount;
+  Object.entries(mod.materials).forEach(([matName, mat]) => {
+    if (remaining <= 0.001) return;
+    const comp = mat.components.find(c => c.name === pureName);
+    if (comp && results.componentDetails[matName] && results.componentDetails[matName][pureName]) {
+      const available = results.componentDetails[matName][pureName].feed;
+      const toReact = Math.min(remaining, available);
+      results.componentDetails[matName][pureName].reacted = toReact;
+      results.componentDetails[matName][pureName].output = available - toReact;
+      remaining -= toReact;
+    }
+  });
+}
+
+// ==================== 导入导出 ====================
+function exportData() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `物料平衡_${state.deviceName}_${new Date().toLocaleDateString().replace(/\//g,'-')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  alert('✅ 数据已导出为JSON文件！');
+}
+function importData() { document.getElementById('importModal').classList.remove('hidden'); }
+function closeImport() { document.getElementById('importModal').classList.add('hidden'); }
+function doImport() {
+  try {
+    const text = document.getElementById('importText').value;
+    const data = JSON.parse(text);
+    if (data.modules && Array.isArray(data.modules)) {
+      state = data;
+      document.getElementById('deviceName').value = state.deviceName || '';
+      document.getElementById('moduleCount').value = state.modules.length;
+      renderAll(); calculateAll();
+      closeImport();
+      alert('✅ 导入成功！');
+    } else { alert('❌ 数据格式错误！'); }
+  } catch (e) { alert('❌ JSON解析失败：' + e.message); }
+}
+function clearAll() {
+  if (!confirm('确定清空所有数据？')) return;
+  state.modules = [createEmptyModule(1)];
+  document.getElementById('moduleCount').value = '1';
+  renderAll();
+}
+
+// ==================== 启动 ====================
+init();
+</script>
+</body>
+</html>

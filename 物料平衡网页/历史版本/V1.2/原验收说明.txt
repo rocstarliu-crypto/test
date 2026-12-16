@@ -1,0 +1,28 @@
+﻿环评物料平衡编制 V1.2　逐模块核查与实测
+2026 年 12 月 14 日　｜　核查记录 V1.0
+
+一、阅读入口
+EIA_V1.2_Module_Audit_V1.0.docx 为九页报告。PDF 与之同版。Audit.md 供检索。
+EIA_V1.2_Test_Records_V1.0.html 为单文件逐项记录，含 33 份静态页面记录，可离线阅读，不含原网页的业务脚本。
+check/proof/Checks.csv 可用 Excel 筛选。编号与静态记录对应，预期列记录判据，包括为核实原有行为而设置的预期值。
+259 项相符，35 项复现值得关注的行为，合计 294 项。这里统计的是检查项，不能换算成新版通过率。
+核查期间没有修改原网页或写回实际项目。
+
+二、按内容查找
+check/out/pac.xlsx 和 etac.xlsx 分别是聚合氯化铝和乙酸乙酯原版导出的完整工作簿。对应 JSON 可还原示例输入。
+_mat 表示单独导出的物料表，_element 表示单独导出的元素表，no_elements.xlsx 为未填组成项目的边界验证。
+同名 HTML / TSV 为剪贴板格式样本。_flow.txt 为图上数字复制内容。
+check/proof 内两份 engine.json 记录原始流股、逐单元输入输出、反应、各元素差值、修正系数和原自检。
+feed_upstream、feed_loss、old_yield、emission_merged 分别为上游抵扣、进料逸散、收率和同名废气算例。
+actions.json 为 39 个动作标识命中数。traces.json 是模拟事件轨迹。tests.json 是首轮 249 项记录，all.json 加入独立回读和复算 45 项。
+review/11.html.txt 为本次运行的邮件原网页逐字节文本副本，未嵌入报告运行。SHA-256 见 proof/origin.json。
+check/views 中为原页各视图静态片段，样式单列。已整合在根目录的静态记录中。
+
+三、验证方法和范围
+本次使用 Node.js 24 运行 6 段原始脚本，限制测试对象为给定 SHA-256。通过轻量页面结构和事件适配器模拟页面交互、计时、存储、剪贴板和下载。
+真实浏览器拒绝本地文件访问，未实测设备布局、深色浅色视觉、真实本地存储权限、下载和 Office 粘贴。该组记录不构成浏览器端到端验收。
+原版内嵌的表格组件写出工作簿。Python 的 openpyxl 独立打开文件，按表核对内容，另用独立公式反算关键质量。
+如需复现，可在解压副本的 check 目录依次运行下面的命令。会重建该副本的 out、views、proof 内容，不访问邮箱或生产系统。Python 需要 openpyxl、lxml。
+node tests.cjs
+python verify.py
+表单事件、试算、组成与回读均以本包内原始样本为准。运行时临时生成的编号可能变化。

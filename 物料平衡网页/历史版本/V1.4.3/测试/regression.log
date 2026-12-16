@@ -1,0 +1,108 @@
+PASS all branches and cross-device navigation
+{
+  "totalIn": 30364.7,
+  "totalOut": 30364.7,
+  "blocked": false,
+  "problems": [],
+  "roundDiff": 0,
+  "warnings": [
+    {
+      "lvl": "warn",
+      "msg": "年生产批次未填写或不大于 0，按 1 批/年计算",
+      "unit": null
+    }
+  ],
+  "units": [
+    {
+      "name": "氯化",
+      "in": 8541.890000000001,
+      "out": 8541.89,
+      "faults": []
+    },
+    {
+      "name": "精馏Ⅰ",
+      "in": 6398.313565217392,
+      "out": 6398.313565217393,
+      "faults": []
+    },
+    {
+      "name": "水解",
+      "in": 4872.680000000001,
+      "out": 4872.68,
+      "faults": []
+    },
+    {
+      "name": "纯碱中和",
+      "in": 21695.490000000005,
+      "out": 21695.49,
+      "faults": []
+    },
+    {
+      "name": "水洗分层",
+      "in": 25219.738686434786,
+      "out": 25219.738686434786,
+      "faults": []
+    },
+    {
+      "name": "精馏Ⅱ",
+      "in": 3165.0895893969414,
+      "out": 3165.0895893969414,
+      "faults": []
+    },
+    {
+      "name": "灌装",
+      "in": 2973.168543248476,
+      "out": 2973.168543248476,
+      "faults": []
+    }
+  ],
+  "streamKeys": [
+    "key",
+    "uid",
+    "unitIdx",
+    "unitName",
+    "oid",
+    "name",
+    "phase",
+    "customDest",
+    "pct",
+    "dest",
+    "comp"
+  ],
+  "streams": [],
+  "keys": [
+    "S",
+    "subs",
+    "units",
+    "ev",
+    "dest",
+    "streams",
+    "terminals",
+    "byCat",
+    "feedList",
+    "totalIn",
+    "totalOut",
+    "genAll",
+    "conAll",
+    "rlogs",
+    "warnings",
+    "iterations",
+    "converged",
+    "hasBack",
+    "elOf",
+    "waterOf",
+    "basis",
+    "N",
+    "yr",
+    "bt",
+    "feedInfo",
+    "roundDiff",
+    "problems",
+    "blocked"
+  ]
+}
+page mat 35147
+page p4 31733
+page water 38282
+page element 41123
+PASS every unit and result view, data isolation, balance

@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>物料平衡通用工作台 V3.1 · 企业多装置版</title>
+<style>
+:root{
+  --nav:#21384f; --nav2:#2e4c68; --ink:#1f2d38; --muted:#6e7b87; --line:#d9e1e7;
+  --panel:#fff; --bg:#f3f6f8; --react:#eef3ff; --prod:#eaf8f4; --sep:#f1f4f6;
+  --blue:#385fc7; --green:#087f69; --warn:#a96b00; --bad:#b83232; --soft:#f8fafb;
+  --paper:#fdfefe; --focus:#8a5a12;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;font-size:14px}
+button,input,select{font:inherit} button{cursor:pointer}button:hover,.btn:hover,.navitem:hover{filter:brightness(.98)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d99b36;outline-offset:2px}.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{background:var(--nav);color:#fff;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-size:20px;font-weight:800;line-height:1.45}.sub{opacity:.72;font-size:12px;margin-top:6px}.navblock{margin-top:24px}.navtitle{font-size:12px;letter-spacing:1px;opacity:.6;margin:14px 8px 7px}.navitem{padding:9px 10px;border-radius:7px;margin:3px 0;color:#eaf0f5;display:flex;gap:8px;align-items:center}.navitem.active,.navitem:hover{background:var(--nav2)}.navitem small{margin-left:auto;opacity:.65}.footnote{font-size:11px;line-height:1.7;opacity:.6;margin-top:28px}
+main{min-width:0;padding:22px 26px 60px}.topbar{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}.topbar h1{font-size:24px;margin:0}.topactions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:#24445d;border-radius:7px;padding:8px 12px}.btn.primary{background:var(--nav);color:#fff;border-color:var(--nav)}.btn.good{background:var(--green);color:#fff;border-color:var(--green)}.btn.danger{color:var(--bad)}.btn.small{padding:5px 9px;font-size:12px}.filebtn input{display:none}
+.statusline{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 16px}.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:12px}.pill.good{color:var(--green);border-color:#b8dfd4;background:#f1fbf8}.pill.warn{color:var(--warn);border-color:#ead5aa;background:#fffaf0}.pill.bad{color:var(--bad);border-color:#efc0c0;background:#fff5f5}
+.proc-tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px;padding-bottom:2px}.ptab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 13px}.ptab.active{background:var(--blue);border-color:var(--blue);color:#fff}.ptab.add{border-style:dashed;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;margin:14px 0;box-shadow:0 1px 1px rgba(20,40,55,.03)}.cardhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;align-items:center}.cardhead h2{font-size:18px;margin:0}.cardbody{padding:16px 17px}.hint{font-size:12px;color:var(--muted);line-height:1.75}.note{background:#f0f8f5;border-left:4px solid var(--green);padding:10px 12px;border-radius:5px;margin:10px 0}.warning{background:#fff7e8;border-left-color:#d18a11}.error{background:#fff0f0;border-left-color:var(--bad)}
+.formgrid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.field select{width:100%;border:1px solid #cfd8df;border-radius:6px;padding:8px 9px;background:#fff;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #c6d6ff;border-color:#7590d9}.input-user{color:#1457bb}.input-formula{color:#111}.input-linked{color:#147844}.input-logic{color:#6942a6}.static{color:#6d7379}.input-warn{background:#fff6d8!important}
+.reactionbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rxnchip{border:1px solid #cfd8df;background:#fff;border-radius:8px;padding:7px 9px;display:flex;gap:8px;align-items:center}.rxnchip.active{border-color:var(--blue);box-shadow:0 0 0 2px #dce5ff}.rxnchip b{font-size:12px}.rxnchip input{width:54px;border:0;border-bottom:1px solid #b9c4cd;padding:2px 3px;text-align:right}.rxnchip input:focus{outline:none;border-color:var(--blue)}
+.matrix-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}.matrix{border-collapse:separate;border-spacing:0;min-width:950px;width:100%;font-size:13px}.matrix th,.matrix td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:middle;min-width:148px}.matrix tr:last-child td{border-bottom:0}.matrix th:last-child,.matrix td:last-child{border-right:0}.matrix .rowlabel{position:sticky;left:0;z-index:3;background:#fff;min-width:145px;width:145px;font-weight:600}.matrix thead .rowlabel{z-index:4}.matrix thead th{position:sticky;top:0;z-index:2;background:#f8fafb}.matrix .react{background:var(--react)}.matrix .prod{background:var(--prod)}.matrix .sep{min-width:56px;width:56px;text-align:center;background:var(--sep);font-weight:800;color:#61717d;border-left:2px dashed #bcc9d2;border-right:2px dashed #bcc9d2}.matrix .bal{min-width:180px;width:180px;background:#fbfcfd}.matrix input,.matrix select{width:100%;border:1px solid #cdd7df;border-radius:5px;padding:6px 7px;background:#fff}.matrix input[type=radio]{width:auto}.matrix .derived{text-align:right;font-variant-numeric:tabular-nums}.matrix .ok{color:var(--green);font-weight:700}.matrix .ng{color:var(--bad);font-weight:700}.matrix .pending{color:var(--warn)}
+.matcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}.matcard{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:11px}.matcard h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:8px}.minirow{display:grid;grid-template-columns:1.25fr .8fr .75fr;gap:6px;margin:5px 0}.minirow>input,.minirow>select{min-width:0;border:1px solid #d2dbe2;border-radius:5px;padding:6px 7px}.minihdr{color:var(--muted);font-size:11px}.matmeta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.matmeta input,.matmeta select{width:100%;border:1px solid #d2dbe2;border-radius:5px;padding:6px 7px}.auto-water{font-size:11px;color:var(--green);margin-top:5px}.inline-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.flowbox{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}.flowcol{padding:12px;background:#fff}.flowcol.left{background:#f7f9ff}.flowcol.right{background:#f2fbf8}.flowsep{background:#eef2f5;border-left:2px dashed #bdc9d2;border-right:2px dashed #bdc9d2;display:flex;align-items:center;justify-content:center;font-size:24px;color:#647682}.stream{display:grid;grid-template-columns:minmax(120px,1.2fr) 100px 90px minmax(110px,1fr);gap:7px;align-items:center;border-bottom:1px solid #e5eaee;padding:7px 0}.stream:last-child{border-bottom:0}.stream input,.stream select{width:100%;border:1px solid #d2dbe2;border-radius:5px;padding:6px 7px}.stream .amt{text-align:right;font-variant-numeric:tabular-nums}.totalbar{display:grid;grid-template-columns:1fr auto;gap:10px;border-top:2px solid #cbd6de;margin-top:8px;padding-top:8px;font-weight:700}.balance-row{margin-top:10px;padding:10px;border-radius:7px;background:#f8fafb;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.result-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.rtab{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 10px}.rtab.active{background:#e9f0ff;border-color:#9ab1ed;color:#244fba}.resulttable{width:100%;border-collapse:collapse;font-size:13px}.resulttable th,.resulttable td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left}.resulttable th{background:#f7f9fa}.resulttable td.num{text-align:right;font-variant-numeric:tabular-nums}.resulttable tr.total td{border-top:2px solid #b7c4cd;font-weight:700}.mapping{display:grid;grid-template-columns:160px 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px}.mapping>div{padding:9px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}.mapping>div:nth-child(3n){border-right:0}.mapping .mh{font-weight:700;background:#f1f5f7}.mapping .src{color:#4c6380}.mapping .use{color:#315440}.mapping>div:nth-last-child(-n+3){border-bottom:0}
+.hide{display:none!important}.rightnote{font-size:12px;color:var(--muted);text-align:right}.section-title{font-size:15px;font-weight:700;margin:17px 0 8px}.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpibox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}.kpibox small{display:block;color:var(--muted)}.kpibox strong{display:block;font-size:20px;margin-top:4px}
+@media(max-width:1050px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.navblock{display:flex;gap:5px;flex-wrap:wrap}.navtitle{width:100%}.navitem{display:inline-flex}.footnote{display:none}.formgrid{grid-template-columns:repeat(2,1fr)}.kpi{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){main{padding:14px}.formgrid{grid-template-columns:1fr}.flowbox{grid-template-columns:1fr}.flowsep{min-height:46px;border:0;border-top:2px dashed #bdc9d2;border-bottom:2px dashed #bdc9d2}.mapping{grid-template-columns:1fr}.mapping>div{border-right:0}.kpi{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.stream{grid-template-columns:1fr 80px}.stream>:nth-child(n+3){grid-column:auto}}
+@media print{aside,.topactions,.proc-tabs,.btn,.filebtn,.navblock{display:none!important}.app{display:block}main{padding:0}.card{break-inside:avoid;box-shadow:none}.matrix-wrap{overflow:visible}.matrix{min-width:0;font-size:9px}.matrix th,.matrix td{padding:4px}.topbar{display:block}}
+
+/* ===== V2.1 主反应核准版：紧凑布局 / Excel 式连续表 ===== */
+body{font-size:13px}.app{grid-template-columns:220px minmax(0,1fr)}
+aside{padding:18px 14px}.brand{font-size:18px}.navblock{margin-top:16px}.navtitle{margin:11px 7px 5px}.navitem{padding:7px 8px}
+main{padding:14px 18px 42px}.topbar{margin-bottom:9px}.topbar h1{font-size:21px}.topactions{gap:6px}.btn{padding:6px 9px;border-radius:5px}.btn.small{padding:4px 7px}
+.statusline{gap:7px;margin:4px 0 9px}.pill{padding:4px 7px}.proc-tabs{gap:6px;margin-bottom:9px}.ptab{padding:7px 10px;border-radius:6px}
+.card{border-radius:8px;margin:9px 0}.cardhead{padding:10px 12px}.cardhead h2{font-size:16px}.cardbody{padding:10px 12px}
+.formgrid{grid-template-columns:repeat(5,minmax(125px,1fr));gap:7px}.field label{margin-bottom:3px}.field input,.field select{padding:6px 7px;border-radius:4px}
+.reactionbar{gap:6px}.rxnchip{padding:5px 7px;border-radius:5px}.rxnchip input{width:62px}.reactionbar .rxn-name{width:155px;border:1px solid #cdd7df;border-radius:4px;padding:5px 7px}
+.matrix-wrap{border-radius:5px}.matrix{font-size:12.5px;min-width:880px}.matrix th,.matrix td{padding:5px 6px;min-width:126px}.matrix .rowlabel{min-width:128px;width:128px}.matrix .sep{min-width:46px;width:46px}.matrix .bal{min-width:165px;width:165px}.matrix input,.matrix select{padding:5px 6px;border-radius:4px}
+.section-title{font-size:14px;margin:12px 0 6px}.flowcol{padding:9px}.stream{padding:5px 0}.balance-row{padding:7px;margin-top:7px}
+button:disabled{cursor:not-allowed;opacity:.45}
+.basis-radio{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.basis-radio input{width:auto!important}.basis-mark{color:var(--blue);font-weight:700}
+.mode-fixed{display:inline-block;padding:3px 6px;border-radius:4px;background:#eef3ff;color:#3157ae;font-size:11px}.derived-note{display:block;margin-top:2px;color:var(--muted);font-size:10.5px;line-height:1.35}
+.helpbox{margin-top:7px;border:1px solid var(--line);border-radius:5px;background:#fbfcfd}.helpbox summary{cursor:pointer;padding:6px 8px;font-weight:700;color:#38546a}.helpbox .helpbody{padding:0 9px 8px;color:#526471;font-size:11.5px;line-height:1.65}.helpbox b{color:#223b4e}
+.feedtable-wrap{overflow:auto;border:1px solid var(--line);border-radius:5px}.feedtable{width:100%;min-width:900px;border-collapse:collapse;font-size:12.5px}.feedtable th,.feedtable td{border-bottom:1px solid var(--line);border-right:1px solid #e6ebef;padding:5px 6px;vertical-align:middle}.feedtable th:last-child,.feedtable td:last-child{border-right:0}.feedtable tr:last-child td{border-bottom:0}.feedtable th{background:#f6f8fa;text-align:left;font-weight:700}.feedtable .parent td{background:#fbfcfd}.feedtable .parent td:first-child{font-weight:700}.feedtable .child td{background:#fff}.feedtable .child td:first-child{padding-left:20px}.feedtable .active-child td{background:#f7f9ff}.feedtable .water-child td{background:#f6fbfa}.feedtable input,.feedtable select{width:100%;min-width:0;border:1px solid #ced8df;border-radius:4px;padding:5px 6px;background:#fff}.feedtable .numcell{text-align:right;font-variant-numeric:tabular-nums}.feedtable .formula-cell{color:#111;text-align:right;font-variant-numeric:tabular-nums}.feedtable .ratio-cell{width:95px}.feedtable .amount-cell{width:145px}.feedtable .note-cell{min-width:270px}.feed-name{display:flex;align-items:center;gap:5px}.feed-code{display:inline-block;min-width:25px;color:#3157ae;font-weight:800}.kind-tag,.src-tag{display:inline-block;border-radius:3px;padding:1px 5px;font-size:10.5px;border:1px solid #d5dde4;color:#536878;background:#f8fafb}.kind-tag.mix{border-color:#c8d7f1;color:#3157ae;background:#f3f6ff}.src-tag.water{border-color:#badfd6;color:#087f69;background:#f1fbf8}.src-tag.active{border-color:#c7d4f4;color:#3157ae;background:#f3f6ff}.feed-note-flex{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.lossbox{display:inline-grid;grid-template-columns:58px 55px;gap:3px;align-items:center}.lossbox input,.lossbox select{padding:3px 4px}.mini-action{white-space:nowrap}
+.driver-explain{color:#536878}.driver-explain strong{color:#273f52}.source-line{margin-top:2px;font-size:10.5px;color:#6b7c88}
+@media(max-width:1050px){.app{grid-template-columns:190px minmax(0,1fr)}main{padding:12px}.formgrid{grid-template-columns:repeat(3,minmax(130px,1fr))}}
+@media(max-width:760px){.app{display:block}aside{position:static;width:auto;height:auto}.formgrid{grid-template-columns:1fr 1fr}.matrix,.feedtable{min-width:820px}}
+
+/* V2.2 出料分配与 Word 输出版式 */
+.outlet-layout{display:grid;grid-template-columns:minmax(620px,1.25fr) minmax(360px,.75fr);gap:10px;align-items:start}
+.split-wrap,.phase-preview{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.split-table{width:100%;border-collapse:collapse;font-size:12.5px}.split-table th,.split-table td{padding:6px 7px;border-bottom:1px solid var(--line);border-right:1px solid #e6ebef;text-align:left}.split-table th:last-child,.split-table td:last-child{border-right:0}.split-table tr:last-child td{border-bottom:0}.split-table th{background:#f6f8fa}.split-table td.num{text-align:right;font-variant-numeric:tabular-nums}.split-table input{width:72px;border:1px solid #ccd7df;border-radius:4px;padding:4px 5px;text-align:right;color:#1457bb}.split-table .auto-pct{font-weight:700;color:#087f69;text-align:right}.split-table .sum-ok{color:#087f69;font-weight:700}.phase-preview{padding:7px}.phase-stream{border:1px solid var(--line);border-radius:5px;margin-bottom:7px;overflow:hidden}.phase-stream:last-child{margin-bottom:0}.phase-head{display:grid;grid-template-columns:42px minmax(120px,1fr) 105px 90px;gap:5px;align-items:center;background:#f6f8fa;padding:5px 6px;border-bottom:1px solid var(--line)}.phase-head input,.phase-head select{width:100%;border:1px solid #ccd7df;border-radius:4px;padding:4px 5px;background:#fff}.phase-badge{font-weight:800;text-align:center;border-radius:4px;padding:3px 4px}.phase-badge.liquid{background:#eaf3ff;color:#245fa3}.phase-badge.solid{background:#f0f1f2;color:#515b64}.phase-badge.gas{background:#eef8f5;color:#087f69}.phase-total{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.phase-table{width:100%;border-collapse:collapse;font-size:11.5px}.phase-table th,.phase-table td{padding:4px 6px;border-bottom:1px solid #edf0f2}.phase-table tr:last-child td{border-bottom:0}.phase-table td.num{text-align:right;font-variant-numeric:tabular-nums}.phase-zero{color:#9aa5ad}
+.process-subtotal{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:9px}.process-subtotal>div{padding:7px 8px;background:#f8fafb;border-right:1px solid var(--line)}.process-subtotal>div:last-child{border-right:0}.process-subtotal small{display:block;color:var(--muted);font-size:10.5px}.process-subtotal b{display:block;margin-top:2px;font-size:13px;font-variant-numeric:tabular-nums}
+.wordflow{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);border:1px solid var(--line);border-radius:7px;overflow:hidden}.wordside{min-width:0;background:#fff}.wordside.left{background:#f8f9ff}.wordside.right{background:#f4fbf8}.wordtitle{padding:7px 9px;font-weight:800;border-bottom:1px solid var(--line)}.wordsep{display:flex;align-items:center;justify-content:center;background:#eef2f5;border-left:2px dashed #bdc9d2;border-right:2px dashed #bdc9d2;font-size:22px;color:#637581}.wordflow-table{width:100%;border-collapse:collapse;font-size:12.5px}.wordflow-table th,.wordflow-table td{padding:5px 7px;border-bottom:1px solid #e2e8ec}.wordflow-table th{background:rgba(255,255,255,.65);text-align:left}.wordflow-table td.num{text-align:right;font-variant-numeric:tabular-nums}.wordflow-table .parent td{font-weight:700;background:rgba(255,255,255,.45)}.wordflow-table .child td:first-child{color:#8b969f}.wordflow-table .subtotal td{border-top:2px solid #bdc9d2;font-weight:800;background:rgba(255,255,255,.7)}.formula-tag{display:inline-block;padding:1px 5px;border-radius:3px;border:1px solid #c7d4f4;background:#f3f6ff;color:#3157ae;font-size:10px;margin-left:5px}
+@media(max-width:1180px){.outlet-layout{grid-template-columns:1fr}.process-subtotal{grid-template-columns:1fr 1fr}.wordflow{grid-template-columns:1fr}.wordsep{min-height:40px;border:0;border-top:2px dashed #bdc9d2;border-bottom:2px dashed #bdc9d2}}
+
+/* V2.3 两行计算区：逐物质公式 */
+.calc-cell{padding:6px 7px!important;vertical-align:top!important}
+.calc-number{font-weight:800;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}
+.calc-formula{margin-top:4px;padding-top:4px;border-top:1px dashed rgba(117,133,148,.28);font-size:10px;line-height:1.45;color:#657681;text-align:left;white-space:normal}
+.calc-formula b{color:#344955;font-weight:700}.calc-formula .op{color:#3157ae}.calc-formula .warn{color:#a76600;font-weight:700}.calc-formula .ok{color:#087f69;font-weight:700}
+.calc-summary{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 7px}.calc-summary .pill{font-size:11px}
+.matrix td.react.calc-cell{background:#f7f9ff}.matrix td.prod.calc-cell{background:#f4fbf8}
+
+/* V2.4 计算区四分区 */
+.calc-zone{border:1px solid #d8e1e8;border-radius:6px;margin:9px 0 12px;background:#fff;overflow:hidden}
+.calc-zone-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px;background:#f6f8fa;border-bottom:1px solid #d8e1e8}
+.calc-zone-head b{font-size:14px;color:#173f65}.calc-zone-head small{font-size:11px;color:#6b7c8b;text-align:right}
+.calc-zone-body{padding:8px 9px}.calc-zone .feedtable-wrap,.calc-zone .matrix-wrap{margin:0}
+.formula-audit{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0 0}.formula-audit .audit{border:1px solid #d7e1e8;border-radius:4px;padding:4px 7px;font-size:11px;background:#fafcfd;color:#536674}
+.formula-audit .audit.ok{border-color:#b8dfd1;background:#f0faf6;color:#087f69}.formula-audit .audit.ng{border-color:#f1c3b8;background:#fff4f1;color:#b43b27}.formula-audit .audit.warn{border-color:#ead49d;background:#fff9e9;color:#99650a}
+.calc-chain{font-size:11px;line-height:1.55;color:#5f7180;margin:6px 0 0}.calc-chain b{color:#294b64}.calc-chain code{font-size:10px;background:#f1f4f6;padding:1px 4px;border-radius:3px}
+.zone-subtotal{margin-top:0}.output-link-note{margin:6px 0 0;padding:6px 8px;border-left:3px solid #2b6cb0;background:#f4f8fd;font-size:11px;color:#456274}
+.formula-blocked{color:#a76600!important}.calc-number.blocked{color:#a76600}
+
+
+/* ===== V2.8 产品凑整反算 ===== */
+.phase-head{grid-template-columns:42px minmax(120px,1fr) 105px minmax(145px,180px) 90px}
+.round-cell{display:flex;align-items:center;gap:4px;min-width:0}
+.round-cell .round-label{flex:0 0 auto;font-size:11px;font-weight:800;color:#7a5b15;background:#fff7df;border:1px solid #efd79f;border-radius:4px;padding:4px 5px;white-space:nowrap}
+.round-cell input{min-width:0;text-align:right;color:#9b5c00;font-weight:700;background:#fffdf6}
+.round-cell .unit{font-size:10px;color:#75838d;white-space:nowrap}
+.round-placeholder{font-size:11px;color:#99a4ac;text-align:center}
+.round-result{padding:5px 7px;border-top:1px dashed #d8e0e6;background:#fffdf7;font-size:11px;line-height:1.55;color:#53626d}
+.round-result b{color:#8a5400}.round-result .ok{color:#087f69}.round-result .warn{color:#a76600}
+.round-result code{font-size:10.5px}
+@media(max-width:1250px){.phase-head{grid-template-columns:38px minmax(110px,1fr) 92px minmax(130px,160px) 82px}.round-cell .unit{display:none}}
+
+/* ===== V2.7 反应计算紧凑结果 + 独立计算依据 ===== */
+.reaction-result-table .calc-cell{padding:4px 6px!important;vertical-align:middle!important;min-width:112px}
+.reaction-result-table .calc-number{font-size:14px;line-height:1.2;text-align:right;margin:0}
+.reaction-result-table .bal{min-width:82px;width:82px;text-align:center}
+.reaction-result-table th,.reaction-result-table td{padding-top:5px;padding-bottom:5px}
+.calc-basis-box{margin-top:7px;border:1px solid #d9e1e7;border-radius:5px;background:#fbfcfd;overflow:hidden}
+.calc-basis-box summary{cursor:pointer;padding:6px 9px;font-weight:700;color:#294b64;background:#f5f7f9;user-select:none}
+.calc-basis-body{padding:7px 8px}
+.calc-basis-table{width:100%;border-collapse:collapse;font-size:11px}
+.calc-basis-table th,.calc-basis-table td{border-bottom:1px solid #e3e8ec;padding:5px 6px;vertical-align:top;text-align:left}
+.calc-basis-table th{background:#f7f9fa;color:#526674}
+.calc-basis-table tr:last-child td{border-bottom:0}
+.calc-basis-table td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc-basis-table .basis-formula{color:#5d6f7d;line-height:1.5}
+.calc-basis-table .basis-formula b{color:#344955}.calc-basis-table .basis-formula .op{color:#3157ae}.calc-basis-table .basis-formula .warn{color:#a76600;font-weight:700}
+
+/* ===== V2.6 逸散 / 元素 / 成果 ===== */
+.loss-scope{min-width:142px}.loss-pct{display:inline-flex;align-items:center;gap:3px}.loss-pct input{width:70px!important}.loss-muted{color:#71808c;font-size:11px}.loss-active{color:#9a5a00;font-weight:700}.component-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.component-actions .danger{padding:2px 6px}.element-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.element-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid #b9cbe5;background:#f3f7ff;border-radius:4px;font-size:12px}.element-chip button{border:0;background:transparent;color:#b42318;cursor:pointer;padding:0 2px}.element-matrix{width:100%;border-collapse:collapse;font-size:12px}.element-matrix th,.element-matrix td{border:1px solid var(--line);padding:5px 6px}.element-matrix th{background:#f5f7f9}.element-cell{min-width:130px}.element-cell input{width:70px}.element-source{font-size:10px;color:#71808c;margin-top:2px}.report-tabs{display:flex;gap:3px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:10px}.report-tabs button{border:1px solid var(--line);border-bottom:0;background:#f5f7f9;padding:6px 11px;border-radius:5px 5px 0 0;cursor:pointer}.report-tabs button.active{background:#1769aa;color:#fff;border-color:#1769aa}.report-table{width:100%;border-collapse:collapse;font-size:12.5px}.report-table th,.report-table td{border:1px solid var(--line);padding:5px 6px;vertical-align:top}.report-table th{background:#f5f7f9}.report-table .unit{background:#fbfcfd;font-weight:700}.report-table .sub{background:#f0f3f5;font-weight:700}.report-table .comp td,.report-table tr.comp td{background:#fff}.report-table .num{text-align:right;font-variant-numeric:tabular-nums}.report-section{margin:10px 0 16px}.report-section h3{font-size:14px;margin:0 0 6px}.report-note{font-size:11px;color:#687784;margin-bottom:6px}.report-scroll{overflow:auto}.balance-good{color:#087f5b}.balance-bad{color:#b42318}.flow-summary td:nth-last-child(-n+2),.flow-components td:nth-last-child(-n+3){white-space:nowrap}.water-kind{display:inline-block;padding:1px 5px;border-radius:3px;background:#f0f7ff;border:1px solid #c9d9ee;font-size:10px;color:#315b8a}
+
+
+/* ===== V3.1 多工序连续计算 ===== */
+.nav-l1{margin:14px 4px 5px;padding:5px 7px;font-size:11px;letter-spacing:.8px;color:#9fb1c2;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.1)}
+.nav-l2{margin:5px 0 2px;padding:6px 8px;color:#d7e4ef;font-weight:700;font-size:12px;display:flex;align-items:center;gap:6px}.nav-l2 .mini{margin-left:auto;font-weight:400;opacity:.65}
+.navitem.nav-l3{margin-left:12px;padding:6px 8px;font-size:12px;border-left:2px solid rgba(255,255,255,.14);border-radius:0 6px 6px 0}.navitem.nav-l3.active{border-left-color:#6ea8ff}
+.module-badge{display:inline-block;min-width:36px;text-align:center;padding:1px 5px;border-radius:3px;font-size:10px;background:rgba(255,255,255,.12);color:#dce9f3}.module-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.module-toolbar select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 9px;color:#38546a}
+.upstream-box{border:1px solid #d9e2e8;border-radius:6px;background:#f9fbfc;padding:8px 9px;margin-top:8px}.upstream-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.upstream-head select{border:1px solid #ccd7df;border-radius:5px;padding:5px 7px}.upstream-streams{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.upstream-stream{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid #d5dfe6;border-radius:4px;background:#fff;font-size:11px}.upstream-summary{margin-top:7px;font-size:11px;color:#526979}.upstream-summary b{color:#1e4d6a}
+.passive-feed{width:100%;border-collapse:collapse;font-size:12px}.passive-feed th,.passive-feed td{border-bottom:1px solid #e0e6ea;padding:5px 6px;vertical-align:middle}.passive-feed th{background:#f5f7f9;text-align:left}.passive-feed input,.passive-feed select{width:100%;border:1px solid #ccd7df;border-radius:4px;padding:5px 6px}.passive-feed .child td:first-child{padding-left:24px;color:#536a7a}.module-split{width:100%;border-collapse:collapse;font-size:12px}.module-split th,.module-split td{border:1px solid #dce3e8;padding:5px 6px}.module-split th{background:#f5f7f9}.module-split td.num{text-align:right;font-variant-numeric:tabular-nums}.module-split input{width:78px;border:1px solid #ccd7df;border-radius:4px;padding:4px 5px;text-align:right}.outlet-cards{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:8px;margin-top:8px}.outlet-card{border:1px solid #d9e1e7;border-radius:6px;background:#fff;overflow:hidden}.outlet-card-head{display:grid;grid-template-columns:42px minmax(100px,1fr) 100px auto;gap:5px;align-items:center;padding:6px;background:#f7f9fa;border-bottom:1px solid #e0e6ea}.outlet-card-head input,.outlet-card-head select{min-width:0;width:100%;border:1px solid #ccd7df;border-radius:4px;padding:5px}.outlet-card table{width:100%;border-collapse:collapse;font-size:11px}.outlet-card th,.outlet-card td{padding:4px 6px;border-bottom:1px solid #edf0f2}.outlet-card td.num{text-align:right}.type-note{display:inline-block;padding:2px 6px;border-radius:3px;background:#edf4fb;color:#315b82;font-size:10px}.rxn-list{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:7px}.rxn-tab{display:flex;gap:5px;align-items:center;border:1px solid #cdd8e1;background:#fff;border-radius:5px;padding:5px 7px;cursor:pointer;font-size:11px}.rxn-tab.active{border-color:#4a72cf;background:#eef3ff;color:#274fba}.rxn-editor{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:7px 8px;background:#f8fafb;border:1px solid #dce3e8;border-radius:5px}.rxn-editor input{border:1px solid #ccd7df;border-radius:4px;padding:5px 6px}.rxn-editor .name{width:180px}.rxn-editor .conv{width:78px;text-align:right}.batch-mini{font-size:10px;color:#71818d;margin-top:2px}.project-units{width:100%;border-collapse:collapse;font-size:12px}.project-units th,.project-units td{padding:6px;border-bottom:1px solid #e1e6ea}.project-units th{background:#f5f7f9}.project-units input{width:100%;border:1px solid #ccd7df;border-radius:4px;padding:5px 6px}
+@media(max-width:1200px){.outlet-cards{grid-template-columns:1fr}.outlet-card-head{grid-template-columns:42px 1fr 100px auto}}
+
+/* V3.1 企业—装置—工序—成果：清晰、紧凑、统一工序 */
+.app{grid-template-columns:224px minmax(0,1fr)}aside{padding:16px 12px}main{padding:12px 16px 40px;max-width:1680px}.brand{line-height:1.35}.nav-l1{margin-top:12px}.navitem{min-height:34px}.navitem[role=button]{cursor:pointer}.device-current{margin:10px 0;padding:9px 10px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(255,255,255,.06)}.device-current small{display:block;color:#b9c9d7;margin-bottom:3px}.device-current b{display:block;color:#fff;font-size:14px}.usage{margin-top:16px;border-top:1px solid rgba(255,255,255,.13);padding-top:10px;color:#cfdae3;font-size:11px;line-height:1.65}.usage summary{cursor:pointer;font-weight:700;color:#fff}.usage ol{padding-left:18px;margin:7px 0}.device-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.device-item{border:1px solid var(--line);border-radius:7px;background:#fff;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}.device-item.active{border-color:#6f91d8;background:#f5f8ff}.device-item input{width:100%;border:1px solid #ccd7df;border-radius:4px;padding:6px 7px}.device-meta{font-size:11px;color:var(--muted);margin-top:4px}.device-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.process-guide{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 9px;margin:0 0 9px;background:#f5f8fa;border:1px solid var(--line);border-radius:6px;color:#455c6d;font-size:11.5px}.process-guide b{color:#203e55}.process-guide .arrow{color:#8295a3}.process-type{font-size:11px;color:#526979}.empty-reaction{padding:12px;border:1px dashed #bfcbd4;border-radius:5px;background:#fafcfd;color:#536978;line-height:1.7}.workbook-note{font-size:11px;color:#617482;line-height:1.6}.table-scroll{overflow:auto}.process-subtotal{grid-template-columns:repeat(5,minmax(105px,1fr))}.topbar h1{font-size:20px}.topbar .hint{max-width:75ch}.cardhead h2{font-size:15px}.matrix th,.matrix td{min-width:116px}.matrix .rowlabel{min-width:124px;width:124px}.matrix .bal{min-width:142px;width:142px}.feedtable .note-cell{min-width:240px}.wordflow{margin-top:9px}.phase-table .phase-zero{display:none}
+@media(max-width:760px){.app{display:block}aside{height:auto;position:static}.device-grid{grid-template-columns:1fr}.device-item{grid-template-columns:1fr}.device-actions{justify-content:flex-start}.btn,.ptab,.rtab,.report-tabs button{min-height:44px}.process-subtotal{grid-template-columns:1fr 1fr}.topactions .btn{min-height:44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">化工物料平衡<br>通用工作台</div>
+  <div class="sub">V3.1 · 企业多装置 / 统一工序 / 全流程联动</div>
+  <div class="device-current" id="deviceCurrent"></div>
+  <div class="navblock" id="nav"></div>
+  <details class="usage"><summary>使用顺序</summary><ol><li>在“项目与装置”新建或选择装置。</li><li>按工艺顺序新增工序；首工序不承接上游。</li><li>有反应时填写两侧物质、摩尔质量、系数、基准、转化率和过量倍数。</li><li>在投料区填基准量；混合物填组分和比例。</li><li>在产出区逐物种填气%、固%，液%自动。</li><li>最后查看年度、批次、元素、水和 Excel 成果。</li></ol></details>
+  <div class="footnote">参数由工程师填写，公式负责联动；不自动猜化学参数，不为“显示平衡”而改数。</div>
+</aside>
+<main>
+  <div class="topbar">
+    <div>
+      <h1 id="pageTitle">物料平衡工作台</h1>
+      <div class="hint">网页录入与统一计算；多工序连续承接，年度/批次/元素/水/成果都从同一份未舍入底层数据生成。</div>
+    </div>
+    <div class="topactions">
+      <button class="btn" data-action="new-project">新建空白</button>
+      <button class="btn" data-action="load-demo">载入酸碱验收示例</button>
+      <button class="btn" data-action="load-organic">载入有机主副反应示例</button>
+      <button class="btn" data-action="load-pac">载入聚合氯化铝示例</button>
+      <button class="btn" data-action="save-json">保存项目 JSON</button>
+      <label class="btn filebtn">打开 JSON<input id="jsonFile" type="file" accept="application/json,.json"></label>
+      <button class="btn good" data-action="export-xls">导出 Excel（.xlsx）</button>
+    </div>
+  </div>
+  <div class="statusline" id="globalStatus"></div>
+  <div class="proc-tabs" id="procTabs"></div>
+  <div id="view"></div>
+</main>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0};
+const fmt=(v,d=4)=>{if(v===null||v===undefined||v==='')return '—'; if(!Number.isFinite(+v))return String(v); const n=+v; if(Math.abs(n)<1e-12)return '0'; const a=Math.abs(n); let dec=d; if(a>=1000)dec=2; else if(a>=10)dec=3; else if(a>=1)dec=4; else dec=Math.min(8,Math.max(4,Math.ceil(-Math.log10(a))+3)); return n.toLocaleString('zh-CN',{maximumFractionDigits:dec});};
+const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const ATOMIC={H:1.008,C:12.011,N:14.007,O:15.999,Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,K:39.098,Ca:40.078,Cr:51.996,Mn:54.938,Fe:55.845,Cu:63.546,Zn:65.38,Br:79.904,Ag:107.868,I:126.904,Ba:137.327,Pb:207.2};
+function parseFormula(formula){
+  formula=String(formula||'').trim().replace(/[·\.]/g,'+'); if(!formula)return null;
+  const parts=formula.split('+').filter(Boolean); const total={};
+  try{
+    for(const part0 of parts){
+      let part=part0; let hydrate=1; const m0=part.match(/^(\d+(?:\.\d+)?)(.*)$/); if(m0){hydrate=+m0[1];part=m0[2];}
+      let i=0;
+      function group(stop){const out={}; while(i<part.length){if(stop&&part[i]===stop){i++;break;} if(part[i]==='('){i++;const g=group(')');let n='';while(/[0-9.]/.test(part[i]||''))n+=part[i++];const k=n?+n:1;for(const [e,c] of Object.entries(g))out[e]=(out[e]||0)+c*k;continue;} const em=part.slice(i).match(/^([A-Z][a-z]?)/); if(!em)throw Error('bad'); const e=em[1];i+=e.length;let n='';while(/[0-9.]/.test(part[i]||''))n+=part[i++];out[e]=(out[e]||0)+(n?+n:1);} return out;}
+      const g=group(); for(const [e,c] of Object.entries(g))total[e]=(total[e]||0)+c*hydrate;
+    }
+    return total;
+  }catch{return null;}
+}
+function formulaMass(formula){const p=parseFormula(formula); if(!p)return null; let s=0; for(const [e,c] of Object.entries(p)){if(!ATOMIC[e])return null;s+=ATOMIC[e]*c;} return s;}
+const MODULE_TYPES={reaction:'反应',mix:'配料 / 混合',filter:'过滤',distill:'蒸馏 / 精馏',layer:'分层'};
+function moduleLabel(type){return MODULE_TYPES[type]||'反应'}
+function outletSchema(p){
+  const type=p.type||'reaction';
+  if(type==='reaction')return {auto:'liquid',editable:['gas','solid'],order:['liquid','solid','gas'],defs:{liquid:{label:'液',phase:'液',name:'液相出料'},solid:{label:'固',phase:'固',name:'固相出料'},gas:{label:'气',phase:'气',name:'气相出料'}}};
+  if(type==='filter')return {auto:'filtrate',editable:['cake','gas'],order:['filtrate','cake','gas'],defs:{filtrate:{label:'滤液',phase:'液',name:'滤液'},cake:{label:'滤饼',phase:'固',name:'滤饼'},gas:{label:'气',phase:'气',name:'过滤尾气'}}};
+  if(type==='distill')return {auto:'bottoms',editable:['distillate','gas'],order:['distillate','bottoms','gas'],defs:{distillate:{label:'馏出',phase:'液',name:'馏出物'},bottoms:{label:'釜底',phase:'液',name:'釜底液'},gas:{label:'尾气',phase:'气',name:'不凝气'}}};
+  if(type==='layer')return {auto:'lower',editable:['upper','gas'],order:['upper','lower','gas'],defs:{upper:{label:'上层',phase:'液',name:'上层液'},lower:{label:'下层',phase:'液',name:'下层液'},gas:{label:'气',phase:'气',name:'放空气'}}};
+  return {auto:'main',editable:['solid','gas'],order:['main','solid','gas'],defs:{main:{label:'混合',phase:'液',name:'混合料'},solid:{label:'固',phase:'固',name:'固体分出'},gas:{label:'气',phase:'气',name:'气相分出'}}};
+}
+function newFeedMaterial(code='A'){
+  return {id:uid('m'),code,side:'reactant',name:`${code} 外部物料`,activeName:code,formula:'',molarMass:0,kind:'pure',feedMode:'effective',feedTotal:0,feedExternal:0,manualLock:true,driveMode:'external',pureFeedInput:0,excess:1,lossMode:'pct',lossValue:0,lossScope:'component',mixLossPct:0,lossLabel:'逸散废气',components:[{id:uid('c'),name:code,formula:'',ratio:100,lossPct:0}]};
+}
+
+function blankModule(type='reaction',i=1){
+  if(type==='reaction'){const p=blankProcess(i);p.type=type;p.reactionEnabled=true;return p;}
+  const p={id:uid('p'),name:`工序 ${i}：${moduleLabel(type)}`,type,reactionEnabled:false,acceptUpstream:i>1,upstreamMode:i>1?'previous':'none',upstreamLinks:[],materials:[newFeedMaterial('A')],reactions:[],routes:{},phaseNames:{liquid:type==='filter'?'滤液':'液相出料',solid:type==='filter'?'滤饼':'固相出料',gas:'气相出料'},phaseDestinations:{liquid:'待流转',solid:'待流转',gas:'废气'},phaseSplits:{},notes:''};
+  return p;
+}
+function normalizeProcessOrder(){
+  (state.processes||[]).forEach((p,i)=>{
+    if(/^工序\s*\d+/.test(p.name||''))p.name=p.name.replace(/^工序\s*\d+/,`工序 ${i+1}`);
+    if(i===0){p.upstreamMode='none';p.acceptUpstream=false;p.upstreamLinks=[];}
+    else if(!p.upstreamMode){p.upstreamMode='previous';p.acceptUpstream=true;}
+  });
+}
+
+function migrateV30(){
+  for(const p of state.processes||[]){
+    if(!p.type)p.type='reaction';
+    if(p.reactionEnabled===undefined)p.reactionEnabled=p.type==='reaction'||(p.reactions||[]).length>0;
+    if(!p.upstreamMode)p.upstreamMode=p.acceptUpstream?'previous':'none';
+    if(!Array.isArray(p.upstreamLinks))p.upstreamLinks=[];
+    if(p.reactionEnabled){
+      if(!p.reactions||!p.reactions.length){const r=uid('r');p.reactions=[{id:r,name:'主反应',conversionPct:100,coeffs:{}}];p.activeReactionId=r;}
+      p.reactions.forEach((r,ri)=>{if(!r.kind)r.kind=ri===0?'main':'side';});if(!p.reactions.some(r=>r.id===p.activeReactionId))p.activeReactionId=p.reactions[0].id;
+    }
+    if(!p.phaseNames)p.phaseNames={liquid:'液相出料',solid:'固相出料',gas:'气相出料'};
+    if(!p.phaseDestinations)p.phaseDestinations={liquid:'待流转',solid:'待流转',gas:'废气'};
+    if(!p.phaseSplits)p.phaseSplits={};
+    for(const m of p.materials||[]){normalizeComponents(m);normalizeLossConfig(m);}
+    recodeMaterials(p);
+  }
+  normalizeProcessOrder();
+  if(!state.view)state.view='process';
+}
+function currentDevice(){return state.devices.find(d=>d.id===state.activeDeviceId)||state.devices[0];}
+function attachState(s){
+  const device=()=>s.devices.find(x=>x.id===s.activeDeviceId)||s.devices[0];
+  Object.defineProperties(s,{
+    project:{enumerable:false,configurable:true,get(){return device()?.settings;}},
+    processes:{enumerable:false,configurable:true,get(){return device()?.processes||[];},set(v){const d=device();if(d)d.processes=v;}},
+    activeProcessId:{enumerable:false,configurable:true,get(){return device()?.activeProcessId||'';},set(v){const d=device();if(d)d.activeProcessId=v;}}
+  });
+  return s;
+}
+
+function blankProcess(i=1){
+  const a=uid('m'),b=uid('m'),c=uid('m'),d=uid('m'),r=uid('r');
+  return {id:uid('p'),name:`工序 ${i}：反应`,acceptUpstream:i>1,quantBasisId:a,reactionBasisId:a,activeReactionId:r,
+    materials:[
+      {id:a,code:'A',side:'reactant',name:'A 原料',activeName:'A',formula:'',molarMass:0,kind:'pure',feedMode:'effective',feedTotal:100,manualLock:true,driveMode:'pure',pureFeedInput:100,excess:1,lossMode:'pct',lossValue:0,lossScope:'component',mixLossPct:0,lossLabel:'逸散',components:[{id:uid('c'),name:'A',formula:'',ratio:100,lossPct:0}]},
+      {id:b,code:'B',side:'reactant',name:'B 原料',activeName:'B',formula:'',molarMass:0,kind:'pure',feedMode:'effective',feedTotal:0,manualLock:false,driveMode:'ratio',pureFeedInput:0,excess:1,lossMode:'pct',lossValue:0,lossScope:'component',mixLossPct:0,lossLabel:'逸散',components:[{id:uid('c'),name:'B',formula:'',ratio:100,lossPct:0}]},
+      {id:c,code:'C',side:'product',name:'C',activeName:'C',formula:'',molarMass:0,kind:'pure',components:[]},
+      {id:d,code:'D',side:'product',name:'D',activeName:'D',formula:'',molarMass:0,kind:'pure',components:[]}
+    ],
+    reactions:[{id:r,name:'主反应',conversionPct:100,coeffs:{[a]:1,[b]:1,[c]:1,[d]:1}}],routes:{},phaseNames:{liquid:'液相出料',solid:'固相出料',gas:'气相出料'},phaseDestinations:{liquid:'待流转',solid:'待流转',gas:'待流转'},phaseSplits:{},notes:''};
+}
+
+function makeDevice(name,processes,settings={}){
+  return {id:uid('d'),name,settings:{name,batches:num(settings.batches)||330,tolerance:settings.tolerance??0.01,selectedElements:settings.selectedElements||['Cl','Na','H','O'],elementFractions:settings.elementFractions||{}},processes,activeProcessId:processes[0]?.id||''};
+}
+function neutralizationDevice(){
+  const p=blankProcess(1),[A,B,C,D]=p.materials,R=p.reactions[0];
+  p.name='工序 1：酸碱中和';
+  A.name='氢氧化钠';A.activeName='NaOH';A.formula='NaOH';A.molarMass=40;A.pureFeedInput=100;A.feedTotal=100;A.driveMode='pure';A.components=[{id:uid('c'),name:'NaOH',formula:'NaOH',ratio:100,lossPct:0}];
+  B.name='31%盐酸';B.activeName='HCl';B.formula='HCl';B.molarMass=36.5;B.kind='mix';B.driveMode='ratio';B.excess=1.1;B.components=[{id:uid('c'),name:'HCl',formula:'HCl',ratio:31,lossPct:0},{id:uid('c'),name:'水',formula:'H2O',ratio:69,autoWater:true,lossPct:0}];B.autoWaterEnabled=true;
+  C.name='氯化钠';C.activeName='NaCl';C.formula='NaCl';C.molarMass=58.5;
+  D.name='水';D.activeName='水';D.formula='H2O';D.molarMass=18;
+  R.name='NaOH + HCl → NaCl + H₂O';R.conversionPct=100;R.coeffs={[A.id]:1,[B.id]:1,[C.id]:1,[D.id]:1};
+  p.quantBasisId=A.id;p.reactionBasisId=A.id;p.phaseDestinations={liquid:'下游',solid:'固废',gas:'废气'};
+  const f=blankModule('filter',2);f.name='工序 2：过滤分离';f.materials=[];f.upstreamMode='previous';f.phaseNames={liquid:'滤液',solid:'滤饼',gas:'过滤尾气'};f.phaseDestinations={liquid:'废水',solid:'固废',gas:'废气'};f.phaseSplits={'NaCl':{gas:0,solid:20},'水':{gas:0,solid:0},'HCl':{gas:0,solid:0}};
+  return makeDevice('验收装置：盐酸与氢氧化钠',[p,f]);
+}
+function organicDevice(){
+  const p=blankProcess(1),[A,B,C,D]=p.materials,main=p.reactions[0];
+  p.name='工序 1：乙醇酯化与脱水副反应';
+  A.name='乙醇';A.activeName='乙醇';A.formula='C2H5OH';A.molarMass=46.069;A.pureFeedInput=100;A.feedTotal=100;A.driveMode='pure';A.components=[{id:uid('c'),name:'乙醇',formula:'C2H5OH',ratio:100,lossPct:0}];
+  B.name='乙酸';B.activeName='乙酸';B.formula='CH3COOH';B.molarMass=60.052;B.driveMode='ratio';B.excess=1.05;B.components=[{id:uid('c'),name:'乙酸',formula:'CH3COOH',ratio:100,lossPct:0}];
+  C.name='乙酸乙酯';C.activeName='乙酸乙酯';C.formula='CH3COOC2H5';C.molarMass=88.106;
+  D.name='水';D.activeName='水';D.formula='H2O';D.molarMass=18.015;
+  const E={id:uid('m'),code:'E',side:'product',name:'乙烯',activeName:'乙烯',formula:'C2H4',molarMass:28.054,kind:'pure',components:[]};p.materials.push(E);
+  main.name='主反应：乙醇 + 乙酸 → 乙酸乙酯 + 水';main.kind='main';main.conversionPct=90;main.coeffs={[A.id]:1,[B.id]:1,[C.id]:1,[D.id]:1,[E.id]:0};
+  const side={id:uid('r'),name:'副反应：乙醇 → 乙烯 + 水',kind:'side',conversionPct:5,coeffs:{[A.id]:1,[B.id]:0,[C.id]:0,[D.id]:1,[E.id]:1}};p.reactions.push(side);p.activeReactionId=main.id;
+  p.quantBasisId=A.id;p.reactionBasisId=A.id;p.phaseNames={liquid:'反应液',solid:'固相出料',gas:'反应尾气'};p.phaseDestinations={liquid:'下游',solid:'固废',gas:'废气'};p.phaseSplits={'乙烯':{gas:100,solid:0}};
+  const f=blankModule('distill',2);f.name='工序 2：粗酯分离';f.materials=[];f.upstreamMode='previous';f.phaseNames={liquid:'粗酯产品',solid:'固废',gas:'分离尾气'};f.phaseDestinations={liquid:'产品',solid:'固废',gas:'废气'};f.phaseSplits={'乙酸乙酯':{gas:0,solid:0},'水':{gas:5,solid:0},'乙醇':{gas:10,solid:0},'乙酸':{gas:0,solid:0}};
+  return makeDevice('验收装置：乙醇酯化主副反应',[p,f],{selectedElements:['C','H','O']});
+}
+function pacDevice(){
+  const p=blankProcess(1);p.name='工序 1：酸溶反应（示例）';const [A,B,C,D]=p.materials,R=p.reactions[0];
+  A.name='氢铝粉';A.activeName='氢氧化铝';A.formula='Al(OH)3';A.molarMass=78;A.kind='mix';A.feedTotal=1400;A.pureFeedInput=1386;A.lossValue=0;A.lossScope='mixture';A.mixLossPct=0.05;A.lossLabel='投料粉尘';A.components=[{id:uid('c'),name:'氢氧化铝',formula:'Al(OH)3',ratio:99,lossPct:0},{id:uid('c'),name:'水',formula:'H2O',ratio:1,autoWater:true,lossPct:0}];
+  B.name='31%盐酸';B.activeName='HCl';B.formula='HCl';B.molarMass=36.5;B.kind='mix';B.manualLock=false;B.excess=1;B.lossValue=0;B.lossScope='component';B.mixLossPct=0;B.lossLabel='HCl逸散';B.components=[{id:uid('c'),name:'HCl',formula:'HCl',ratio:31,lossPct:0.01},{id:uid('c'),name:'水',formula:'H2O',ratio:69,autoWater:true,lossPct:0}];
+  C.name='氯化铝';C.activeName='氯化铝';C.formula='AlCl3';C.molarMass=133.5;D.name='水';D.activeName='水';D.formula='H2O';D.molarMass=18;
+  R.name='主反应';R.conversionPct=100;R.coeffs[A.id]=1;R.coeffs[B.id]=3;R.coeffs[C.id]=1;R.coeffs[D.id]=3;p.quantBasisId=A.id;p.reactionBasisId=A.id;p.phaseDestinations={liquid:'产品',solid:'固废',gas:'废气'};
+  return makeDevice('聚合氯化铝示例装置',[p],{selectedElements:['Al','Cl','H','O']});
+}
+function blankDevice(name='新装置'){const p=blankProcess(1);return makeDevice(name,[p]);}
+function blankState(){const d=blankDevice('装置 A');return attachState({schemaVersion:'3.1',enterpriseName:'新建企业物料平衡',devices:[d],activeDeviceId:d.id,view:'devices',reportTab:'物料平衡表'});}
+function normalizeState(raw){
+  if(!raw||typeof raw!=='object')raw={};
+  if(!Array.isArray(raw.devices)||!raw.devices.length){
+    const ps=Array.isArray(raw.processes)&&raw.processes.length?raw.processes:[blankProcess(1)];
+    const settings=raw.project||{name:'迁入装置',batches:330,tolerance:0.01};
+    const d=makeDevice(settings.name||'迁入装置',ps,settings);d.activeProcessId=raw.activeProcessId||ps[0].id;
+    raw={schemaVersion:'3.1',enterpriseName:'迁入企业项目',devices:[d],activeDeviceId:d.id,view:raw.view||'process',reportTab:raw.reportTab||'物料平衡表'};
+  }
+  raw.devices.forEach(d=>{if(!d.settings)d.settings={name:d.name,batches:330,tolerance:.01,selectedElements:[],elementFractions:{}};d.settings.name=d.name;if(!Array.isArray(d.processes))d.processes=[];if(!d.processes.some(p=>p.id===d.activeProcessId))d.activeProcessId=d.processes[0]?.id||'';});
+  if(!raw.devices.some(d=>d.id===raw.activeDeviceId))raw.activeDeviceId=raw.devices[0].id;
+  if(!raw.view)raw.view='devices';if(!raw.reportTab)raw.reportTab='物料平衡表';
+  return attachState(raw);
+}
+let state=(()=>{try{const current=localStorage.getItem('mb_v31_state'),legacy=localStorage.getItem('mb_v2_state');if(current)return normalizeState(JSON.parse(current));if(legacy)return normalizeState(JSON.parse(legacy));const d=neutralizationDevice();return attachState({schemaVersion:'3.1',enterpriseName:'酸碱中和验收项目',devices:[d],activeDeviceId:d.id,view:'process',reportTab:'物料平衡表'});}catch(e){const d=neutralizationDevice();return attachState({schemaVersion:'3.1',enterpriseName:'酸碱中和验收项目',devices:[d],activeDeviceId:d.id,view:'process',reportTab:'物料平衡表'});}})();
+migrateV21();migrateV30();
+function saveLocal(){try{localStorage.setItem('mb_v31_state',JSON.stringify(state))}catch{}}
+function getProc(){return state.processes.find(p=>p.id===state.activeProcessId)||state.processes[0];}
+function getMat(p,id){return p.materials.find(m=>m.id===id);}
+function componentRatio(m,name){if(m.kind==='pure')return m.activeName===name?100:0; const c=m.components.find(c=>String(c.name).trim()===String(name).trim()) || m.components[0]; return c?num(c.ratio):0;}
+function normalizeComponents(m){
+  if(m.kind==='pure'){
+    m.autoWaterEnabled=false;
+    const old=m.components?.[0]||{};
+    m.components=[{id:old.id||uid('c'),name:m.activeName||m.name,formula:m.formula||'',ratio:100,lossPct:Math.max(0,Math.min(100,num(old.lossPct||0)))}];
+    normalizeLossConfig(m);
+    return;
+  }
+  if(!m.components||!m.components.length){
+    m.components=[{id:uid('c'),name:m.activeName||m.name,formula:m.formula||'',ratio:100},{id:uid('c'),name:'水',formula:'H2O',ratio:0,autoWater:true}];
+    m.autoWaterEnabled=true;
+  }
+  if(m.autoWaterEnabled===undefined)m.autoWaterEnabled=m.components.some(c=>c.autoWater);
+  if(!m.autoWaterEnabled){for(const c of m.components)c.autoWater=false;normalizeLossConfig(m);return;}
+  let water=m.components.find(c=>c.autoWater);
+  if(!water){water=m.components.find(c=>c.name==='水')||{id:uid('c'),name:'水',formula:'H2O',ratio:0}; if(!m.components.includes(water))m.components.push(water); water.autoWater=true;}
+  for(const c of m.components)if(c!==water)c.autoWater=false;
+  water.name='水'; if(!water.formula)water.formula='H2O';
+  const used=m.components.filter(c=>c!==water).reduce((sum,c)=>sum+num(c.ratio),0);
+  water.ratio=Math.max(0,100-used);
+  normalizeLossConfig(m);
+}
+function recodeMaterials(p){
+  const react=p.materials.filter(m=>m.side==='reactant'),prod=p.materials.filter(m=>m.side==='product');
+  [...react,...prod].forEach((m,i)=>m.code=String.fromCharCode(65+i));
+}
+function clampPct(v){return Math.max(0,Math.min(100,num(v)));}
+function normalizeLossConfig(m){
+  if(!m.lossScope)m.lossScope='component';
+  if(!['component','mixture'].includes(m.lossScope))m.lossScope='component';
+  if(m.mixLossPct===undefined||m.mixLossPct===null)m.mixLossPct=(m.lossMode==='pct'&&num(m.lossValue)>0)?clampPct(m.lossValue):0;
+  m.mixLossPct=clampPct(m.mixLossPct);
+  if(!m.lossLabel)m.lossLabel='逸散废气';
+  for(const c of (m.components||[]))if(c.lossPct===undefined||c.lossPct===null)c.lossPct=0;else c.lossPct=clampPct(c.lossPct);
+  if(m.kind==='pure')m.lossScope='component';
+}
+function componentLossPct(m,c){normalizeLossConfig(m);return m.lossScope==='mixture'?clampPct(m.mixLossPct):clampPct(c?.lossPct||0);}
+function componentDefs(m){normalizeComponents(m);return m.components||[];}
+function feedFlowFromExternal(m,external){
+  external=Math.max(0,num(external));normalizeComponents(m);normalizeLossConfig(m);
+  const externalComponents={},components={},lossComponents={};
+  for(const c of componentDefs(m)){
+    const ext=external*Math.max(0,num(c.ratio))/100, lp=componentLossPct(m,c)/100, loss=ext*lp, eff=ext-loss;
+    externalComponents[c.name]=(externalComponents[c.name]||0)+ext;
+    components[c.name]=(components[c.name]||0)+eff;
+    if(loss>1e-12)lossComponents[c.name]=(lossComponents[c.name]||0)+loss;
+  }
+  const effectiveTotal=Object.values(components).reduce((a,b)=>a+num(b),0),lossTotal=Object.values(lossComponents).reduce((a,b)=>a+num(b),0);
+  return {external,effectiveTotal,externalComponents,components,lossComponents,lossTotal};
+}
+function externalForActive(m,activePostLoss){
+  normalizeComponents(m);normalizeLossConfig(m);activePostLoss=Math.max(0,num(activePostLoss));
+  const c=(m.components||[]).find(x=>String(x.name).trim()===String(m.activeName).trim())||(m.components||[])[0];
+  if(!c)return 0;const ratio=Math.max(0,num(c.ratio))/100,keep=1-componentLossPct(m,c)/100,den=ratio*keep;
+  return den>0?activePostLoss/den:0;
+}
+function activeFromExternal(m,external){const f=feedFlowFromExternal(m,external);return Math.max(0,num(f.components[m.activeName]||0));}
+function externalFromEffective(m,effective){return externalForActive(m,Math.max(0,num(effective))*Math.max(0,componentRatio(m,m.activeName)/100));}
+function effectiveFromExternal(m,external){return feedFlowFromExternal(m,external).effectiveTotal;}
+
+function rawNum(v,d=8){v=num(v);return Number.isFinite(v)?String(+v.toFixed(d)):'';}
+function migrateV21(){
+  for(const p of state.processes||[]){
+    recodeMaterials(p);
+    const react=p.materials.filter(m=>m.side==='reactant');
+    if(!react.some(m=>m.id===p.quantBasisId))p.quantBasisId=react[0]?.id;
+    p.reactionBasisId=p.quantBasisId;
+    for(const m of react){
+      normalizeComponents(m);normalizeLossConfig(m);
+      const ar=Math.max(0,componentRatio(m,m.activeName)/100);
+      if(m.pureFeedInput===undefined||m.pureFeedInput===null)m.pureFeedInput=num(m.feedTotal)*ar;
+      if(m.feedExternal===undefined||m.feedExternal===null)m.feedExternal=externalFromEffective(m,num(m.feedTotal));
+      if(!m.driveMode)m.driveMode=m.id===p.quantBasisId?'pure':(m.manualLock?'pure':'ratio');
+      if(m.id===p.quantBasisId)m.driveMode='pure';
+    }
+    if(!p.phaseNames)p.phaseNames={liquid:'液相出料',solid:'固相出料',gas:'气相出料'};
+    if(!p.phaseDestinations)p.phaseDestinations={liquid:'待流转',solid:'待流转',gas:'待流转'};
+    if(!p.phaseSplits)p.phaseSplits={};
+  }
+  if(!state.project.selectedElements)state.project.selectedElements=[];
+  if(!state.project.elementFractions)state.project.elementFractions={};
+  if(!state.reportTab)state.reportTab='物料平衡表';
+}
+function routeFor(p,name){if(!p.routes)p.routes={};if(!p.routes[name])p.routes[name]={phase:name==='水'?'液':'待定',destination:'待流转'};return p.routes[name];}
+function splitFor(p,name){
+  if(!p.phaseSplits)p.phaseSplits={};
+  if(!p.phaseSplits[name])p.phaseSplits[name]={gas:0,solid:0};
+  const s=p.phaseSplits[name];
+  s.gas=Math.max(0,Math.min(100,num(s.gas)));
+  s.solid=Math.max(0,Math.min(100-s.gas,num(s.solid)));
+  return s;
+}
+function phasePct(p,name){
+  const s=splitFor(p,name);
+  const gas=Math.max(0,Math.min(100,num(s.gas)));
+  const solid=Math.max(0,Math.min(100-gas,num(s.solid)));
+  return {gas,solid,liquid:Math.max(0,100-gas-solid)};
+}
+function phaseMeta(p,key){
+  if(!p.phaseNames)p.phaseNames={liquid:'液相出料',solid:'固相出料',gas:'气相出料'};
+  if(!p.phaseDestinations)p.phaseDestinations={liquid:'待流转',solid:'待流转',gas:'待流转'};
+  const cn={liquid:'液',solid:'固',gas:'气'}[key];
+  return {key,phase:cn,name:p.phaseNames[key]||({liquid:'液相出料',solid:'固相出料',gas:'气相出料'}[key]),destination:p.phaseDestinations[key]||'待流转'};
+}
+function passiveSplitPct(p,name){
+  const sc=outletSchema(p);if(!p.moduleSplits)p.moduleSplits={};if(!p.moduleSplits[name])p.moduleSplits[name]={};const row=p.moduleSplits[name];let used=0,out={};for(const k of sc.editable){out[k]=Math.max(0,Math.min(100-used,num(row[k]||0)));used+=out[k];}out[sc.auto]=Math.max(0,100-used);return out;
+}
+
+function phaseOutputs(calc){
+  const p=calc.process,inventory=calc.postReaction||calc.vessel||{};
+  const groups=['liquid','solid','gas'].map(k=>({...phaseMeta(p,k),components:{},total:0,internalUsed:false}));
+  for(const [name,mass0] of Object.entries(inventory)){
+    const mass=Math.max(0,num(mass0)),pct=phasePct(p,name);
+    for(const g of groups){const m=mass*pct[g.key]/100;if(m>1e-12)g.components[name]=m;g.total+=m;}
+  }
+  return groups;
+}
+function reactionCheck(p,r){
+  let inMass=0,outMass=0; const left={},right={}; let atomsKnown=true;
+  for(const m of p.materials){const coeff=num(r.coeffs[m.id]);const M=num(m.molarMass); const v=coeff*M; if(m.side==='reactant')inMass+=v;else outMass+=v; const atoms=parseFormula(m.formula); if(!atoms){atomsKnown=false;continue} const side=m.side==='reactant'?left:right; for(const [e,c] of Object.entries(atoms))side[e]=(side[e]||0)+c*coeff;}
+  const el=[...new Set([...Object.keys(left),...Object.keys(right)])]; const diffs=el.filter(e=>Math.abs((left[e]||0)-(right[e]||0))>1e-9).map(e=>`${e}:${fmt(left[e]||0,3)}→${fmt(right[e]||0,3)}`);
+  return {inMass,outMass,massDiff:inMass-outMass,atomsKnown,atomBalanced:atomsKnown&&diffs.length===0,diffs};
+}
+function calculateAll(){
+  const out=[],registry={};
+  for(let i=0;i<state.processes.length;i++){
+    const p=state.processes[i];let upstream={};const mode=p.upstreamMode||(p.acceptUpstream?'previous':'none');let sources=[];
+    if(i===0){p.upstreamMode='none';p.acceptUpstream=false;}
+    if(mode==='previous'&&i>0){sources=(out[i-1].phaseGroups||[]).filter(g=>g.destination==='下游');}
+    else if(mode==='select'&&i>0){for(const key of (p.upstreamLinks||[])){const g=registry[key];if(g&&g.destination==='下游')sources.push(g);}}
+    for(const g of sources){g.internalUsed=true;for(const [n,m] of Object.entries(g.components||{}))upstream[n]=(upstream[n]||0)+num(m);}
+    const calc=calculateProcess(p,upstream);calc.upstreamSources=sources.map(g=>({key:g.streamKey,name:g.name,total:g.total}));out.push(calc);
+    for(const g of (calc.phaseGroups||[])){g.streamKey=`${p.id}:${g.key}`;registry[g.streamKey]=g;}
+  }
+  return out;
+}
+function calculateProcess(p,upstream){return p.reactionEnabled!==false&&(p.reactions||[]).length?calculateReactionProcess(p,upstream):calculatePassiveProcess(p,upstream)}
+function calculatePassiveProcess(p,upstream){
+  recodeMaterials(p);upstream=upstream||{};const feeds={};
+  for(const m of p.materials.filter(x=>x.side==='reactant')){normalizeComponents(m);normalizeLossConfig(m);const external=Math.max(0,num(m.feedExternal??m.feedTotal??0));m.feedExternal=external;const flow=feedFlowFromExternal(m,external);m.feedTotal=flow.effectiveTotal;feeds[m.id]={material:m,mode:'external',effective:flow.effectiveTotal,external,loss:flow.lossTotal,components:flow.components,externalComponents:flow.externalComponents,lossComponents:flow.lossComponents,activeMass:Math.max(0,num(flow.components[m.activeName]||0)),derivedExcess:1,reactionRatio:0,upstreamActive:Math.max(0,num(upstream[m.activeName]||0))};}
+  const initial={};for(const [n,v] of Object.entries(upstream))initial[n]=(initial[n]||0)+num(v);for(const f of Object.values(feeds))for(const [n,v] of Object.entries(f.components))initial[n]=(initial[n]||0)+num(v);
+  const avail={...initial},feedLosses=Object.values(feeds).filter(f=>f.loss>1e-12).map(f=>({name:f.material.lossLabel||'逸散',source:f.material.name,mass:f.loss,components:{...f.lossComponents}}));
+  const inputTotal=Object.values(feeds).reduce((s,f)=>s+f.external,0)+Object.values(upstream).reduce((s,v)=>s+num(v),0),lossTotal=feedLosses.reduce((s,x)=>s+x.mass,0),initialTotal=Object.values(initial).reduce((s,v)=>s+num(v),0);
+  const core={process:p,feeds,upstream,initial,preReaction:initial,postReaction:avail,vessel:avail,consumed:{},generated:{},reactionMeta:{blockedReason:'',basisBefore:0,basisConsumed:0,reactions:[]},branchResults:[],feedLosses,inputTotal,convSum:0,conversionValid:true};
+  const phaseGroups=phaseOutputs(core),phaseOutputTotal=phaseGroups.reduce((s,g)=>s+g.total,0),outputTotal=phaseOutputTotal+lossTotal,diff=inputTotal-outputTotal;
+  const feedEffectiveTotal=Object.values(feeds).reduce((s,f)=>s+f.effective,0),feedComponentTotal=Object.values(feeds).reduce((s,f)=>s+Object.values(f.components).reduce((a,b)=>a+num(b),0),0);
+  const formulaChecks={feedEffectiveTotal,feedComponentTotal,feedDiff:feedEffectiveTotal-feedComponentTotal,initialTotal,consumedTotal:0,generatedTotal:0,postReactionTotal:initialTotal,reactionIdentityDiff:0,phaseOutputTotal,outletLinkDiff:phaseOutputTotal-initialTotal,lossTotal,totalDiff:diff};
+  return {...core,phaseGroups,outputTotal,diff,formulaChecks};
+}
+function calculateReactionProcess(p,upstream){
+  recodeMaterials(p);upstream=upstream||{};const reactants=p.materials.filter(m=>m.side==='reactant'),products=p.materials.filter(m=>m.side==='product');reactants.forEach(normalizeComponents);
+  if(!reactants.some(m=>m.id===p.quantBasisId))p.quantBasisId=reactants[0]?.id;p.reactionBasisId=p.quantBasisId;const qbase=getMat(p,p.quantBasisId)||reactants[0],reactions=p.reactions||[];
+  const convSum=reactions.reduce((s,r)=>s+Math.max(0,num(r.conversionPct)),0),conversionValid=reactions.every(r=>num(r.conversionPct)>=0&&num(r.conversionPct)<=100.0000001)&&convSum<=100.0000001;
+  if(qbase){qbase.driveMode='pure';if(qbase.pureFeedInput===undefined||qbase.pureFeedInput===null)qbase.pureFeedInput=num(qbase.feedTotal)*Math.max(0,componentRatio(qbase,qbase.activeName)/100);}
+  const qPureCurrent=qbase?Math.max(0,num(qbase.pureFeedInput)):0,qUpstream=qbase?Math.max(0,num(upstream[qbase.activeName]||0)):0,qTotalBeforeReaction=qPureCurrent+qUpstream,qMM=qbase?num(qbase.molarMass):0;
+  const reactionMeta={targetExtent:0,actualExtent:0,targetBase:qTotalBeforeReaction*convSum/100,basisBefore:qTotalBeforeReaction,basisConsumed:0,shortages:[],blockedReason:'',reactions:[]};
+  let missing=[];if(!reactions.length)reactionMeta.blockedReason='未设置反应';else if(!qbase)reactionMeta.blockedReason='未选择定量基准';else if(qMM<=0)reactionMeta.blockedReason='基准物摩尔质量 M 必须大于 0';else if(!conversionValid)reactionMeta.blockedReason=convSum>100.0000001?'主反应 + 副反应转化率合计不能超过 100%':'各反应转化率必须在 0%～100% 之间';
+  const extents={};
+  if(!reactionMeta.blockedReason){
+    for(const r of reactions){const qc=num(r.coeffs?.[qbase.id]);if(qc<=0&&num(r.conversionPct)>0){reactionMeta.blockedReason=`${r.name||'反应'}：定量基准 ${qbase.code} 的摩尔系数 ν 必须大于 0`;break;}for(const m of p.materials){if(num(r.coeffs?.[m.id])>0&&num(m.molarMass)<=0)missing.push(`${r.name} / ${m.code} · ${m.activeName}`);}if(reactionMeta.blockedReason)break;const basisConsume=qTotalBeforeReaction*Math.max(0,num(r.conversionPct))/100,extent=qc>0&&qMM>0?basisConsume/(qc*qMM):0;extents[r.id]=extent;reactionMeta.reactions.push({id:r.id,name:r.name,conversionPct:num(r.conversionPct),extent,basisConsumed:basisConsume});}
+    if(missing.length)reactionMeta.blockedReason=`缺少摩尔质量：${[...new Set(missing)].join('、')}`;
+  }
+  const stoichNeed={};if(!reactionMeta.blockedReason){for(const r of reactions){const ex=extents[r.id]||0;for(const m of reactants){const c=num(r.coeffs?.[m.id]),M=num(m.molarMass);if(c>0)stoichNeed[m.id]=(stoichNeed[m.id]||0)+ex*c*M;}}}
+  const feeds={};
+  for(const m of reactants){normalizeComponents(m);normalizeLossConfig(m);const upstreamActive=Math.max(0,num(upstream[m.activeName]||0)),stoichPureTotal=Math.max(0,num(stoichNeed[m.id]||0)),reactionRatio=qTotalBeforeReaction>0?stoichPureTotal/qTotalBeforeReaction:0;let mode=m.id===qbase?.id?'pure':(m.driveMode||'ratio');if(!['ratio','pure','external'].includes(mode))mode='ratio';let activeTarget=0,external=0,derivedExcess=1,targetTotalActive=stoichPureTotal;
+    if(mode==='external'&&m.id!==qbase?.id){external=Math.max(0,num(m.feedExternal??m.feedTotal??0));}
+    else {if(mode==='ratio'&&m.id!==qbase?.id){const ex=Math.max(1,num(m.excess)||1);m.excess=ex;targetTotalActive=stoichPureTotal*ex;activeTarget=Math.max(0,targetTotalActive-upstreamActive);derivedExcess=ex;}else{activeTarget=Math.max(0,num(m.pureFeedInput));targetTotalActive=activeTarget+upstreamActive;derivedExcess=m.id===qbase?.id?1:(stoichPureTotal>0?targetTotalActive/stoichPureTotal:0);}external=externalForActive(m,activeTarget);m.feedExternal=external;}
+    const flow=feedFlowFromExternal(m,external),activeMass=Math.max(0,num(flow.components[m.activeName]||0));if(mode==='external'&&m.id!==qbase?.id){targetTotalActive=activeMass+upstreamActive;derivedExcess=stoichPureTotal>0?targetTotalActive/stoichPureTotal:0;}m.feedTotal=flow.effectiveTotal;if(mode==='pure')m.pureFeedInput=activeMass;
+    feeds[m.id]={material:m,mode,effective:flow.effectiveTotal,external,loss:flow.lossTotal,components:flow.components,externalComponents:flow.externalComponents,lossComponents:flow.lossComponents,activeMass,stoichPure:stoichPureTotal,reactionRatio,upstreamActive,derivedExcess,targetTotalActive,basisActive:qTotalBeforeReaction};
+  }
+  const initial={};for(const [n,v] of Object.entries(upstream))initial[n]=(initial[n]||0)+num(v);for(const f of Object.values(feeds))for(const [n,v] of Object.entries(f.components))initial[n]=(initial[n]||0)+num(v);
+  const avail={...initial},consumed={},generated={},branchResults=[];
+  if(!reactionMeta.blockedReason){const shortages=[];for(const m of reactants){const need=Math.max(0,num(stoichNeed[m.id]||0)),have=Math.max(0,num(avail[m.activeName]||0));if(have+1e-8<need)shortages.push({name:m.activeName,code:m.code,need,have,shortage:need-have,mode:feeds[m.id]?.mode||''});}reactionMeta.shortages=shortages;if(shortages.length){const x=shortages[0];reactionMeta.blockedReason=`投料关系冲突：主/副反应合计需要 ${x.code} · ${x.name} ${fmt(x.need)} t/a，当前反应前有效量只有 ${fmt(x.have)} t/a。请修正该物料投料；系统不会反向降低基准反应量。`;}
+    else {for(const m of reactants){const mm=Math.max(0,num(stoichNeed[m.id]||0));if(mm>0){avail[m.activeName]=(avail[m.activeName]||0)-mm;consumed[m.activeName]=(consumed[m.activeName]||0)+mm;}}for(const r of reactions){const ex=extents[r.id]||0;for(const m of products){const c=num(r.coeffs?.[m.id]),M=num(m.molarMass);if(c<=0)continue;const mm=c*M*ex;avail[m.activeName]=(avail[m.activeName]||0)+mm;generated[m.activeName]=(generated[m.activeName]||0)+mm;}branchResults.push({reaction:r,extent:ex,check:reactionCheck(p,r)});}reactionMeta.basisConsumed=Math.max(0,num(consumed[qbase.activeName]||0));reactionMeta.actualExtent=Object.values(extents).reduce((a,b)=>a+b,0);reactionMeta.targetExtent=reactionMeta.actualExtent;}}
+  for(const k of Object.keys(avail))if(Math.abs(avail[k])<1e-10)avail[k]=0;
+  const feedLosses=Object.values(feeds).filter(f=>f.loss>1e-12).map(f=>({name:f.material.lossLabel||'逸散',source:f.material.name,mass:f.loss,components:{...f.lossComponents}})),inputTotal=Object.values(feeds).reduce((s,f)=>s+f.external,0)+Object.values(upstream).reduce((s,v)=>s+num(v),0),initialTotal=Object.values(initial).reduce((s,v)=>s+num(v),0),consumedTotal=Object.values(consumed).reduce((s,v)=>s+num(v),0),generatedTotal=Object.values(generated).reduce((s,v)=>s+num(v),0),postReactionTotal=Object.values(avail).reduce((s,v)=>s+num(v),0),lossTotal=feedLosses.reduce((s,x)=>s+x.mass,0);
+  const core={process:p,feeds,upstream,initial,preReaction:initial,postReaction:avail,vessel:avail,consumed,generated,reactionMeta,branchResults,feedLosses,inputTotal};const reactionReady=!reactionMeta.blockedReason,phaseGroups=reactionReady?phaseOutputs(core):[],phaseOutputTotal=phaseGroups.reduce((s,g)=>s+g.total,0),outputTotal=phaseOutputTotal+lossTotal,diff=inputTotal-outputTotal,feedEffectiveTotal=Object.values(feeds).reduce((s,f)=>s+f.effective,0),feedComponentTotal=Object.values(feeds).reduce((s,f)=>s+Object.values(f.components).reduce((a,b)=>a+num(b),0),0);
+  const formulaChecks={feedEffectiveTotal,feedComponentTotal,feedDiff:feedEffectiveTotal-feedComponentTotal,initialTotal,consumedTotal,generatedTotal,postReactionTotal,reactionIdentityDiff:postReactionTotal-(initialTotal-consumedTotal+generatedTotal),phaseOutputTotal,outletLinkDiff:phaseOutputTotal-postReactionTotal,lossTotal,totalDiff:diff};return {...core,phaseGroups,outputTotal,diff,convSum,conversionValid,formulaChecks};
+}
+function elementFraction(name,formula,el,molarMass=0){const atoms=parseFormula(formula),M=num(molarMass)>0?num(molarMass):formulaMass(formula);if(!atoms||!M||!ATOMIC[el])return null;return (atoms[el]||0)*ATOMIC[el]/M;}
+function formulaForSpecies(p,name){
+  const from=proc=>{for(const m of proc?.materials||[]){if(m.activeName===name&&m.formula)return m.formula;for(const c of m.components||[])if(c.name===name&&c.formula)return c.formula;}return '';};
+  let formula=from(p);if(formula)return formula;
+  for(const proc of state.processes||[]){formula=from(proc);if(formula)return formula;}
+  return name==='水'||name==='H2O'?'H2O':'';
+}
+function molarMassForSpecies(p,name){
+  const from=proc=>{for(const m of proc?.materials||[]){if(m.activeName===name&&num(m.molarMass)>0)return num(m.molarMass);for(const c of m.components||[])if(c.name===name&&num(c.molarMass)>0)return num(c.molarMass);}return 0;};
+  let M=from(p);if(M>0)return M;
+  for(const proc of state.processes||[]){M=from(proc);if(M>0)return M;}
+  return 0;
+}
+function elementFractionInfo(p,name,el){
+  if(!state.project.elementFractions)state.project.elementFractions={};
+  const row=state.project.elementFractions[name];
+  if(row&&Object.prototype.hasOwnProperty.call(row,el)&&row[el]!==''&&row[el]!==null&&row[el]!==undefined)return {known:true,frac:clampPct(row[el])/100,source:'人工'};
+  const formula=formulaForSpecies(p,name),fr=elementFraction(name,formula,el,molarMassForSpecies(p,name));
+  if(fr!==null)return {known:true,frac:fr,source:formula?`公式 ${formula}`:'公式'};
+  return {known:false,frac:0,source:'未设置'};
+}
+function collectSpecies(calcs){
+  const map=new Map();
+  const add=(p,n)=>{if(!n)return;const f=formulaForSpecies(p,n);if(!map.has(n)||(!map.get(n).formula&&f))map.set(n,{name:n,formula:f||'',process:p});};
+  for(const c of calcs){const p=c.process;for(const f of Object.values(c.feeds)){for(const n of Object.keys(f.externalComponents||{}))add(p,n);}for(const n of Object.keys(c.postReaction||{}))add(p,n);for(const l of c.feedLosses)for(const n of Object.keys(l.components||{}))add(p,n);}
+  return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+}
+function boundaryStreams(calcs){
+  const inputs=[],outputs=[];for(const c of calcs){const p=c.process;for(const f of Object.values(c.feeds))inputs.push({process:p.name,processId:p.id,name:f.material.name,source:'外部投料',total:f.external,components:{...f.externalComponents},kind:'input'});for(const l of c.feedLosses)if(l.mass>1e-12)outputs.push({process:p.name,processId:p.id,name:l.name,source:`来自 ${l.source}`,destination:'废气/逸散',phase:'气',total:l.mass,components:{...l.components},kind:'loss'});for(const g of (c.phaseGroups||[])){if(g.total<=1e-12||g.internalUsed)continue;outputs.push({process:p.name,processId:p.id,name:g.name,source:p.name,destination:g.destination==='下游'?'待流转':g.destination,phase:g.phase,total:g.total,components:{...g.components},kind:'phase'});}}return {inputs,outputs};
+}
+function elementBalanceData(calcs,el){
+  const b=boundaryStreams(calcs),sources=[],destinations=[],unknownIn=new Set(),unknownOut=new Set();
+  const processFor=st=>calcs.find(c=>c.process.id===st.processId)?.process||calcs.find(c=>c.process.name===st.process)?.process||calcs[0]?.process;
+  for(const st of b.inputs){for(const [n,mass] of Object.entries(st.components)){const info=elementFractionInfo(processFor(st),n,el);if(!info.known){if(mass>1e-12)unknownIn.add(n);continue}const em=mass*info.frac;if(em>1e-12)sources.push({label:`${st.name}·${n}`,mass:em,materialMass:mass,fraction:info.frac,source:info.source});}}
+  for(const st of b.outputs){for(const [n,mass] of Object.entries(st.components)){const info=elementFractionInfo(processFor(st),n,el);if(!info.known){if(mass>1e-12)unknownOut.add(n);continue}const em=mass*info.frac;if(em>1e-12)destinations.push({label:`${st.name}·${n}`,mass:em,materialMass:mass,fraction:info.frac,source:info.source});}}
+  const input=sources.reduce((a,b)=>a+b.mass,0),output=destinations.reduce((a,b)=>a+b.mass,0);
+  return {el,sources,destinations,input,output,diff:input-output,unknownIn:[...unknownIn],unknownOut:[...unknownOut]};
+}
+function isWaterSpecies(p,name){const n=String(name||'').trim();if(n==='水'||n.toUpperCase()==='H2O')return true;return formulaForSpecies(p,n).replace(/\s+/g,'').toUpperCase()==='H2O';}
+function waterBalanceData(calcs){
+  const sources=[],destinations=[];
+  for(let i=0;i<calcs.length;i++){
+    const c=calcs[i],p=c.process;
+    for(const f of Object.values(c.feeds)){
+      let w=0;for(const [n,mass] of Object.entries(f.externalComponents||{}))if(isWaterSpecies(p,n))w+=mass;
+      if(w>1e-12){const pureWater=f.material.kind==='pure'&&isWaterSpecies(p,f.material.activeName);sources.push({label:`${pureWater?'工艺补水':'原料带水'}·${f.material.name}`,mass:w,kind:pureWater?'工艺补水':'原料带水'});}
+    }
+    let gen=0,con=0;for(const [n,m] of Object.entries(c.generated||{}))if(isWaterSpecies(p,n))gen+=m;for(const [n,m] of Object.entries(c.consumed||{}))if(isWaterSpecies(p,n))con+=m;
+    if(gen>1e-12)sources.push({label:`反应生成水·${p.name}`,mass:gen,kind:'反应生成水'});
+    if(con>1e-12)destinations.push({label:`反应消耗水·${p.name}`,mass:con,kind:'反应消耗水'});
+    for(const l of c.feedLosses){let w=0;for(const [n,m] of Object.entries(l.components||{}))if(isWaterSpecies(p,n))w+=m;if(w>1e-12)destinations.push({label:`${l.name}·逸散夹带水`,mass:w,kind:'废气/逸散'});}
+    for(const g of (c.phaseGroups||[])){
+      if(g.total<=1e-12||g.internalUsed)continue;
+      let w=0;for(const [n,m] of Object.entries(g.components||{}))if(isWaterSpecies(p,n))w+=m;if(w<=1e-12)continue;
+      let kind=g.destination==='产品'?'产品含水':g.destination==='废水'?'废水':g.destination==='固废'?'固废含水':g.destination==='废气'?'废气含水':`${g.destination||'待流转'}含水`;
+      destinations.push({label:`${g.name}·${kind}`,mass:w,kind});
+    }
+  }
+  const input=sources.reduce((a,b)=>a+b.mass,0),output=destinations.reduce((a,b)=>a+b.mass,0);return {sources,destinations,input,output,diff:input-output};
+}
+
+function projectResults(calcs){
+  const ins=[],outs=[];let unassigned=0;for(const c of calcs){const p=c.process;for(const f of Object.values(c.feeds))ins.push({process:p.name,name:f.material.name,detail:f.material.kind==='mix'?f.material.components.map(x=>`${x.name} ${fmt(x.ratio,3)}%`).join(' / '):f.material.activeName,mass:f.external});for(const l of c.feedLosses){const detail=Object.entries(l.components||{}).filter(([,v])=>v>1e-12).map(([n,v])=>`${n} ${fmt(v,4)}`).join(' / ');outs.push({process:p.name,name:l.name,detail:`来自 ${l.source}${detail?' · '+detail:''}`,mass:l.mass,category:'废气/逸散'});}for(const g of (c.phaseGroups||[])){if(g.total<=1e-12||g.internalUsed)continue;const cat=g.destination==='下游'?'待流转':g.destination;if(['待流转','釜内','下游'].includes(g.destination))unassigned+=g.total;const detail=Object.entries(g.components).filter(([,v])=>v>1e-12).map(([n,v])=>`${n} ${fmt(v,4)}`).join(' / ');outs.push({process:p.name,name:g.name,detail,mass:g.total,category:cat,phase:g.phase});}}
+  const inTotal=ins.reduce((s,x)=>s+x.mass,0),outTotal=outs.reduce((s,x)=>s+x.mass,0);return {ins,outs,inTotal,outTotal,diff:inTotal-outTotal,unassigned};
+}
+
+function renderNav(){
+  const d=currentDevice();
+  $('#deviceCurrent').innerHTML=`<small>当前企业 / 装置</small><b>${esc(state.enterpriseName)}</b><span>${esc(d?.name||'未选择')}</span>`;
+  let h=`<div class="nav-l1">01 项目与装置</div><div class="navitem ${state.view==='project'?'active':''}" role="button" tabindex="0" data-view="project">企业 / 装置管理 <small>${state.devices.length} 套装置</small></div>`;
+  h+=`<div class="nav-l1">02 ${esc(d?.name||'当前装置')} · 生产流程</div>`;
+  for(const [i,p] of (state.processes||[]).entries())h+=`<div class="navitem nav-l3 ${state.view==='process'&&p.id===state.activeProcessId?'active':''}" role="button" tabindex="0" data-nav-proc="${p.id}"><span class="module-badge">${esc(moduleLabel(p.type))}</span>${i+1}. ${esc(p.name)}</div>`;
+  h+='<div class="nav-l1">03 当前装置 · 平衡成果</div>';
+  const items=[['annual','年度物料平衡'],['batch','批次物料平衡（自动）'],['elements','元素平衡（自动）'],['water','水平衡（自动）'],['report','Excel 成果（五类表）'],['mapping','字段口径说明']];
+  for(const [v,t] of items)h+=`<div class="navitem ${state.view===v?'active':''}" role="button" tabindex="0" data-view="${v}">${esc(t)}</div>`;
+  $('#nav').innerHTML=h;
+}
+function renderProcTabs(){
+  if(state.view!=='process'){$('#procTabs').innerHTML='';return;}
+  const typeOptions=Object.entries(MODULE_TYPES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('#procTabs').innerHTML=state.processes.map((p,i)=>`<button class="ptab ${p.id===state.activeProcessId?'active':''}" data-proc="${p.id}">${i+1}. ${esc(p.name)}</button>`).join('')+`<div class="module-toolbar"><select data-add-module aria-label="新增工序类型"><option value="">＋ 新增工序（名称预设）</option>${typeOptions}</select>${state.processes.length?'<button class="btn small danger" data-action="del-process">删除本工序</button>':''}</div>`;
+}
+function renderGlobalStatus(calcs){
+  const pr=projectResults(calcs),tol=num(state.project.tolerance),ok=Math.abs(pr.diff)<=tol,b=Math.max(1,num(state.project.batches)),d=currentDevice();
+  $('#globalStatus').innerHTML=`<span class="pill">装置：${esc(d?.name)}</span><span class="pill">年批次：${fmt(b,0)}</span><span class="pill">装置投入：${fmt(pr.inTotal)} t/a</span><span class="pill ${ok?'good':'bad'}">差值 ${fmt(pr.diff)} t/a · ${ok?'平衡':'不平衡'}</span>${pr.unassigned>tol?`<span class="pill warn">仍有 ${fmt(pr.unassigned)} t/a 待流转/未承接</span>`:''}`;
+  $('#pageTitle').textContent=state.view==='process'?(getProc()?.name||'生产流程'):({project:'01 项目与装置',annual:'03 年度物料平衡',batch:'03 批次物料平衡',elements:'03 元素平衡',water:'03 水平衡',report:'03 Excel 成果',mapping:'字段口径说明'}[state.view]||'物料平衡工作台');
+}
+function input(path,value,cls='input-user',extra=''){return `<input class="${cls}" data-path="${path}" type="text" inputmode="decimal" value="${esc(value)}" ${extra}>`;}
+function select(path,value,opts){return `<select data-path="${path}">${opts.map(o=>`<option value="${esc(o)}" ${String(o)===String(value)?'selected':''}>${esc(o)}</option>`).join('')}</select>`;}
+function calcCellFormula(calc,m,row){
+  const p=calc.process,rx=p.reactions.find(r=>r.id===p.activeReactionId)||p.reactions[0],qbase=getMat(p,p.quantBasisId)||p.materials.find(x=>x.side==='reactant');
+  const meta=calc.reactionMeta||{},before=num(calc.initial?.[m.activeName]||0),used=num(calc.consumed?.[m.activeName]||0),made=num(calc.generated?.[m.activeName]||0),after=num(calc.postReaction?.[m.activeName]||0);
+  const c=rx?num(rx.coeffs[m.id]):0,M=num(m.molarMass),qc=qbase&&rx?num(rx.coeffs[qbase.id]):0,qM=qbase?num(qbase.molarMass):0;
+  if(row==='reaction'){
+    if(num(calc.consumed?.[m.activeName]||0)+num(calc.generated?.[m.activeName]||0)<=1e-12)return `<span>当前主/副反应合计中，本物质反应量 = 0</span>`;
+    if(meta.blockedReason)return `<span class="warn">公式已连接，但当前暂停：${esc(meta.blockedReason)}</span>`;
+    if(m.id===qbase?.id&&m.side==='reactant'){
+      return `<b>基准消耗：</b><span class="op">反应前有效量 × 转化率</span><br>= ${fmt(before)} × ${fmt(calc.convSum,3)}% = <b>${fmt(used)}</b>`;
+    }
+    if(qc>0&&qM>0){
+      const ratio=(c*M)/(qc*qM),basisUsed=num(meta.basisConsumed||0),val=m.side==='reactant'?used:made;
+      return `<b>${m.side==='reactant'?'消耗':'生成'}：</b><span class="op">基准实际消耗 × (ν×M 相对质量比)</span><br>= ${fmt(basisUsed)} × ${fmt(ratio,8)} = <b>${fmt(val)}</b>`;
+    }
+    return `<b>多反应合计：</b><span class="op">各主/副反应按各自转化率计算后求和</span> = <b>${fmt(m.side==='reactant'?used:made)}</b>`;
+  }
+  if(meta.blockedReason)return `<span class="warn">反应尚未完成计算，不能形成有效“反应后”数据。</span>`;
+  return `<b>反应后：</b><span class="op">反应前量 − 消耗 + 生成</span><br>= ${fmt(before)} − ${fmt(used)} + ${fmt(made)} = <b>${fmt(after)}</b>`;
+}
+function calcCellValue(calc,m,row){
+  if(row==='reaction')return m.side==='reactant'?num(calc.consumed[m.activeName]||0):num(calc.generated[m.activeName]||0);
+  return num(calc.postReaction?.[m.activeName]??calc.vessel?.[m.activeName]??0);
+}
+function calcCellHtml(calc,m,row){
+  const blocked=!!calc.reactionMeta?.blockedReason;
+  const val=blocked?'—':fmt(calcCellValue(calc,m,row));
+  return `<td class="${m.side==='reactant'?'react':'prod'} calc-cell"><div class="calc-number ${blocked?'blocked':''}">${val}</div></td>`;
+}
+function renderReactionBasis(calc,react,prod){
+  const mats=[...react,...prod];
+  const blocked=!!calc.reactionMeta?.blockedReason;
+  const rows=mats.map(m=>{
+    const reactionVal=blocked?'—':fmt(calcCellValue(calc,m,'reaction'));
+    const afterVal=blocked?'—':fmt(calcCellValue(calc,m,'after'));
+    return `<tr>
+      <td><b>${esc(m.code)} · ${esc(m.activeName)}</b><br><span class="hint">${m.side==='reactant'?'反应物':'生成物'}</span></td>
+      <td class="num">${reactionVal}</td>
+      <td class="basis-formula">${calcCellFormula(calc,m,'reaction')}</td>
+      <td class="num">${afterVal}</td>
+      <td class="basis-formula">${calcCellFormula(calc,m,'after')}</td>
+    </tr>`;
+  }).join('');
+  return `<details class="calc-basis-box"><summary>计算依据（展开查看）</summary><div class="calc-basis-body">
+    <table class="calc-basis-table"><thead><tr><th>物质</th><th>反应消耗 / 生成 t/a</th><th>对应计算依据</th><th>反应后剩余 / 生成物 t/a</th><th>对应计算依据</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="hint" style="margin-top:6px">主结果表只显示计算结果；详细公式统一放在这里，不参与重复录入。</div>
+  </div></details>`;
+}
+function auditBadge(label,diff,tol=1e-8,detail=''){
+  const ok=Math.abs(num(diff))<=tol;
+  return `<span class="audit ${ok?'ok':'ng'}">${esc(label)}：${ok?'通过':'异常'}${detail?` · ${detail}`:` · 差 ${fmt(diff,8)}`}</span>`;
+}
+function warningBadge(text){return `<span class="audit warn">${esc(text)}</span>`;}
+
+function availableUpstreamStreams(p){const idx=state.processes.findIndex(x=>x.id===p.id);if(idx<=0)return [];const calcs=calculateAll();const arr=[];for(let i=0;i<idx;i++){const c=calcs[i];for(const g of (c.phaseGroups||[]))if(g.total>1e-12&&g.destination==='下游')arr.push({key:`${c.process.id}:${g.key}`,process:c.process.name,name:g.name,total:g.total,phase:g.phase});}return arr;}
+function renderUpstreamControl(calc){const p=calc.process,idx=state.processes.findIndex(x=>x.id===p.id),mode=p.upstreamMode||(p.acceptUpstream?'previous':'none'),opts=availableUpstreamStreams(p),sum=Object.values(calc.upstream||{}).reduce((a,b)=>a+num(b),0);return `<div class="upstream-box"><div class="upstream-head"><b>上游承接接口</b><select data-upstream-mode><option value="none" ${mode==='none'?'selected':''}>不承接上游</option><option value="previous" ${mode==='previous'?'selected':''} ${idx<=0?'disabled':''}>承接上一工序标记为“下游”的流股</option><option value="select" ${mode==='select'?'selected':''} ${idx<=0?'disabled':''}>指定前序下游流股</option></select><span class="hint">外部投料可同时在本工序继续添加。</span></div>${mode==='select'?`<div class="upstream-streams">${opts.length?opts.map(o=>`<label class="upstream-stream"><input type="checkbox" data-upstream-link="${esc(o.key)}" ${(p.upstreamLinks||[]).includes(o.key)?'checked':''}>${esc(o.process)} → ${esc(o.name)} · ${fmt(o.total)} t/a</label>`).join(''):'<span class="hint">前序工序还没有标记为“下游”的可承接流股。</span>'}</div>`:''}<div class="upstream-summary"><b>本工序已承接：</b>${sum>1e-12?Object.entries(calc.upstream).filter(([,v])=>v>1e-12).map(([n,v])=>`${esc(n)} ${fmt(v)} t/a`).join('；'):'无'}${sum>1e-12?`（合计 ${fmt(sum)} t/a / ${fmt(sum/Math.max(1,num(state.project.batches)))} t/批）`:''}</div></div>`;}
+
+function renderProjectSettings(){
+  return `<div class="card"><div class="cardhead"><h2>企业与装置</h2><div class="rightnote">一个装置 = 一套独立物料平衡；切换装置后，02 流程和 03 成果同步切换。</div></div><div class="cardbody">
+    <div class="formgrid"><div class="field"><label>企业 / 项目名称</label><input data-enterprise-name value="${esc(state.enterpriseName)}"></div><div class="field"><label>当前装置年生产批次</label>${input('project.batches',state.project.batches)}</div><div class="field"><label>当前装置平衡容差 t/a</label>${input('project.tolerance',state.project.tolerance)}</div></div>
+    <div class="section-title">装置列表</div><div class="device-grid">${state.devices.map(d=>`<div class="device-item ${d.id===state.activeDeviceId?'active':''}"><div><input data-device-name="${d.id}" value="${esc(d.name)}" aria-label="装置名称"><div class="device-meta">${d.processes.length} 道工序 · ${d.id===state.activeDeviceId?'当前正在编辑':'数据独立保存'}</div></div><div class="device-actions"><button class="btn small" data-action="switch-device" data-id="${d.id}">${d.id===state.activeDeviceId?'当前装置':'切换'}</button><button class="btn small danger" data-action="del-device" data-id="${d.id}" ${state.devices.length<=1?'disabled':''}>删除</button></div></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn primary" data-action="add-device">＋新增空白装置</button><button class="btn" data-action="go-process">进入当前装置生产流程</button></div>
+    <div class="note">装置之间不共享工序、投料或成果。年度量是唯一底层口径；批次量 = 年度量 ÷ 当前装置年生产批次，元素平衡和水平衡也由年度结果自动衍生。</div>
+  </div></div>`;
+}
+function renderPassiveFeedTable(p,calc){let rows='';for(const m of p.materials.filter(x=>x.side==='reactant')){normalizeComponents(m);normalizeLossConfig(m);const f=calc.feeds[m.id],mixLoss=m.kind==='mix'&&m.lossScope==='mixture';rows+=`<tr><td><b>${esc(m.code)}</b> <input data-mat="${m.id}" data-key="name" value="${esc(m.name)}"></td><td><select data-mat="${m.id}" data-key="kind"><option value="pure" ${m.kind==='pure'?'selected':''}>纯物质</option><option value="mix" ${m.kind==='mix'?'selected':''}>混合物</option></select></td><td><input data-feed-external="${m.id}" type="text" inputmode="decimal" value="${rawNum(f?.external)}"></td><td class="num">${fmt(f?.effective)}</td><td>${m.kind==='mix'?`<select data-loss-scope="${m.id}"><option value="component" ${!mixLoss?'selected':''}>组分分别逸散</option><option value="mixture" ${mixLoss?'selected':''}>整股同比逸散</option></select>${mixLoss?` <input data-mix-loss="${m.id}" value="${rawNum(m.mixLossPct,4)}">%`:''}`:'组分比例'}</td><td><button class="btn small" data-action="add-component" data-id="${m.id}" ${m.kind==='pure'?'disabled':''}>＋组分</button> <button class="btn small danger" data-action="del-passive-feed" data-id="${m.id}">删除</button></td></tr>`;for(const c of m.components||[]){const ext=f?.externalComponents?.[c.name]||0,eff=f?.components?.[c.name]||0,lp=componentLossPct(m,c);rows+=`<tr class="child"><td>└ <input data-comp="${m.id}|${c.id}" data-key="name" value="${esc(c.name)}"></td><td><input data-comp="${m.id}|${c.id}" data-key="ratio" value="${rawNum(c.ratio,4)}">%</td><td class="num">${fmt(ext)}</td><td class="num">${fmt(eff)}</td><td>${mixLoss?`${fmt(lp,3)}%（整股）`:`<input data-comp-loss="${m.id}|${c.id}" value="${rawNum(lp,4)}">%`}</td><td>${m.kind==='mix'?`<button class="btn small danger" data-action="del-component" data-id="${m.id}" data-cid="${c.id}">删组分</button>`:''}</td></tr>`;}}
+  return `<div style="overflow:auto"><table class="passive-feed"><thead><tr><th>外部原料 / 组分</th><th>形态 / 占比</th><th>外部投料 t/a</th><th>进入工序有效量 t/a</th><th>逸散设置</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>`;}
+function renderModuleAllocation(calc){const p=calc.process,inv=calc.postReaction||{},sc=outletSchema(p),names=Object.entries(inv).filter(([,v])=>Math.abs(v)>1e-12).map(([n])=>n);const heads=sc.order.map(k=>`${sc.defs[k].label}${k===sc.auto?' %（自动）':' %'}`);let rows='';for(const n of names){const pct=passiveSplitPct(p,n);rows+=`<tr><td>${esc(n)}</td><td class="num">${fmt(inv[n])}</td>${sc.order.map(k=>`<td>${k===sc.auto?`<b class="ok">${fmt(pct[k],3)}%</b>`:`<input data-module-split-species="${esc(n)}" data-module-split-key="${k}" value="${rawNum(pct[k],4)}">`}</td>`).join('')}<td><b>${fmt(sc.order.reduce((a,k)=>a+num(pct[k]),0),3)}%</b></td></tr>`;}
+  const groups=calc.phaseGroups||phaseOutputs(calc),destOpts=['待流转','下游','产品','废气','废水','固废','釜内'];const cards=groups.map(g=>`<div class="outlet-card"><div class="outlet-card-head"><span class="type-note">${esc(sc.defs[g.key]?.label||g.phase)}</span><input data-module-outlet-name="${g.key}" value="${esc(g.name)}"><select data-module-outlet-destination="${g.key}">${destOpts.map(x=>`<option ${x===g.destination?'selected':''}>${x}</option>`).join('')}</select><b>${fmt(g.total)} t/a</b></div><table><thead><tr><th>物质</th><th style="text-align:right">分配量 t/a</th></tr></thead><tbody>${Object.entries(g.components).filter(([,v])=>v>1e-12).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${fmt(v)}</td></tr>`).join('')||'<tr><td colspan="2">—</td></tr>'}</tbody></table></div>`).join('');return `<div style="overflow:auto"><table class="module-split"><thead><tr><th>工序内物质</th><th>待分配量 t/a</th>${heads.map(h=>`<th>${h}</th>`).join('')}<th>合计</th></tr></thead><tbody>${rows||`<tr><td colspan="${4+sc.order.length}">暂无物质</td></tr>`}</tbody></table></div><div class="hint" style="margin-top:5px">${p.type==='filter'?'过滤：填写滤饼%和尾气%，滤液%自动补足。':p.type==='distill'?'精馏：填写馏出%和尾气%，釜底%自动补足。':p.type==='layer'?'分层：填写上层%和气相%，下层%自动补足。':'配料/混合：默认全部进入混合主流，可按需要分出固体或气相。'} 每个物质各出口比例合计必须为 100%。</div><div class="outlet-cards">${cards}</div>`;}
+
+function renderNonReactionProcess(calc){
+  const p=calc.process,tol=num(state.project.tolerance);
+  return `<div class="process-guide"><b>本工序路径</b><span>外部投料 + 上游承接</span><span class="arrow">→</span><span>无反应，仅形成釜内/设备内库存</span><span class="arrow">→</span><span>逐物种分配气、固、液</span><span class="arrow">→</span><span>小计与左右对照表</span></div>
+  <div class="card"><div class="cardhead"><h2>工序设置</h2><button class="btn small" data-action="toggle-reaction">启用本工序反应</button></div><div class="cardbody"><div class="formgrid"><div class="field"><label>工序名称（可自由命名）</label><input data-proc-field="name" value="${esc(p.name)}"></div><div class="field"><label>工序类型标签</label><div class="static">${esc(moduleLabel(p.type))}（仅作名称预设）</div></div><div class="field"><label>反应状态</label><div class="static">无反应 · 仅混合 / 分离 / 分配</div></div></div>${renderUpstreamControl(calc)}</div></div>
+  <div class="card"><div class="cardhead"><h2>基础数据区</h2><div class="rightnote">无反应时只需维护外部原料及混合物组分；不参与反应的物质也在这里投加。</div></div><div class="cardbody"><div class="note">本工序没有反应方程式。若需要反应，点击上方“启用本工序反应”，即会出现反应物 / 生成物、摩尔质量、摩尔系数、基准和转化率等完整基础数据。</div></div></div>
+  <div class="card"><div class="cardhead"><h2>计算区</h2><div class="rightnote">①投料 → ②反应（本工序为空）→ ③产出分配 → ④小计</div></div><div class="cardbody">
+    <div class="calc-zone"><div class="calc-zone-head"><b>① 投料</b><small>可自由增删原料；混合物组分逐行填写</small></div><div class="calc-zone-body"><div class="inline-actions" style="margin:0 0 7px"><button class="btn small" data-action="add-external-feed">＋外部投料</button></div>${renderPassiveFeedTable(p,calc)}<div class="formula-audit">${auditBadge('投料组分加和',calc.formulaChecks.feedDiff,1e-7)}</div></div></div>
+    <div class="calc-zone"><div class="calc-zone-head"><b>② 反应</b><small>本工序无反应，不重复录入</small></div><div class="calc-zone-body"><div class="empty-reaction">反应消耗 = 0，反应生成 = 0；设备内物质量 = 上游承接 + 本工序有效投料。</div></div></div>
+    <div class="calc-zone"><div class="calc-zone-head"><b>③ 产出分配</b><small>气%、固%手填，液%自动补足 100%</small></div><div class="calc-zone-body">${renderOutletAllocation(calc)}<div class="formula-audit">${auditBadge('设备内物质→出口分配',calc.formulaChecks.outletLinkDiff,1e-7)}</div></div></div>
+    <div class="calc-zone"><div class="calc-zone-head"><b>④ 小计</b><small>左投入 / 右产出，组分逐行展开</small></div><div class="calc-zone-body">${renderProcessSubtotal(calc,tol)}${renderWordFlow(calc)}<div class="formula-audit">${auditBadge('工序总平衡',calc.formulaChecks.totalDiff,tol)}</div></div></div>
+  </div></div>`;
+}
+function renderProcess(calc){
+  if(calc.process.reactionEnabled===false||!(calc.process.reactions||[]).length)return renderNonReactionProcess(calc);
+  const p=calc.process,react=p.materials.filter(m=>m.side==='reactant'),prod=p.materials.filter(m=>m.side==='product'),rx=p.reactions.find(r=>r.id===p.activeReactionId)||p.reactions[0];
+  const ch=reactionCheck(p,rx),convRemain=100-calc.convSum,tol=num(state.project.tolerance),qbase=getMat(p,p.quantBasisId)||react[0];
+  let h=`
+  <div class="process-guide"><b>本工序路径</b><span>基础数据一次填写</span><span class="arrow">→</span><span>基准量 + 过量倍数自动投料</span><span class="arrow">→</span><span>消耗 / 生成 / 剩余</span><span class="arrow">→</span><span>逐物种分配</span><span class="arrow">→</span><span>小计</span></div>
+  <div class="card"><div class="cardhead"><h2>工序设置</h2><button class="btn small" data-action="toggle-reaction">关闭反应（仅分配）</button></div><div class="cardbody">
+    <div class="formgrid"><div class="field"><label>工序名称（可自由命名）</label><input data-proc-field="name" value="${esc(p.name)}"></div><div class="field"><label>工序类型标签</label><div class="static">${esc(moduleLabel(p.type))}（不影响统一计算骨架）</div></div><div class="field"><label>所属装置</label><div class="static">${esc(currentDevice()?.name)}</div></div></div>${renderUpstreamControl(calc)}
+  </div></div>`;
+
+  h+=`<div class="card"><div class="cardhead"><h2>基础数据区 · 反应物 / 生成物 / 主副反应</h2><div><button class="btn small" data-action="add-reactant">＋反应物</button> <button class="btn small" data-action="add-product">＋生成物</button></div></div><div class="cardbody">
+    <div class="rxn-list">${p.reactions.map((r,ri)=>`<div class="rxn-tab ${r.id===rx.id?'active':''}" data-rxn="${r.id}"><b>${ri===0?'主反应':'副反应 '+ri}</b><span>${esc(r.name)}</span><span>${fmt(r.conversionPct,2)}%</span></div>`).join('')}<button class="btn small" data-action="add-rxn">＋副反应</button></div>
+    <div class="rxn-editor"><b>${p.reactions.indexOf(rx)===0?'主反应':'副反应'}参数</b><span>名称</span><input class="name" data-rxn-name="${rx.id}" value="${esc(rx.name)}"><span>转化率</span><input class="conv input-user" data-path="rxn.${rx.id}.conversionPct" value="${esc(rx.conversionPct)}"><span>%</span><span class="pill ${calc.conversionValid?'good':'bad'}">主+副总转化率 ${fmt(calc.convSum,3)}%</span><span class="pill ${Math.abs(ch.massDiff)<=1e-6?'good':'warn'}">当前反应计量质量差 ${fmt(ch.massDiff)} g</span>${p.reactions.length>1?`<button class="btn small danger" data-action="del-rxn" data-id="${rx.id}" ${p.reactions.indexOf(rx)===0?'disabled':''}>删除当前副反应</button>`:''}</div>
+    <div class="hint" style="margin:6px 0">同一 A 基准下，主反应和各副反应分别填写转化率；总和 ≤ 100%。B/C 等反应物自动投料按所有反应的理论消耗量合计后再乘过量倍数。</div>
+    <div class="matrix-wrap" style="margin-top:8px"><table class="matrix"><thead><tr><th class="rowlabel">基础项目</th>${react.map(m=>`<th class="react">${m.code} · 投入</th>`).join('')}<th class="sep">→</th>${prod.map(m=>`<th class="prod">${m.code} · 生成</th>`).join('')}<th class="bal">校核 / 说明</th></tr></thead><tbody>`;
+
+  const ratioHtml=m=>{const den=qbase?num(qbase.molarMass)*num(rx.coeffs[qbase.id]):0,top=num(m.molarMass)*num(rx.coeffs[m.id]);return `<div class="derived">${den?fmt(top/den):'—'}</div>`};
+  const basisHtml=m=>m.side==='reactant'?`<label class="basis-radio"><input type="radio" name="quantBasis" data-basis-id="${m.id}" ${m.id===p.quantBasisId?'checked':''}><span class="${m.id===p.quantBasisId?'basis-mark':''}">${m.id===p.quantBasisId?'已选基准':'选择'}</span></label>`:'<span class="static">—</span>';
+  const excessHtml=m=>{
+    if(m.side!=='reactant')return '<span class="static">—</span>';
+    if(m.id===p.quantBasisId)return '<span class="mode-fixed">基准：—</span><span class="derived-note">基准物不设置过量倍数</span>';
+    const f=calc.feeds[m.id];
+    if((m.driveMode||'ratio')==='ratio')return `${input(`mat.${m.id}.excess`,Math.max(1,num(m.excess)||1))}<span class="derived-note">1=理论量；>1=过量；自动配料</span>`;
+    return `<div class="derived">${fmt(f?.derivedExcess||0)}</div><span class="derived-note">由当前实际投料反算</span>`;
+  };
+  const modeHtml=m=>{
+    if(m.side!=='reactant')return '<span class="static">—</span>';
+    if(m.id===p.quantBasisId)return '<span class="mode-fixed">基准：手填纯组分</span>';
+    const v=m.driveMode||'ratio';
+    return `<select data-drive-mode="${m.id}"><option value="ratio" ${v==='ratio'?'selected':''}>按过量倍数自动</option><option value="pure" ${v==='pure'?'selected':''}>手填纯组分反算</option><option value="external" ${v==='external'?'selected':''}>手填整股投料反算</option></select>`;
+  };
+  const rows=[
+    ['物料 / 物种名称',m=>`<input data-mat="${m.id}" data-key="name" value="${esc(m.name)}">`,''],
+    ['参与反应组分',m=>`<input data-mat="${m.id}" data-key="activeName" value="${esc(m.activeName)}">`,'混合物只用这一组分参与本反应'],
+    ['原料形态',m=>m.side==='reactant'?`<select data-mat="${m.id}" data-key="kind"><option value="pure" ${m.kind==='pure'?'selected':''}>纯物质</option><option value="mix" ${m.kind==='mix'?'selected':''}>混合物</option></select>`:'<span class="static">生成物</span>','纯物质=100%；混合物按投料区组成表拆分'],
+    ['化学式（可空）',m=>`<input data-mat="${m.id}" data-key="formula" value="${esc(m.formula)}">`,'有化学式时可辅助摩尔质量/元素核算；无依据不猜'],
+    ['摩尔质量 g/mol',m=>input(`mat.${m.id}.molarMass`,m.molarMass),''],
+    ['摩尔系数 ν',m=>input(`coeff.${rx.id}.${m.id}`,rx.coeffs[m.id]??0),'ν=0 表示该物质不参与当前反应'],
+    ['反应总摩尔质量 ν×M',m=>`<div class="derived">${fmt(num(m.molarMass)*num(rx.coeffs[m.id]))}</div>`,`<div>${fmt(ch.inMass)} ↔ ${fmt(ch.outMass)}<br><span class="${Math.abs(ch.massDiff)<=1e-6?'ok':'ng'}">差 ${fmt(ch.massDiff)}</span></div>`],
+    ['反应比例（基准=1）',ratioHtml,'选择基准后整行自动更新'],
+    ['定量基准（单选）',basisHtml,'全工序只能有一个；同时作为转化率基准'],
+    ['过量倍数',excessHtml,'仅非基准反应物使用；主/副反应理论需要量合计后再乘过量倍数'],
+    ['投料驱动方式',modeHtml,'非基准物默认由基准自动配料；只有明确切到手填时才反算关系'],
+    ['物料操作',m=>`<button class="btn small danger" data-action="del-material" data-id="${m.id}">删除${m.side==='reactant'?'反应物':'生成物'}</button>`,'两侧均可增删；至少保留一个反应物']
+  ];
+  for(const [label,fn,bal] of rows)h+=`<tr><td class="rowlabel">${label}</td>${react.map(m=>`<td class="react">${fn(m)}</td>`).join('')}<td class="sep">${label==='反应总摩尔质量 ν×M'?'⇄':'→'}</td>${prod.map(m=>`<td class="prod">${fn(m)}</td>`).join('')}<td class="bal">${bal}</td></tr>`;
+  h+=`</tbody></table></div>
+    <details class="helpbox"><summary>投料驱动方式怎么用？</summary><div class="helpbody">
+      <b>① A（定量基准）：</b>只输入 A 的反应前有效纯组分量。反应规模由 A 和各主/副反应转化率确定；同一基准的转化率合计不超过 100%。<br>
+      <b>② B/C（过量倍数自动）：</b><code>非基准反应组分有效投料 = 主/副反应理论需要量合计 × 过量倍数 − 上游已带入量</code>。过量倍数 1=理论量，>1=过量；不会再用 B/C 去反向压低 A 的反应量。<br>
+      <b>③ 手填纯组分反算：</b>仅在确实已有现场投料数据时使用；系统反算实际倍数。若手填量不足以满足 A 基准+转化率，系统报“投料关系冲突”并暂停，不偷偷降低 A。<br>
+      <b>④ 手填整股投料反算：</b>直接填外部混合原料总量，系统扣投料损失、按组成拆出有效反应组分，再反算实际倍数。<br>
+      <b>原则：</b>A 决定总反应规模；主/副反应各自转化率决定 A 分别进入哪个反应；B/C 的“过量倍数”只决定投料，不决定 A 的转化率。
+    </div></details>
+  </div></div>`;
+
+  const fchk=calc.formulaChecks||{};
+  const reactionBlocked=!!calc.reactionMeta?.blockedReason;
+  h+=`<div class="card"><div class="cardhead"><h2>计算区 · 投料 / 反应 / 产出分配 / 小计</h2><div class="rightnote">①投料 → ②反应计算 → ③产出/待流转 → ④小计；后一区只读取前一区结果，不重复录数。</div></div><div class="cardbody">
+
+    <div class="calc-zone"><div class="calc-zone-head"><b>① 投料</b><small>外部投料 → 投料损失 → 反应前有效组分</small></div><div class="calc-zone-body">
+      ${renderFeedTable(p,react,calc)}
+      <div class="formula-audit">${auditBadge('投料组分加和',fchk.feedDiff,1e-7,`有效整股 ${fmt(Object.values(calc.feeds).reduce((s,f)=>s+f.effective,0))} / 组分合计 ${fmt(Object.values(calc.feeds).reduce((s,f)=>s+Object.values(f.components).reduce((a,b)=>a+num(b),0),0))}`)}</div>
+      <div class="calc-chain"><b>进入反应前库存：</b><code>上游承接 + 本工序有效投料组分</code>。投料前逸散不进入反应釜，单独进入工序产出边界。</div>
+    </div></div>
+
+    <div class="calc-zone"><div class="calc-zone-head"><b>② 反应计算</b><small>严格使用投料区的“反应前有效量”计算，不再另录反应量</small></div><div class="calc-zone-body">
+      <div class="note" style="margin:0 0 7px"><b>计算原则：</b>A（定量基准）决定总反应规模；主反应和各副反应分别按自己的转化率消耗 A，总转化率≤100%。B/C 等其他反应物的理论消耗量按所有反应相加，再按过量倍数确定投料；过量只形成反应后剩余。</div>
+      ${!calc.conversionValid?`<div class="note error">主/副反应总转化率为 ${fmt(calc.convSum)}%，各反应需在 0%～100%，且合计不得超过 100%，反应计算暂停。</div>`:''}
+      ${reactionBlocked?`<div class="note warning"><b>反应公式已连接，但当前暂停：</b>${esc(calc.reactionMeta.blockedReason)} 补齐参数后本区与出料区会自动重算。</div>`:''}
+      <div class="calc-summary">
+        <span class="pill good">定量基准 ${esc(qbase?.code||'—')} · ${esc(qbase?.activeName||'—')}</span>
+        <span class="pill">基准反应前 ${fmt(calc.reactionMeta?.basisBefore||0)} t/a</span>
+        <span class="pill">转化率 ${fmt(calc.convSum,3)}%</span>
+        ${reactionBlocked?`<span class="pill warn">基准目标消耗 ${fmt(calc.reactionMeta?.targetBase||0)} t/a（待投料关系修正）</span>`:`<span class="pill good">基准实际消耗 ${fmt(calc.reactionMeta?.basisConsumed||0)} t/a</span>`}
+      </div>
+      <div class="matrix-wrap"><table class="matrix reaction-result-table"><thead><tr><th class="rowlabel">计算项目</th>${react.map(m=>`<th class="react">${m.code} · ${esc(m.activeName)}</th>`).join('')}<th class="sep">→</th>${prod.map(m=>`<th class="prod">${m.code} · ${esc(m.activeName)}</th>`).join('')}<th class="bal">状态</th></tr></thead><tbody>
+        <tr><td class="rowlabel">反应消耗 / 生成 t/a</td>${react.map(m=>calcCellHtml(calc,m,'reaction')).join('')}<td class="sep">→</td>${prod.map(m=>calcCellHtml(calc,m,'reaction')).join('')}<td class="bal"><span class="formula-tag">自动</span></td></tr>
+        <tr><td class="rowlabel">反应后剩余 / 生成物 t/a</td>${react.map(m=>calcCellHtml(calc,m,'after')).join('')}<td class="sep">→</td>${prod.map(m=>calcCellHtml(calc,m,'after')).join('')}<td class="bal"><span class="formula-tag">自动</span></td></tr>
+      </tbody></table></div>
+      ${renderReactionBasis(calc,react,prod)}
+      <div class="formula-audit">${reactionBlocked?warningBadge('反应库存公式：暂停，先修正上方参数/投料关系'):auditBadge('反应库存公式',fchk.reactionIdentityDiff,1e-7,`${fmt(fchk.initialTotal)} − ${fmt(fchk.consumedTotal)} + ${fmt(fchk.generatedTotal)} = ${fmt(fchk.postReactionTotal)}`)}${Math.abs(ch.massDiff)>1e-6?warningBadge(`化学计量质量差 ${fmt(ch.massDiff)} g：仍按用户系数计算，但工序总平衡会据实提示`):''}</div>
+    </div></div>
+
+    <div class="calc-zone"><div class="calc-zone-head"><b>③ 产出 / 待流转 · 釜内物质气 / 固 / 液分配</b><small>本区的“釜内量”只能读取②反应后的结果</small></div><div class="calc-zone-body">
+      ${reactionBlocked?`<div class="note warning"><b>出料区暂停：</b>②反应计算尚未形成有效“反应后库存”，因此这里不生成气/固/液分配结果，避免把反应前库存误当成产出。</div>`:renderOutletAllocation(calc)}
+      <div class="output-link-note"><b>出料联动公式：</b>釜内物质 = 反应前库存 − 反应消耗 + 反应生成；液/固/气各相量 = 该釜内物质量 × 对应分配比例。此处不再读取原始投料量。</div>
+      <div class="formula-audit">${reactionBlocked?warningBadge('反应后→出料区：暂停，等待②反应计算完成'):auditBadge('反应后→出料区',fchk.outletLinkDiff,1e-7,`反应后 ${fmt(fchk.postReactionTotal)} / 三相分配 ${fmt(fchk.phaseOutputTotal)}`)}</div>
+    </div></div>
+
+    <div class="calc-zone zone-subtotal"><div class="calc-zone-head"><b>④ 小计</b><small>工序边界：外部投入 + 上游承接 = 三相出料 + 投料前逸散</small></div><div class="calc-zone-body">
+      ${reactionBlocked?`<div class="note warning"><b>小计暂停：</b>反应与出料尚未完成，当前只确认外部投入 ${fmt(calc.inputTotal)} t/a；不显示伪“平衡”结果。</div>`:renderProcessSubtotal(calc,tol)}
+      ${reactionBlocked?'':renderWordFlow(calc)}
+      <div class="formula-audit">${reactionBlocked?warningBadge('工序总平衡：待反应/出料计算完成'):auditBadge('工序总平衡',fchk.totalDiff,tol,`投入 ${fmt(calc.inputTotal)} / 产出 ${fmt(calc.outputTotal)} / 差 ${fmt(calc.diff)}`)}</div>
+    </div></div>
+  </div></div>`;
+
+
+  return h;
+}
+function roundTargetValue(p,key){
+  if(!p.roundTargets)p.roundTargets={};
+  const v=p.roundTargets[key];
+  return v===undefined||v===null||v===''?'':Math.max(0,num(v));
+}
+function simulatePhaseAtBasis(calc,phaseKey,basisPure){
+  try{
+    const cp=JSON.parse(JSON.stringify(calc.process));
+    const basis=getMat(cp,cp.quantBasisId);
+    if(!basis)return {ok:false,error:'未选择定量基准'};
+    basis.pureFeedInput=Math.max(0,num(basisPure));
+    basis.driveMode='pure';
+    const cc=calculateProcess(cp,{...(calc.upstream||{})});
+    if(cc.reactionMeta?.blockedReason)return {ok:false,error:cc.reactionMeta.blockedReason,calc:cc};
+    const g=(cc.phaseGroups||phaseOutputs(cc)).find(x=>x.key===phaseKey);
+    const bf=cc.feeds?.[basis.id];
+    return {ok:true,total:g?g.total:0,calc:cc,basisPure:bf?bf.activeMass:basis.pureFeedInput,basisExternal:bf?bf.external:0,basisName:basis.activeName,basisMaterial:basis.name,basisCode:basis.code};
+  }catch(err){return {ok:false,error:String(err&&err.message||err)}}
+}
+function backcalcBasisForPhase(calc,phaseKey,target){
+  target=Math.max(0,num(target));
+  const p=calc.process,basis=getMat(p,p.quantBasisId);
+  if(!basis)return {ok:false,error:'未选择定量基准'};
+  if(calc.reactionMeta?.blockedReason)return {ok:false,error:'当前反应尚未形成有效出料：'+calc.reactionMeta.blockedReason};
+  const currentGroup=(calc.phaseGroups||phaseOutputs(calc)).find(g=>g.key===phaseKey);
+  const currentTotal=currentGroup?currentGroup.total:0;
+  const currentBasis=Math.max(0,num(calc.feeds?.[basis.id]?.activeMass));
+  const currentExternal=Math.max(0,num(calc.feeds?.[basis.id]?.external));
+  if(!(target>0))return {ok:false,empty:true,currentTotal,currentBasis,currentExternal};
+
+  // 先计算“基准=0”时仍然存在的固定量；这样含上游物料/固定项时也不会简单按比例误算。
+  const zero=simulatePhaseAtBasis(calc,phaseKey,0);
+  if(!zero.ok)return {ok:false,error:'无法建立凑整反算起点：'+zero.error,currentTotal,currentBasis,currentExternal};
+  if(target+1e-9<zero.total)return {ok:false,error:`目标 ${fmt(target)} t/a 低于该产品流股的固定量 ${fmt(zero.total)} t/a，不能只通过减少定量基准达到。`,currentTotal,currentBasis,currentExternal,fixedTotal:zero.total};
+
+  let lo=0,hi=Math.max(currentBasis,1),loSim=zero,hiSim=simulatePhaseAtBasis(calc,phaseKey,Math.max(currentBasis,1));
+  let guard=0;
+  while(guard++<80 && hiSim.ok && hiSim.total+1e-9<target && hi<1e12){
+    lo=hi;loSim=hiSim;hi*=2;hiSim=simulatePhaseAtBasis(calc,phaseKey,hi);
+  }
+  if(!hiSim.ok)return {ok:false,error:'提高基准量后投料关系发生冲突：'+hiSim.error,currentTotal,currentBasis,currentExternal};
+  if(hiSim.total+1e-8<target)return {ok:false,error:'目标值超出当前参数下可反算范围',currentTotal,currentBasis,currentExternal};
+
+  let best=hiSim;
+  for(let i=0;i<70;i++){
+    const mid=(lo+hi)/2,sm=simulatePhaseAtBasis(calc,phaseKey,mid);
+    if(!sm.ok){hi=mid;continue}
+    best=sm;
+    if(Math.abs(sm.total-target)<=Math.max(1e-9,target*1e-10))break;
+    if(sm.total<target)lo=mid;else hi=mid;
+  }
+  const verify=simulatePhaseAtBasis(calc,phaseKey,best.basisPure);
+  if(verify.ok)best=verify;
+  return {ok:true,target,currentTotal,currentBasis,currentExternal,fixedTotal:zero.total,basisPure:best.basisPure,basisExternal:best.basisExternal,basisName:best.basisName,basisMaterial:best.basisMaterial,basisCode:best.basisCode,calculatedTotal:best.total};
+}
+function renderRoundBack(calc,g){
+  if(calc.process.reactionEnabled===false||g.destination!=='产品')return {cell:'<div class="round-placeholder">—</div>',detail:''};
+  const target=roundTargetValue(calc.process,g.key),value=target===''?'':rawNum(target,6);
+  const cell=`<div class="round-cell"><span class="round-label">凑整</span><input data-round-target="${g.key}" type="text" inputmode="decimal" value="${value}" placeholder="目标"><span class="unit">t/a</span></div>`;
+  if(target==='')return {cell,detail:'<div class="round-result">输入目标产品量后，系统将按当前完整投料→反应→出料公式反算定量基准；这里只给建议，不自动改投料。</div>'};
+  const b=backcalcBasisForPhase(calc,g.key,target);
+  if(!b.ok)return {cell,detail:`<div class="round-result"><span class="warn"><b>暂不能反算：</b>${esc(b.error||'请检查当前参数')}</span></div>`};
+  const delta=b.basisPure-b.currentBasis;
+  const direction=Math.abs(delta)<=1e-9?'保持不变':delta>0?'增加':'减少';
+  return {cell,detail:`<div class="round-result"><b>凑整反算：</b>当前产品 <b>${fmt(b.currentTotal)}</b> → 目标 <b>${fmt(b.target)}</b> t/a；建议把定量基准 <b>${esc(b.basisCode)} · ${esc(b.basisName)}</b> 的反应前有效纯组分改为 <b class="ok">${fmt(b.basisPure)}</b> t/a（${direction} ${fmt(Math.abs(delta))}）。对应外部整股原料 <b>${esc(b.basisMaterial)}</b> 约 <b class="ok">${fmt(b.basisExternal)}</b> t/a。<br><span>校验：按建议值重新计算，该产品流股 = <b>${fmt(b.calculatedTotal)}</b> t/a。<b>建议值不自动回写</b>，请确认后手动更新①投料中的基准数据。</span></div>`};
+}
+function renderOutletAllocation(calc){
+  const p=calc.process,inventory=calc.postReaction||calc.vessel||{},names=Object.entries(inventory).filter(([,v])=>Math.abs(v)>1e-12).map(([n])=>n),groups=phaseOutputs(calc);
+  const leftRows=names.map(n=>{const mass=inventory[n]||0,pct=phasePct(p,n),sum=pct.gas+pct.solid+pct.liquid;return `<tr><td>${esc(n)}</td><td class="num">${fmt(mass)}</td><td><input data-split-species="${esc(n)}" data-split-key="gas" type="text" inputmode="decimal" value="${rawNum(pct.gas,4)}"></td><td><input data-split-species="${esc(n)}" data-split-key="solid" type="text" inputmode="decimal" value="${rawNum(pct.solid,4)}"></td><td class="auto-pct">${fmt(pct.liquid,3)}%</td><td class="sum-ok">${fmt(sum,3)}%</td></tr>`}).join('');
+  const destOpts=['待流转','下游','产品','废气','废水','固废','釜内'];
+  const right=groups.map(g=>{const rb=renderRoundBack(calc,g);return `<div class="phase-stream"><div class="phase-head"><span class="phase-badge ${g.key}">${g.phase}</span><input data-phase-name="${g.key}" value="${esc(g.name)}" title="流股名称可自定义"><select data-phase-destination="${g.key}" title="该相流股的后续去向">${destOpts.map(x=>`<option ${x===g.destination?'selected':''}>${x}</option>`).join('')}</select>${rb.cell}<span class="phase-total">${fmt(g.total)} t/a</span></div><table class="phase-table"><thead><tr><th>物质</th><th style="text-align:right">分配量 t/a</th></tr></thead><tbody>${Object.entries(g.components).filter(([n,v])=>names.includes(n)&&v>1e-12).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${fmt(v)}</td></tr>`).join('')}</tbody></table>${rb.detail}</div>`}).join('');
+  return `<div class="outlet-layout"><div class="split-wrap"><table class="split-table"><thead><tr><th>釜内物质 / 组分</th><th style="text-align:right">釜内量 t/a</th><th>气 %</th><th>固 %</th><th style="text-align:right">液 %（自动）</th><th>合计</th></tr></thead><tbody>${leftRows||'<tr><td colspan="6">暂无釜内物质</td></tr>'}</tbody></table><div class="hint" style="padding:6px 8px">默认全部进入液相。只填写“气%”和“固%”；液% = 100% − 气% − 固%，系统保证三者合计为 100%。</div></div><div class="phase-preview">${right}</div></div>`;
+}
+function renderProcessSubtotal(calc,tol){const phaseTotal=(calc.phaseGroups||phaseOutputs(calc)).reduce((s,g)=>s+g.total,0),lossTotal=calc.feedLosses.reduce((s,x)=>s+x.mass,0),b=Math.max(1,num(state.project.batches));const box=(label,val)=>`<div><small>${label}</small><b>${fmt(val)} t/a</b><div class="batch-mini">${fmt(val/b)} t/批</div></div>`;return `<div class="process-subtotal">${box('工序投入合计',calc.inputTotal)}${box('出料合计',phaseTotal)}${box('投料前逸散',lossTotal)}${box('工序产出合计',calc.outputTotal)}<div><small>差值 / 状态</small><b class="${Math.abs(calc.diff)<=tol?'ok':'ng'}">${fmt(calc.diff)} · ${Math.abs(calc.diff)<=tol?'平衡':'不平衡'}</b><div class="batch-mini">${fmt(calc.diff/b)} t/批</div></div></div>`;}
+function wordRowsInput(calc){
+  let rows='';
+  for(const f of Object.values(calc.feeds)){
+    const total=f.external||0,m=f.material;
+    rows+=`<tr class="parent"><td>${esc(m.name)}</td><td>—</td><td class="num">${fmt(total)}</td><td class="num">${total>0?'100':'—'}</td></tr>`;
+    if(m.kind==='mix')for(const c of m.components){const mass=f.externalComponents[c.name]||0;rows+=`<tr class="child"><td>—</td><td>${esc(c.name)}</td><td class="num">${fmt(mass)}</td><td class="num">${fmt(c.ratio,3)}</td></tr>`;}
+  }
+  const ups=Object.entries(calc.upstream||{}).filter(([,v])=>v>1e-12);if(ups.length){const total=ups.reduce((s,[,v])=>s+v,0);rows+=`<tr class="parent"><td>上游承接</td><td>—</td><td class="num">${fmt(total)}</td><td class="num">100</td></tr>`;for(const [n,v] of ups)rows+=`<tr class="child"><td>—</td><td>${esc(n)}</td><td class="num">${fmt(v)}</td><td class="num">${fmt(total?v/total*100:0,3)}</td></tr>`;}
+  rows+=`<tr class="subtotal"><td>投入小计</td><td></td><td class="num">${fmt(calc.inputTotal)}</td><td></td></tr>`;return rows;
+}
+function wordRowsOutput(calc){
+  let rows='';
+  for(const g of phaseOutputs(calc)){
+    if(g.total<=1e-12)continue;
+    rows+=`<tr class="parent"><td>${esc(g.name)}</td><td>—</td><td class="num">${fmt(g.total)}</td><td class="num">100</td></tr>`;
+    for(const [n,v] of Object.entries(g.components).filter(([,v])=>v>1e-12))rows+=`<tr class="child"><td>—</td><td>${esc(n)}</td><td class="num">${fmt(v)}</td><td class="num">${fmt(g.total?v/g.total*100:0,3)}</td></tr>`;
+  }
+  for(const l of calc.feedLosses){if(l.mass<=1e-12)continue;rows+=`<tr class="parent"><td>${esc(l.name)}</td><td>—</td><td class="num">${fmt(l.mass)}</td><td class="num">100</td></tr>`;for(const [n,v] of Object.entries(l.components||{}).filter(([,v])=>v>1e-12))rows+=`<tr class="child"><td>—</td><td>${esc(n)}</td><td class="num">${fmt(v)}</td><td class="num">${fmt(l.mass?v/l.mass*100:0,3)}</td></tr>`;}
+  rows+=`<tr class="subtotal"><td>产出小计</td><td></td><td class="num">${fmt(calc.outputTotal)}</td><td></td></tr>`;return rows;
+}
+function renderWordFlow(calc){const head='<thead><tr><th>物料 / 流股</th><th>组分</th><th style="text-align:right">量 t/a</th><th style="text-align:right">占比 %</th></tr></thead>';return `<div class="wordflow"><div class="wordside left"><div class="wordtitle">▲ 投入</div><table class="wordflow-table">${head}<tbody>${wordRowsInput(calc)}</tbody></table></div><div class="wordsep">→</div><div class="wordside right"><div class="wordtitle">▼ 产出</div><table class="wordflow-table">${head}<tbody>${wordRowsOutput(calc)}</tbody></table></div></div>`;}
+function renderFeedTable(p,react,calc){
+  let rows='';
+  for(const m of react){
+    normalizeComponents(m);normalizeLossConfig(m);const f=calc.feeds[m.id],isBasis=m.id===p.quantBasisId,mode=isBasis?'pure':(m.driveMode||'ratio');
+    const extEditable=mode==='external'&&!isBasis,pureEditable=mode==='pure'||isBasis;
+    const parentExternal=extEditable?`<input class="input-user" data-feed-external="${m.id}" type="text" inputmode="decimal" value="${rawNum(f?.external)}">`:`<div class="formula-cell">${fmt(f?.external)}</div>`;
+    const parentEffective=(m.kind==='pure'&&pureEditable)?`<input class="input-user" data-pure-feed="${m.id}" type="text" inputmode="decimal" value="${rawNum(f?.activeMass)}">`:`<div class="formula-cell">${fmt(f?.effective)}</div>`;
+    const modeText=isBasis?`基准 ${m.code}：纯组分手填`:mode==='ratio'?`${m.code}：由 ${getMat(p,p.quantBasisId)?.code||'基准'} × 反应比例 × 过量倍数自动`:mode==='pure'?'纯组分手填反算':'整股投料手填反算';
+    const autoRelation=(!isBasis&&mode==='ratio')?`<div class="source-line"><b>自动关系：</b>${esc(m.activeName)} = ${esc(getMat(p,p.quantBasisId)?.activeName||'基准')} ${fmt(f?.basisActive||0)} × 比例 ${fmt(f?.reactionRatio||0,8)} × 倍数 ${fmt(f?.derivedExcess||1,4)} − 上游 ${fmt(f?.upstreamActive||0)} = <b>${fmt(f?.activeMass||0)}</b> t/a</div>`:'';
+    const mixLoss=m.kind==='mix'&&m.lossScope==='mixture';
+    const lossParent=m.kind==='mix'?(mixLoss?`<span class="loss-pct loss-active"><input data-mix-loss="${m.id}" type="text" inputmode="decimal" value="${rawNum(m.mixLossPct,4)}">%</span>`:`<span class="loss-muted">按组分分别设置</span>`):`<span class="loss-muted">见组分行</span>`;
+    const lossControl=m.kind==='mix'?`<select class="loss-scope" data-loss-scope="${m.id}"><option value="component" ${m.lossScope==='component'?'selected':''}>按组分逸散（默认）</option><option value="mixture" ${m.lossScope==='mixture'?'selected':''}>整股混合物同比逸散</option></select>${mixLoss?`<button class="btn small mini-action" data-action="cancel-mix-loss" data-id="${m.id}">撤销整股逸散</button>`:''}`:'<span class="src-tag">单物质按组分比例逸散</span>';
+    rows+=`<tr class="parent"><td><div class="feed-name"><span class="feed-code">${m.code}</span><span>${esc(m.name)}</span><span class="kind-tag ${m.kind==='mix'?'mix':''}">${m.kind==='mix'?'混合物':'纯物质'}</span></div></td><td class="ratio-cell">—</td><td class="amount-cell">${parentExternal}</td><td class="amount-cell">${parentEffective}</td><td>${lossParent}</td><td class="note-cell"><div class="feed-note-flex"><span class="src-tag ${isBasis?'active':''}">${modeText}</span>${autoRelation}${lossControl}<span>废气名</span><input style="width:90px" data-loss-label="${m.id}" value="${esc(m.lossLabel||'逸散废气')}">${m.kind==='mix'?`<button class="btn small mini-action" data-action="add-component" data-id="${m.id}">＋组分</button><button class="btn small mini-action" data-action="toggle-water" data-id="${m.id}">${m.autoWaterEnabled?'取消自动补水':'启用自动补水'}</button>`:''}<button class="btn small danger mini-action" data-action="del-material" data-id="${m.id}">删除原料</button></div></td></tr>`;
+    if(m.kind==='mix'){
+      m.components.forEach((c,idx)=>{
+        const isActive=String(c.name).trim()===String(m.activeName).trim(),isWater=c.autoWater||c.name==='水'||c.name==='H2O';
+        const extMass=num(f?.externalComponents?.[c.name]||0),effMass=num(f?.components?.[c.name]||0),lp=componentLossPct(m,c);
+        const effCell=isActive&&pureEditable?`<input class="input-user" data-pure-feed="${m.id}" type="text" inputmode="decimal" value="${rawNum(f?.activeMass)}">`:`<div class="formula-cell">${fmt(effMass)}</div>`;
+        const src=c.autoWater?'<span class="src-tag water">水：剩余比例自动补足至 100%</span>':isActive?'<span class="src-tag active">反应组分有效量</span>':'<span class="src-tag">随原料带入组分</span>';
+        const lossCell=m.lossScope==='mixture'?`<span class="loss-muted">随整股 ${fmt(m.mixLossPct,4)}%</span>`:`<span class="loss-pct"><input data-comp-loss="${m.id}|${c.id}" type="text" inputmode="decimal" value="${rawNum(c.lossPct||0,4)}">%</span>`;
+        rows+=`<tr class="child ${isActive?'active-child':''} ${isWater?'water-child':''}"><td><div class="feed-name"><span class="feed-code">${m.code}-${idx+1}</span><input data-comp="${m.id}|${c.id}" data-key="name" value="${esc(c.name)}" ${c.autoWater?'disabled':''}></div></td><td class="ratio-cell"><input data-comp="${m.id}|${c.id}" data-key="ratio" type="text" inputmode="decimal" value="${esc(c.ratio)}" ${c.autoWater?'disabled':''}></td><td class="amount-cell"><div class="formula-cell">${fmt(extMass)}</div></td><td class="amount-cell">${effCell}</td><td>${lossCell}</td><td class="note-cell"><div class="component-actions">${src}<span class="loss-muted">逸散量 ${fmt(num(f?.lossComponents?.[c.name]||0))} t/a</span>${c.autoWater?`<span class="loss-muted">来源：100%−其他组分</span>`:''}<button class="btn small danger" data-action="del-component" data-id="${m.id}" data-cid="${c.id}">删除组分</button></div></td></tr>`;
+      });
+    }else{
+      const c=m.components[0]||{},lp=componentLossPct(m,c),extMass=num(f?.externalComponents?.[m.activeName]||f?.external||0),effMass=num(f?.components?.[m.activeName]||f?.effective||0);
+      rows+=`<tr class="child active-child"><td><div class="feed-name"><span class="feed-code">${m.code}-1</span><span>${esc(m.activeName)}</span></div></td><td class="ratio-cell">100%</td><td class="amount-cell"><div class="formula-cell">${fmt(extMass)}</div></td><td class="amount-cell">${pureEditable?`<input class="input-user" data-pure-feed="${m.id}" type="text" inputmode="decimal" value="${rawNum(f?.activeMass)}">`:`<div class="formula-cell">${fmt(effMass)}</div>`}</td><td><span class="loss-pct"><input data-comp-loss="${m.id}|${c.id}" type="text" inputmode="decimal" value="${rawNum(lp,4)}">%</span></td><td class="note-cell"><span class="src-tag active">反应组分有效量</span> <span class="loss-muted">逸散 ${fmt(num(f?.lossComponents?.[m.activeName]||0))} t/a</span></td></tr>`;
+    }
+  }
+  return `<div class="feedtable-wrap"><table class="feedtable"><thead><tr><th>原料 / 组分</th><th class="ratio-cell">纯度 / 占比</th><th class="amount-cell">外部投料 t/a</th><th class="amount-cell">反应前有效量 t/a</th><th style="width:130px">逸散废气 %</th><th class="note-cell">驱动 / 来源 / 操作</th></tr></thead><tbody>${rows}</tbody></table></div><div class="hint" style="padding:6px 2px">逸散规则：默认按单个组分设置。选择“整股混合物同比逸散”后，该原料所有组分按同一比例扣减；点击“撤销整股逸散”即可恢复各组分自己的比例。只有设置了逸散比例的组分进入逸散废气，反应前有效量同步减少。</div>`;
+}
+function renderRouteRow(p,n,v){const rt=routeFor(p,n); return `<div class="stream"><span>${esc(n)}</span><span class="amt">${fmt(v)}</span><select data-route="${esc(n)}" data-key="phase"><option ${rt.phase==='液'?'selected':''}>液</option><option ${rt.phase==='气'?'selected':''}>气</option><option ${rt.phase==='固'?'selected':''}>固</option><option ${rt.phase==='气/液'?'selected':''}>气/液</option><option ${rt.phase==='待定'?'selected':''}>待定</option></select><select data-route="${esc(n)}" data-key="destination"><option ${rt.destination==='待流转'?'selected':''}>待流转</option><option ${rt.destination==='下游'?'selected':''}>下游</option><option ${rt.destination==='产品'?'selected':''}>产品</option><option ${rt.destination==='废气'?'selected':''}>废气</option><option ${rt.destination==='废水'?'selected':''}>废水</option><option ${rt.destination==='固废'?'selected':''}>固废</option><option ${rt.destination==='釜内'?'selected':''}>釜内</option></select></div>`;}
+function renderAnnual(calcs,batch=false){const pr=projectResults(calcs),div=batch?Math.max(1,num(state.project.batches)):1,unit=batch?'t/批':'t/a'; return `<div class="card"><div class="cardhead"><h2>${batch?'批次':'年度'}物料平衡</h2><div class="rightnote">同一套未舍入数据换算，不单独录两套结果。</div></div><div class="cardbody"><div class="flowbox"><div class="flowcol left"><b>投入</b>${pr.ins.map(x=>`<div class="stream"><span>${esc(x.name)}</span><span class="amt">${fmt(x.mass/div)}</span><span>${unit}</span><span class="hint">${esc(x.detail)}</span></div>`).join('')}<div class="totalbar"><span>合计</span><span>${fmt(pr.inTotal/div)} ${unit}</span></div></div><div class="flowsep">→</div><div class="flowcol right"><b>产出</b>${pr.outs.map(x=>`<div class="stream"><span>${esc(x.name)}</span><span class="amt">${fmt(x.mass/div)}</span><span>${unit}</span><span class="hint">${esc(x.detail)}</span></div>`).join('')}<div class="totalbar"><span>合计</span><span>${fmt(pr.outTotal/div)} ${unit}</span></div></div></div><div class="balance-row"><span>差值</span><b>${fmt(pr.diff/div)} ${unit}</b></div></div></div>`;}
+function renderElementBalanceTable(calcs,el,compact=false){
+  const d=elementBalanceData(calcs,el),n=Math.max(d.sources.length,d.destinations.length),tol=num(state.project.tolerance);
+  let rows='';for(let i=0;i<n;i++){const a=d.sources[i],b=d.destinations[i];rows+=`<tr><td class="num">${i+1}</td><td>${esc(a?.label||'')}</td><td class="num">${a&&d.input>0?fmt(a.mass/d.input*100,2):''}</td><td class="num">${a?fmt(a.mass):''}</td><td>${esc(b?.label||'')}</td><td class="num">${b&&d.output>0?fmt(b.mass/d.output*100,2):''}</td><td class="num">${b?fmt(b.mass):''}</td></tr>`;}
+  rows+=`<tr class="sub"><td>—</td><td>合计</td><td class="num">${d.input>0?'100.00':'—'}</td><td class="num">${fmt(d.input)}</td><td>合计</td><td class="num">${d.output>0?'100.00':'—'}</td><td class="num">${fmt(d.output)}</td></tr><tr><td>—</td><td colspan="2">来源 − 去向 差值</td><td class="num ${Math.abs(d.diff)<=tol?'balance-good':'balance-bad'}">${fmt(d.diff)}</td><td colspan="3">${d.unknownIn.length||d.unknownOut.length?`未设 ${el} 占比：${esc([...new Set([...d.unknownIn,...d.unknownOut])].join('、'))}`:'全部相关物质均有元素占比来源'}</td></tr>`;
+  return `<div class="report-section"><h3>元素平衡表（${esc(el)}）</h3><div class="report-note">元素质量分数优先使用人工占比；未填写时，有化学式的物质自动按化学式计算。</div><div class="report-scroll"><table class="report-table"><thead><tr><th>序号</th><th>${esc(el)} 来源</th><th>占比 %</th><th>t/a</th><th>${esc(el)} 去向</th><th>占比 %</th><th>t/a</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function renderElements(calcs){
+  const els=state.project.selectedElements||[],species=collectSpecies(calcs);
+  const chips=els.map(el=>`<span class="element-chip"><b>${esc(el)}</b><button title="删除该元素平衡" data-action="del-element" data-element="${esc(el)}">×</button></span>`).join('');
+  const matrix=`<div class="report-scroll"><table class="element-matrix"><thead><tr><th>物质 / 组分</th><th>化学式</th>${els.map(e=>`<th>${esc(e)} 质量占比 %</th>`).join('')}</tr></thead><tbody>${species.map(sp=>`<tr><td>${esc(sp.name)}</td><td>${esc(sp.formula||'—')}</td>${els.map(el=>{const row=state.project.elementFractions?.[sp.name],manual=row&&Object.prototype.hasOwnProperty.call(row,el)?row[el]:'',auto=elementFraction(sp.name,sp.formula,el);return `<td class="element-cell"><input data-element-species="${esc(sp.name)}" data-element-key="${esc(el)}" type="text" inputmode="decimal" value="${manual!==''&&manual!==undefined?esc(manual):''}" placeholder="${auto!==null?fmt(auto*100,3):'手填'}"><span>%</span><div class="element-source">${manual!==''&&manual!==undefined?'人工占比优先':auto!==null?`公式自动 ${fmt(auto*100,3)}%`:'无化学式/不可解析：请手填'}</div></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="card"><div class="cardhead"><h2>重要元素平衡</h2><div class="rightnote">可以建立 1 个或多个元素平衡；不写化学方程式时可直接填元素质量占比。</div></div><div class="cardbody"><div class="element-toolbar">${chips}<input id="newElementName" style="width:110px" placeholder="如 Al / Cl"><button class="btn small" data-action="add-element">＋增加元素</button></div>${els.length?matrix:'<div class="note warning">当前没有元素平衡。点击“增加元素”建立第一个元素平衡。</div>'}${els.map(el=>renderElementBalanceTable(calcs,el)).join('')}</div></div>`;
+}
+function renderWaterBalanceTable(calcs){
+  const d=waterBalanceData(calcs),n=Math.max(d.sources.length,d.destinations.length),tol=num(state.project.tolerance);let rows='';
+  for(let i=0;i<n;i++){const a=d.sources[i],b=d.destinations[i];rows+=`<tr><td class="num">${i+1}</td><td>${a?`<span class="water-kind">${esc(a.kind)}</span> ${esc(a.label)}`:''}</td><td class="num">${a?fmt(a.mass):''}</td><td>${b?`<span class="water-kind">${esc(b.kind)}</span> ${esc(b.label)}`:''}</td><td class="num">${b?fmt(b.mass):''}</td></tr>`;}
+  rows+=`<tr class="sub"><td>—</td><td>合计</td><td class="num">${fmt(d.input)}</td><td>合计</td><td class="num">${fmt(d.output)}</td></tr><tr><td>—</td><td>差值</td><td class="num ${Math.abs(d.diff)<=tol?'balance-good':'balance-bad'}">${fmt(d.diff)}</td><td colspan="2">${Math.abs(d.diff)<=tol?'平衡':'需检查水的来源/去向或未归属流股'}</td></tr>`;
+  return `<div class="report-scroll"><table class="report-table"><thead><tr><th>序号</th><th>水的来源</th><th>t/a</th><th>水的去向（项目边界）</th><th>t/a</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderWater(calcs){return `<div class="card"><div class="cardhead"><h2>水平衡</h2><div class="rightnote">分别识别原料带水、工艺补水、反应生成水、产品含水、废水/固废/废气含水和反应消耗水。</div></div><div class="cardbody">${renderWaterBalanceTable(calcs)}<div class="note" style="margin-top:8px">内部工序间转接水不重复计入项目总边界；“产品含水”取决于出料区该流股去向是否标记为“产品”。</div></div></div>`;}
+function reportMaterialTable(calcs){
+  const b=boundaryStreams(calcs),batch=Math.max(1,num(state.project.batches));
+  const expand=arr=>{const rows=[];for(const st of arr){rows.push({a:st.name,b:'—',ta:st.total,style:'unit'});for(const [n,m] of Object.entries(st.components).filter(([,v])=>v>1e-12))rows.push({a:'',b:n,ta:m,style:'comp'});rows.push({a:'小计',b:'',ta:st.total,style:'sub'});}return rows;};
+  const L=expand(b.inputs),R=expand(b.outputs),n=Math.max(L.length,R.length);let rows='';for(let i=0;i<n;i++){const a=L[i],o=R[i];rows+=`<tr class="${a?.style||o?.style||''}"><td class="num">${i+1}</td><td>${esc(a?.a||'')}</td><td>${esc(a?.b||'')}</td><td class="num">${a?fmt(a.ta/batch):''}</td><td class="num">${a?fmt(a.ta):''}</td><td>${esc(o?.a||'')}</td><td>${esc(o?.b||'')}</td><td class="num">${o?fmt(o.ta/batch):''}</td><td class="num">${o?fmt(o.ta):''}</td></tr>`;}
+  const ti=b.inputs.reduce((a,x)=>a+x.total,0),to=b.outputs.reduce((a,x)=>a+x.total,0);rows+=`<tr class="sub"><td>—</td><td>合计</td><td></td><td class="num">${fmt(ti/batch)}</td><td class="num">${fmt(ti)}</td><td>合计</td><td></td><td class="num">${fmt(to/batch)}</td><td class="num">${fmt(to)}</td></tr><tr><td>—</td><td colspan="3">投入 − 产出 差值</td><td class="num">${fmt(ti-to)}</td><td colspan="4"></td></tr>`;
+  return `<div class="report-section"><h3>装置年度物料平衡表（${esc(currentDevice()?.name)}）</h3><div class="report-note">左投入 · 右产出；父行是整股原料/流股，子行是组分；年度和批次来自当前装置同一套数据。</div><div class="report-scroll"><table class="report-table"><thead><tr><th>序号</th><th colspan="4">投入</th><th colspan="4">产出</th></tr><tr><th></th><th>名称</th><th>组分</th><th>t/批</th><th>t/a</th><th>名称</th><th>组分</th><th>t/批</th><th>t/a</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function reportProcessTables(calcs){return calcs.map(c=>{const ins=[];for(const f of Object.values(c.feeds)){ins.push({a:f.material.name,b:'外部投料',ta:f.external,style:'unit'});for(const [n,m] of Object.entries(f.externalComponents).filter(([,v])=>v>1e-12))ins.push({a:'',b:n,ta:m,style:'comp'});ins.push({a:'小计',b:'',ta:f.external,style:'sub'});}const ups=Object.entries(c.upstream||{}).filter(([,v])=>v>1e-12);if(ups.length){const t=ups.reduce((a,[,v])=>a+v,0);ins.push({a:'上游承接',b:'内部流股',ta:t,style:'unit'});for(const [n,m] of ups)ins.push({a:'',b:n,ta:m,style:'comp'});ins.push({a:'小计',b:'',ta:t,style:'sub'});}const outs=[];for(const g of (c.phaseGroups||[])){if(g.total<=1e-12)continue;outs.push({a:g.name,b:`→ ${g.destination}`,ta:g.total,style:'unit'});for(const [n,m] of Object.entries(g.components).filter(([,v])=>v>1e-12))outs.push({a:'',b:n,ta:m,style:'comp'});outs.push({a:'小计',b:'',ta:g.total,style:'sub'});}for(const l of c.feedLosses){outs.push({a:l.name,b:'→ 废气/逸散',ta:l.mass,style:'unit'});for(const [n,m] of Object.entries(l.components).filter(([,v])=>v>1e-12))outs.push({a:'',b:n,ta:m,style:'comp'});outs.push({a:'小计',b:'',ta:l.mass,style:'sub'});}const n=Math.max(ins.length,outs.length);let rows='';for(let i=0;i<n;i++){const a=ins[i],o=outs[i];rows+=`<tr class="${a?.style||o?.style||''}"><td>${esc(a?.a||'')}</td><td>${esc(a?.b||'')}</td><td class="num">${a?fmt(a.ta):''}</td><td>${esc(o?.a||'')}</td><td>${esc(o?.b||'')}</td><td class="num">${o?fmt(o.ta):''}</td></tr>`;}rows+=`<tr class="sub"><td>投入合计</td><td></td><td class="num">${fmt(c.inputTotal)}</td><td>产出合计</td><td></td><td class="num">${fmt(c.outputTotal)}</td></tr><tr><td colspan="2">差值</td><td class="num">${fmt(c.diff)}</td><td colspan="3"></td></tr>`;return `<div class="report-section"><h3>${esc(c.process.name)}（左投入 ｜ 右产出）</h3><div class="report-scroll"><table class="report-table"><thead><tr><th colspan="3">投入（含上游接入）</th><th colspan="3">产出（含废气）</th></tr><tr><th>名称</th><th>组分 / 来源</th><th>t/a</th><th>名称</th><th>组分 / 去向</th><th>t/a</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;}).join('');}
+function reportFlowTables(calcs){
+  const streams=[];let seq=1;for(let i=0;i<calcs.length;i++){const c=calcs[i];for(const g of (c.phaseGroups||[])){if(g.total<=1e-12)continue;streams.push({id:`S${seq++}`,process:c.process.name,name:g.name,route:`${c.process.name} → ${g.destination}`,phase:g.phase,total:g.total,components:g.components});}for(const l of c.feedLosses){streams.push({id:`S${seq++}`,process:c.process.name,name:l.name,route:`${c.process.name} → 废气/逸散`,phase:'气',total:l.mass,components:l.components});}}
+  const batch=Math.max(1,num(state.project.batches));const sumRows=streams.map(st=>`<tr><td>${st.id}</td><td>${esc(st.process)}</td><td>${esc(st.name)}</td><td>${esc(st.route)}</td><td>${esc(st.phase)}</td><td class="num">${fmt(st.total)}</td><td class="num">${fmt(st.total/batch)}</td><td>${esc(Object.entries(st.components).filter(([,v])=>v>1e-12).slice(0,5).map(([n,v])=>`${n} ${fmt(v/st.total*100,1)}%`).join('，'))}</td></tr>`).join('');
+  const compRows=streams.flatMap(st=>Object.entries(st.components).filter(([,v])=>v>1e-12).map(([n,v])=>`<tr><td>${st.id}</td><td>${esc(st.name)}</td><td>${esc(n)}</td><td class="num">${fmt(v)}</td><td class="num">${fmt(v/batch)}</td><td class="num">${fmt(st.total?v/st.total*100:0,2)}</td><td>${isWaterSpecies(calcs.find(c=>c.process.name===st.process)?.process||calcs[0]?.process,n)?'水':''}</td></tr>`)).join('');
+  return `<div class="report-section"><h3>流股汇总（可复制）</h3><div class="report-scroll"><table class="report-table flow-summary"><thead><tr><th>流股编号</th><th>工序</th><th>名称</th><th>来源 → 去向</th><th>相态</th><th>t/a</th><th>t/批</th><th>组分摘要</th></tr></thead><tbody>${sumRows}</tbody></table></div></div><div class="report-section"><h3>流股组分明细（可复制）</h3><div class="report-scroll"><table class="report-table flow-components"><thead><tr><th>流股编号</th><th>流股名称</th><th>组分</th><th>t/a</th><th>t/批</th><th>占比 %</th><th>是否水</th></tr></thead><tbody>${compRows}</tbody></table></div></div>`;
+}
+function renderReport(calcs){
+  const tabs=['物料平衡表','各工序组分明细表','元素平衡表','水平衡表','平衡图取数表'];if(!tabs.includes(state.reportTab))state.reportTab=tabs[0];
+  let body='';if(state.reportTab==='物料平衡表')body=reportMaterialTable(calcs);else if(state.reportTab==='各工序组分明细表')body=reportProcessTables(calcs);else if(state.reportTab==='元素平衡表')body=(state.project.selectedElements||[]).map(el=>renderElementBalanceTable(calcs,el)).join('')||'<div class="note warning">请先在“04 元素平衡”中增加至少一个元素。</div>';else if(state.reportTab==='水平衡表')body=`<div class="report-section"><h3>水平衡表（全项目，t/a）</h3>${renderWaterBalanceTable(calcs)}</div>`;else body=reportFlowTables(calcs);
+  return `<div class="card"><div class="cardhead"><h2>Excel 成果 · 五类表</h2><div class="rightnote">年度先行；批次、元素、水和取数表均自动衍生，导出为真正的 .xlsx 工作簿。</div></div><div class="cardbody"><div class="report-tabs">${tabs.map(t=>`<button class="${state.reportTab===t?'active':''}" data-report-tab="${t}">${t}</button>`).join('')}</div>${body}</div></div>`;
+}
+
+function renderMapping(){const rows=[
+['M1 / M2','0.0005 / 0.9995','固体投料逸散比例与保留率；用于把工艺有效投料反推成外部实际投料，差额进入粉尘/逸散。'],
+['14–17 行','氢氧化铝 + 盐酸 → 氯化铝 + 水','第一段反应的摩尔质量、化学计量系数、ν×M、基准比例和按基准放大的反应量。'],
+['18–21 行','氢铝粉 1400；99% 主组分 + 1% 水','“整股原料”和“反应组分有效量”必须分开；水作为随料带入水参与水平衡。'],
+['22–26 行','铝酸钙粉及其生成物','第二段是典型工程配比/复杂混合反应：可用质量基准比例计算，不要求用户一定写出完整分子反应式。'],
+['27–35 行','31% 盐酸、HCl 逸散、颗粒物','盐酸整股量由有效 HCl 需求和浓度反推；逸散可按整股混合物同比或逐组分比例扣除并单列废气；撤销整股后恢复组分比例。'],
+['36 行','新鲜水 217.49','工艺补水是独立外部输入，不能跟着目标产量或原料浓度被系统擅自同比改变。'],
+['37–40 行','进料 / 最终产品 / 滤渣 / 废气','项目边界总物料平衡；总计必须由具体流股相加得到。'],
+['40–52 行','年度量 ÷ 330','同一套年度底层数据换算成批次量；不另建第二套独立输入。'],
+['S/T/U 区','Al(OH)3、AlCl3、Al2O3 的元素质量分数','元素平衡的换算依据；能由化学式算就自动算；不写化学式时可人工给 1 个或多个元素质量占比。'],
+['过滤后产品方案','滤渣固含率、产品夹带不溶物等','属于分离模块的用户参数，不应由 AI/系统自己猜；默认主流 100%，用户只填分出去的比例。']];return `<div class="card"><div class="cardhead"><h2>原 Excel：数据用途核准</h2><div class="rightnote">不是照抄单元格，而是把每类单元格变成可复用的系统字段。</div></div><div class="cardbody"><div class="mapping"><div class="mh">原表区域</div><div class="mh">代表数据</div><div class="mh">在通用系统里的用途</div>${rows.map(r=>`<div class="src">${r[0]}</div><div>${r[1]}</div><div class="use">${r[2]}</div>`).join('')}</div><div class="note">因此最终数据模型必须同时保存：整股原料、组分纯度/占比、有效纯组分、投料逸散、反应计量/工程质量比例、反应量、剩余量、流股去向、年度↔批次换算、元素质量分数。只保存“总投料和总产出”会丢掉你原 Excel 里真正用于调平衡的数据。</div></div></div>`;}
+function render(){const calcs=calculateAll();renderNav();renderProcTabs();renderGlobalStatus(calcs);let html=''; if(state.view==='project')html=renderProjectSettings();else if(state.view==='process'){const c=calcs.find(x=>x.process.id===state.activeProcessId)||calcs[0];html=c?renderProcess(c):renderProjectSettings()}else if(state.view==='annual')html=renderAnnual(calcs,false);else if(state.view==='batch')html=renderAnnual(calcs,true);else if(state.view==='elements')html=renderElements(calcs);else if(state.view==='water')html=renderWater(calcs);else if(state.view==='report')html=renderReport(calcs);else html=renderMapping(); $('#view').innerHTML=html; saveLocal();}
+function pathSet(path,val){
+  const p=getProc(); if(path.startsWith('project.'))state.project[path.split('.')[1]]=numMaybe(val); else if(path==='proc.acceptUpstream')p.acceptUpstream=val==='是'; else if(path.startsWith('rxn.')){const [,id,key]=path.split('.');const r=p.reactions.find(x=>x.id===id);if(r)r[key]=numMaybe(val);} else if(path.startsWith('mat.')){const [,id,key]=path.split('.');const m=getMat(p,id);if(m)m[key]=numMaybe(val);} else if(path.startsWith('coeff.')){const [,rid,mid]=path.split('.');const r=p.reactions.find(x=>x.id===rid);if(r)r.coeffs[mid]=num(val);}
+}
+function numMaybe(v){return /^-?\d*(?:\.\d+)?$/.test(String(v).trim())&&String(v).trim()!==''?num(v):v;}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-action],[data-proc],[data-rxn],[data-view],[data-nav-proc],[data-report-tab]'); if(!t)return;
+  if(t.dataset.proc){state.activeProcessId=t.dataset.proc;state.view='process';render();return} if(t.dataset.navProc){state.activeProcessId=t.dataset.navProc;state.view='process';render();return} if(t.dataset.view){state.view=t.dataset.view;render();return} if(t.dataset.reportTab){state.reportTab=t.dataset.reportTab;render();return} if(t.dataset.rxn){getProc().activeReactionId=t.dataset.rxn;render();return}
+  const a=t.dataset.action,p=getProc();
+  if(a==='new-project'){state=blankState();migrateV21();migrateV30();render();}
+  else if(a==='load-organic'){const d=organicDevice();state=attachState({schemaVersion:'3.1',enterpriseName:'有机主副反应验收项目',devices:[d],activeDeviceId:d.id,view:'process',reportTab:'物料平衡表'});migrateV21();migrateV30();render();}
+  else if(a==='load-pac'){const d=pacDevice();state=attachState({schemaVersion:'3.1',enterpriseName:'聚合氯化铝示例项目',devices:[d],activeDeviceId:d.id,view:'process',reportTab:'物料平衡表'});migrateV21();migrateV30();render();}
+  else if(a==='load-demo'){const d=neutralizationDevice();state=attachState({schemaVersion:'3.1',enterpriseName:'酸碱中和验收项目',devices:[d],activeDeviceId:d.id,view:'process',reportTab:'物料平衡表'});migrateV21();migrateV30();render();}
+  else if(a==='add-process'){const np=blankModule('reaction',state.processes.length+1);state.processes.push(np);state.activeProcessId=np.id;state.view='process';render();}
+  else if(a==='add-reactant'||a==='add-product'){const side=a==='add-reactant'?'reactant':'product',idx=p.materials.filter(m=>m.side===side).length,code=String.fromCharCode((side==='reactant'?65:67)+idx),m={id:uid('m'),code,side,name:code+(side==='reactant'?' 原料':''),activeName:code,formula:'',molarMass:0,kind:'pure',feedMode:'effective',feedTotal:0,manualLock:false,driveMode:'ratio',pureFeedInput:0,excess:1,lossMode:'pct',lossValue:0,lossScope:'component',mixLossPct:0,lossLabel:'逸散废气',components:[]};if(side==='reactant')m.components=[{id:uid('c'),name:code,formula:'',ratio:100,lossPct:0}];p.materials.push(m);for(const r of p.reactions)r.coeffs[m.id]=0;render();}
+  else if(a==='add-rxn'||a==='add-rxn-legacy-disabled'){const r={id:uid('r'),name:`副反应 ${p.reactions.length}`,kind:'side',conversionPct:0,coeffs:{}};for(const m of p.materials)r.coeffs[m.id]=0;p.reactions.push(r);p.activeReactionId=r.id;render();}
+  else if(a==='del-rxn'){const idx=p.reactions.findIndex(r=>r.id===t.dataset.id);if(p.reactions.length>1&&idx>0){p.reactions.splice(idx,1);p.activeReactionId=p.reactions[0].id;render();}}
+  else if(a==='add-component'){const m=getMat(p,t.dataset.id);if(m){if(m.autoWaterEnabled===undefined)m.autoWaterEnabled=true;const wi=m.components.findIndex(c=>c.autoWater);const c={id:uid('c'),name:'其他组分',formula:'',ratio:0,lossPct:0};if(wi>=0)m.components.splice(wi,0,c);else m.components.push(c);normalizeComponents(m);render();}}
+  else if(a==='toggle-water'){const m=getMat(p,t.dataset.id);if(m){m.autoWaterEnabled=!m.autoWaterEnabled;if(m.autoWaterEnabled){let c=m.components.find(c=>c.name==='水'||c.name==='H2O');if(!c){c={id:uid('c'),name:'水',formula:'H2O',ratio:0,lossPct:0};m.components.push(c)}c.autoWater=true;}else{for(const c of m.components)c.autoWater=false;}normalizeComponents(m);render();}}
+  else if(a==='del-component'){const m=getMat(p,t.dataset.id);if(m&&m.kind==='mix'&&m.components.length>1){const c=m.components.find(x=>x.id===t.dataset.cid);m.components=m.components.filter(x=>x.id!==t.dataset.cid);if(c?.autoWater)m.autoWaterEnabled=false;if(c&&String(c.name).trim()===String(m.activeName).trim())m.activeName=m.components[0]?.name||m.activeName;normalizeComponents(m);render();}}
+  else if(a==='cancel-mix-loss'){const m=getMat(p,t.dataset.id);if(m){m.lossScope='component';m.mixLossPct=0;render();}}
+  else if(a==='add-device'){const d=blankDevice(`装置 ${String.fromCharCode(65+state.devices.length)}`);state.devices.push(d);state.activeDeviceId=d.id;state.view='process';migrateV21();migrateV30();render();}
+  else if(a==='switch-device'){state.activeDeviceId=t.dataset.id;state.view='process';render();}
+  else if(a==='go-process'){state.view='process';render();}
+  else if(a==='del-device'){if(state.devices.length<=1)return;const id=t.dataset.id,idx=state.devices.findIndex(d=>d.id===id);state.devices=state.devices.filter(d=>d.id!==id);if(state.activeDeviceId===id)state.activeDeviceId=state.devices[Math.max(0,Math.min(idx,state.devices.length-1))].id;render();}
+  else if(a==='del-process'){if(!p)return;const idx=state.processes.findIndex(x=>x.id===p.id);state.processes=state.processes.filter(x=>x.id!==p.id);normalizeProcessOrder();const next=state.processes[Math.max(0,Math.min(idx,state.processes.length-1))];if(next){state.activeProcessId=next.id;state.view='process'}else state.view='project';render();}
+  else if(a==='add-external-feed'){const m=newFeedMaterial(String.fromCharCode(65+p.materials.filter(x=>x.side==='reactant').length));p.materials.push(m);recodeMaterials(p);render();}
+  else if(a==='del-passive-feed'){p.materials=p.materials.filter(m=>m.id!==t.dataset.id);if(!p.materials.length)p.materials=[newFeedMaterial('A')];recodeMaterials(p);render();}
+  else if(a==='add-element'){const v=(document.getElementById('newElementName')?.value||'').trim();if(v&&!state.project.selectedElements.includes(v)){state.project.selectedElements.push(v);render();}}
+  else if(a==='del-element'){const el=t.dataset.element;state.project.selectedElements=(state.project.selectedElements||[]).filter(x=>x!==el);render();}
+  else if(a==='del-material'){const id=t.dataset.id,target=getMat(p,id);if(target?.side==='reactant'&&p.materials.filter(m=>m.side==='reactant').length<=1){alert('至少保留一个反应物；生成物可以自由增删。');return;}p.materials=p.materials.filter(m=>m.id!==id);for(const r of p.reactions)delete r.coeffs[id];if(p.quantBasisId===id)p.quantBasisId=p.materials.find(m=>m.side==='reactant')?.id;p.reactionBasisId=p.quantBasisId;recodeMaterials(p);render();}
+  else if(a==='toggle-reaction'){p.reactionEnabled=p.reactionEnabled===false;if(p.reactionEnabled){if(!p.materials.some(m=>m.side==='reactant'))p.materials.push(newFeedMaterial('A'));if(!p.materials.some(m=>m.side==='product')){const m={id:uid('m'),code:'C',side:'product',name:'C 生成物',activeName:'C',formula:'',molarMass:0,kind:'pure',components:[]};p.materials.push(m);}if(!p.reactions?.length){const r={id:uid('r'),name:'主反应',kind:'main',conversionPct:100,coeffs:{}};for(const m of p.materials)r.coeffs[m.id]=m.side==='product'||(m===p.materials.find(x=>x.side==='reactant'))?1:0;p.reactions=[r];}p.activeReactionId=p.reactions[0].id;p.quantBasisId=p.materials.find(m=>m.side==='reactant').id;}render();}
+  else if(a==='save-json'){download(`${safeName(state.project.name)}_物料平衡项目.json`,JSON.stringify(state,null,2),'application/json;charset=utf-8');}
+  else if(a==='export-xls'){exportXls();}
+});
+document.addEventListener('change',e=>{
+  const el=e.target,p=getProc();
+  if(el.dataset.addModule!==undefined){const type=el.value;if(type){const np=blankModule(type,state.processes.length+1);state.processes.push(np);normalizeProcessOrder();state.activeProcessId=np.id;state.view='process';el.value='';render();}return}
+  if(el.dataset.deviceName!==undefined){const d=state.devices.find(x=>x.id===el.dataset.deviceName);if(d){d.name=el.value||d.name;d.settings.name=d.name;}render();return}
+  if(el.dataset.enterpriseName!==undefined){state.enterpriseName=el.value;render();return}
+  if(el.dataset.upstreamMode!==undefined){p.upstreamMode=el.value;p.acceptUpstream=el.value!=='none';if(el.value!=='select')p.upstreamLinks=[];render();return}
+  if(el.dataset.upstreamLink!==undefined){if(!Array.isArray(p.upstreamLinks))p.upstreamLinks=[];const k=el.dataset.upstreamLink;if(el.checked&&!p.upstreamLinks.includes(k))p.upstreamLinks.push(k);if(!el.checked)p.upstreamLinks=p.upstreamLinks.filter(x=>x!==k);p.upstreamMode='select';render();return}
+  if(el.dataset.moduleSplitSpecies!==undefined){if(!p.moduleSplits)p.moduleSplits={};const n=el.dataset.moduleSplitSpecies,k=el.dataset.moduleSplitKey;if(!p.moduleSplits[n])p.moduleSplits[n]={};const sc=outletSchema(p),other=sc.editable.filter(x=>x!==k).reduce((a,x)=>a+num(p.moduleSplits[n][x]||0),0);p.moduleSplits[n][k]=Math.max(0,Math.min(100-other,num(el.value)));render();return}
+  if(el.dataset.moduleOutletName!==undefined){if(!p.moduleOutletNames)p.moduleOutletNames={};p.moduleOutletNames[el.dataset.moduleOutletName]=el.value;render();return}
+  if(el.dataset.moduleOutletDestination!==undefined){if(!p.moduleOutletDestinations)p.moduleOutletDestinations={};p.moduleOutletDestinations[el.dataset.moduleOutletDestination]=el.value;render();return}
+  if(el.dataset.path){
+    const mEx=el.dataset.path.match(/^mat\.([^.]*)\.excess$/);
+    if(mEx){const m=getMat(p,mEx[1]);if(m)m.excess=Math.max(1,num(el.value)||1);render();return}
+    pathSet(el.dataset.path,el.value);render();return
+  }
+  if(el.dataset.project){state.project[el.dataset.project]=el.value;if(el.dataset.project==='name')currentDevice().name=el.value;render();return}
+  if(el.dataset.procField){p[el.dataset.procField]=el.value;render();return}
+  if(el.dataset.procSelect){p[el.dataset.procSelect]=el.value;if(el.dataset.procSelect==='quantBasisId')p.reactionBasisId=p.quantBasisId;render();return}
+  if(el.dataset.basisId){
+    const before=calculateAll().find(c=>c.process.id===p.id),old=getMat(p,p.quantBasisId),next=getMat(p,el.dataset.basisId);
+    if(old&&old.id!==next?.id){const of=before?.feeds[old.id];if(of){old.excess=of.derivedExcess||1;old.driveMode='ratio';}}
+    if(next){const nf=before?.feeds[next.id];if(nf)next.pureFeedInput=nf.activeMass;next.driveMode='pure';p.quantBasisId=next.id;p.reactionBasisId=next.id;}
+    render();return;
+  }
+  if(el.dataset.driveMode){
+    const m=getMat(p,el.dataset.driveMode),before=calculateAll().find(c=>c.process.id===p.id),f=before?.feeds[m?.id];
+    if(m&&m.id!==p.quantBasisId){const mode=el.value;if(f){if(mode==='ratio')m.excess=f.derivedExcess||1;if(mode==='pure')m.pureFeedInput=f.activeMass;if(mode==='external')m.feedExternal=f.external;}m.driveMode=mode;}render();return;
+  }
+  if(el.dataset.pureFeed){const m=getMat(p,el.dataset.pureFeed);if(m){m.pureFeedInput=Math.max(0,num(el.value));if(m.id!==p.quantBasisId)m.driveMode='pure';}render();return}
+  if(el.dataset.feedExternal){const m=getMat(p,el.dataset.feedExternal);if(m&&m.id!==p.quantBasisId){m.feedExternal=Math.max(0,num(el.value));m.driveMode='external';}render();return}
+  if(el.dataset.rxnName){const r=p.reactions.find(x=>x.id===el.dataset.rxnName);if(r)r.name=el.value;render();return}
+  if(el.dataset.mat){const m=getMat(p,el.dataset.mat),k=el.dataset.key;if(m){m[k]=numMaybe(el.value);if(k==='kind'){if(m.kind==='mix'&&m.autoWaterEnabled===false)m.autoWaterEnabled=true;normalizeComponents(m)}if(k==='activeName'&&m.kind==='pure'){m.components[0].name=m.activeName;m.components[0].formula=m.formula}if(k==='formula'){if(m.kind==='pure')m.components[0].formula=m.formula;if(!num(m.molarMass)){const fm=formulaMass(m.formula);if(fm)m.molarMass=+fm.toFixed(4)}}}render();return}
+  if(el.dataset.comp){const [mid,cid]=el.dataset.comp.split('|'),m=getMat(p,mid),c=m?.components.find(x=>x.id===cid);if(c){c[el.dataset.key]=el.dataset.key==='ratio'?Math.max(0,num(el.value)):el.value;if(el.dataset.key==='name'&&(c.name==='水'||c.name==='H2O')&&!c.formula)c.formula='H2O';normalizeComponents(m)}render();return}
+  if(el.dataset.lossScope!==undefined){const m=getMat(p,el.dataset.lossScope);if(m){m.lossScope=el.value==='mixture'?'mixture':'component';normalizeLossConfig(m)}render();return}
+  if(el.dataset.mixLoss!==undefined){const m=getMat(p,el.dataset.mixLoss);if(m){m.lossScope='mixture';m.mixLossPct=clampPct(el.value)}render();return}
+  if(el.dataset.compLoss!==undefined){const [mid,cid]=el.dataset.compLoss.split('|'),m=getMat(p,mid),c=m?.components.find(x=>x.id===cid);if(c){m.lossScope='component';c.lossPct=clampPct(el.value)}render();return}
+  if(el.dataset.lossLabel!==undefined){const m=getMat(p,el.dataset.lossLabel);if(m)m.lossLabel=el.value||'逸散废气';render();return}
+  if(el.dataset.elementSpecies!==undefined){const sp=el.dataset.elementSpecies,key=el.dataset.elementKey;if(!state.project.elementFractions)state.project.elementFractions={};if(!state.project.elementFractions[sp])state.project.elementFractions[sp]={};const v=String(el.value).trim();if(v==='')delete state.project.elementFractions[sp][key];else state.project.elementFractions[sp][key]=clampPct(v);render();return}
+  if(el.dataset.splitSpecies!==undefined){const sp=splitFor(p,el.dataset.splitSpecies),k=el.dataset.splitKey,other=k==='gas'?sp.solid:sp.gas;sp[k]=Math.max(0,Math.min(100-other,num(el.value)));render();return}
+  if(el.dataset.roundTarget!==undefined){if(!p.roundTargets)p.roundTargets={};const v=String(el.value).trim();p.roundTargets[el.dataset.roundTarget]=v===''?'':Math.max(0,num(v));render();return}
+  if(el.dataset.phaseName!==undefined){if(!p.phaseNames)p.phaseNames={};p.phaseNames[el.dataset.phaseName]=el.value||({liquid:'液相出料',solid:'固相出料',gas:'气相出料'}[el.dataset.phaseName]);render();return}
+  if(el.dataset.phaseDestination!==undefined){if(!p.phaseDestinations)p.phaseDestinations={};p.phaseDestinations[el.dataset.phaseDestination]=el.value;render();return}
+  if(el.dataset.route){const r=routeFor(p,el.dataset.route);r[el.dataset.key]=el.value;render();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.target.blur();return;}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-view],[role=button][data-nav-proc]')){e.preventDefault();e.target.click();}});
+$('#jsonFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const raw=JSON.parse(await f.text());if(!raw.project&&!Array.isArray(raw.devices))throw Error('格式不符');state=normalizeState(raw);migrateV21();migrateV30();render()}catch(err){alert('项目文件无法读取：'+err.message)}e.target.value='';});
+function safeName(s){return String(s||'项目').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60)}
+function download(name,content,type){const blob=new Blob(['\ufeff',content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function workbookData(){
+  const calcs=calculateAll(),b=boundaryStreams(calcs),batch=Math.max(1,num(state.project.batches));
+  const expand=arr=>{const rows=[];for(const st of arr){rows.push([st.name,'—',st.total]);for(const [n,m] of Object.entries(st.components).filter(([,v])=>v>1e-12))rows.push(['',n,m]);rows.push(['小计','',st.total]);}return rows;};
+  const L=expand(b.inputs),R=expand(b.outputs),n=Math.max(L.length,R.length);
+  const annual=[[`${currentDevice()?.name||state.project.name} · 年度物料平衡表`],['序号','投入名称','投入组分','投入 t/批','投入 t/a','产出名称','产出组分','产出 t/批','产出 t/a']];
+  for(let i=0;i<n;i++){const a=L[i]||[],o=R[i]||[];annual.push([i+1,a[0]||'',a[1]||'',a[2]!=null?a[2]/batch:'',a[2]??'',o[0]||'',o[1]||'',o[2]!=null?o[2]/batch:'',o[2]??'']);}
+  const ti=b.inputs.reduce((a,x)=>a+x.total,0),to=b.outputs.reduce((a,x)=>a+x.total,0);
+  annual.push(['','合计','',ti/batch,ti,'合计','',to/batch,to],['','投入 − 产出 差值','','',ti-to,'','','','']);
+
+  const processes=[['各工序投入产出与组分明细（t/a）']];
+  for(const c of calcs){
+    processes.push([c.process.name],['投入名称','组分 / 来源','投入 t/a','产出名称','组分 / 去向','产出 t/a']);
+    const ir=[],or=[];
+    for(const f of Object.values(c.feeds)){ir.push([f.material.name,'外部投料',f.external]);for(const [n,m] of Object.entries(f.externalComponents).filter(([,v])=>v>1e-12))ir.push(['',n,m]);ir.push(['小计','',f.external]);}
+    const ups=Object.entries(c.upstream||{}).filter(([,v])=>v>1e-12);if(ups.length){const t=ups.reduce((a,[,v])=>a+v,0);ir.push(['上游承接','内部流股',t]);for(const [n,m] of ups)ir.push(['',n,m]);ir.push(['小计','',t]);}
+    for(const g of (c.phaseGroups||[])){if(g.total<=1e-12)continue;or.push([g.name,'→ '+g.destination,g.total]);for(const [n,m] of Object.entries(g.components).filter(([,v])=>v>1e-12))or.push(['',n,m]);or.push(['小计','',g.total]);}
+    for(const l of c.feedLosses){if(l.mass<=1e-12)continue;or.push([l.name,'→ 废气/逸散',l.mass]);for(const [n,m] of Object.entries(l.components||{}).filter(([,v])=>v>1e-12))or.push(['',n,m]);or.push(['小计','',l.mass]);}
+    const nn=Math.max(ir.length,or.length);for(let i=0;i<nn;i++){const a=ir[i]||[],o=or[i]||[];processes.push([a[0]||'',a[1]||'',a[2]??'',o[0]||'',o[1]||'',o[2]??'']);}
+    processes.push(['投入合计','',c.inputTotal,'产出合计','',c.outputTotal],['差值','',c.diff,'','',''],[]);
+  }
+
+  const elements=[['重要元素平衡表（t/a）']];
+  for(const el of (state.project.selectedElements||[])){
+    const d=elementBalanceData(calcs,el),nn=Math.max(d.sources.length,d.destinations.length);
+    elements.push([`元素：${el}`],['序号',`${el} 来源`,'来源占比 %','来源 t/a',`${el} 去向`,'去向占比 %','去向 t/a']);
+    for(let i=0;i<nn;i++){const a=d.sources[i],o=d.destinations[i];elements.push([i+1,a?.label||'',a&&d.input?a.mass/d.input*100:'',a?.mass??'',o?.label||'',o&&d.output?o.mass/d.output*100:'',o?.mass??'']);}
+    elements.push(['','合计',d.input?100:'',d.input,'合计',d.output?100:'',d.output],['','差值','',d.diff,'','',''],[]);
+  }
+
+  const wd=waterBalanceData(calcs),wn=Math.max(wd.sources.length,wd.destinations.length),water=[['水平衡表（t/a）'],['序号','水的来源','来源 t/a','水的去向','去向 t/a']];
+  for(let i=0;i<wn;i++){const a=wd.sources[i],o=wd.destinations[i];water.push([i+1,a?`${a.kind} · ${a.label}`:'',a?.mass??'',o?`${o.kind} · ${o.label}`:'',o?.mass??'']);}
+  water.push(['','合计',wd.input,'合计',wd.output],['','差值',wd.diff,'','']);
+
+  const flow=[['平衡图取数表（只提供数据，不自动绘图）'],['流股编号','工序','流股名称','来源 → 去向','相态','t/a','t/批','组分','组分量 t/a','组分占比 %']];let seq=1;
+  for(const c of calcs){
+    const groups=[...(c.phaseGroups||[]).filter(g=>g.total>1e-12),...c.feedLosses.filter(l=>l.mass>1e-12).map(l=>({name:l.name,destination:'废气/逸散',phase:'气',total:l.mass,components:l.components}))];
+    for(const g of groups){const id=`S${seq++}`,entries=Object.entries(g.components||{}).filter(([,v])=>v>1e-12);if(!entries.length)flow.push([id,c.process.name,g.name,`${c.process.name} → ${g.destination}`,g.phase,g.total,g.total/batch,'','','']);for(const [n,v] of entries)flow.push([id,c.process.name,g.name,`${c.process.name} → ${g.destination}`,g.phase,g.total,g.total/batch,n,v,g.total?v/g.total*100:0]);}
+  }
+  return {fileName:`${safeName(currentDevice()?.name||state.project.name)}_物料平衡成果.xlsx`,sheets:[{name:'年度物料平衡',rows:annual},{name:'各工序明细',rows:processes},{name:'元素平衡',rows:elements},{name:'水平衡',rows:water},{name:'平衡图取数',rows:flow}]};
+}
+function xmlText(v){return esc(String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,''));}
+function excelCol(n){let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
+function sheetXml(rows){
+  const maxCols=Math.max(1,...rows.map(r=>r.length)),widths=Array.from({length:maxCols},(_,c)=>{const len=Math.max(8,...rows.map(r=>String(r[c]??'').length));return Math.min(38,Math.max(10,len*1.65+2));});
+  const body=rows.map((row,ri)=>{
+    const title=ri===0,header=row.some(v=>['序号','投入名称','产出名称','水的来源','流股编号','组分 / 来源'].includes(String(v))),total=row.some(v=>/^(合计|差值|投入合计|产出合计|小计|投入 − 产出 差值)$/.test(String(v)));
+    const cells=row.map((v,ci)=>{if(v===''||v===null||v===undefined)return '';const ref=excelCol(ci+1)+(ri+1),style=title?3:header?1:total?2:(typeof v==='number'?4:0);if(typeof v==='number'&&Number.isFinite(v))return `<c r="${ref}" s="${style}"><v>${v}</v></c>`;return `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xmlText(v)}</t></is></c>`;}).join('');
+    return `<row r="${ri+1}" ${title?'ht="24" customHeight="1"':''}>${cells}</row>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData></worksheet>`;
+}
+function xlsxFiles(sheets){
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.############"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Microsoft YaHei"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Microsoft YaHei"/></font><font><b/><sz val="11"/><name val="Microsoft YaHei"/></font><font><b/><sz val="14"/><color rgb="FF21384F"/><name val="Microsoft YaHei"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF29465F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF0F4"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD6E0E6"/></left><right style="thin"><color rgb="FFD6E0E6"/></right><top style="thin"><color rgb="FFD6E0E6"/></top><bottom style="thin"><color rgb="FFD6E0E6"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="常规" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files={'[Content_Types].xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,'_rels/.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,'xl/workbook.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xmlText(s.name.slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,'xl/_rels/workbook.xml.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,'xl/styles.xml':styles};
+  sheets.forEach((s,i)=>files[`xl/worksheets/sheet${i+1}.xml`]=sheetXml(s.rows));return files;
+}
+let CRC_TABLE=null;
+function crc32(data){if(!CRC_TABLE){CRC_TABLE=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;CRC_TABLE[n]=c>>>0;}}let c=0xffffffff;for(const b of data)c=CRC_TABLE[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+  const head=(n,values)=>{const b=new Uint8Array(n),d=new DataView(b.buffer);values.forEach(([o,v,size])=>size===2?d.setUint16(o,v,true):d.setUint32(o,v,true));return b;};
+  for(const [name,content] of Object.entries(files)){
+    const nb=enc.encode(name),data=typeof content==='string'?enc.encode(content):content,crc=crc32(data);
+    const local=head(30,[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,0,2],[12,0,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,nb.length,2],[28,0,2]]);
+    chunks.push(local,nb,data);
+    const c=head(46,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,0,2],[14,0,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,offset,4]]);central.push(c,nb);offset+=local.length+nb.length+data.length;
+  }
+  const centralSize=central.reduce((a,b)=>a+b.length,0),count=Object.keys(files).length,end=head(22,[[0,0x06054b50,4],[4,0,2],[6,0,2],[8,count,2],[10,count,2],[12,centralSize,4],[16,offset,4],[20,0,2]]);
+  return new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function downloadBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
+function exportXls(){const data=workbookData(),blob=zipStore(xlsxFiles(data.sheets));downloadBlob(data.fileName,blob);return {...data,blob};}
+render();
+})();
+</script>
+</body>
+</html>
