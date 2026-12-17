@@ -6,9 +6,9 @@ const archiveRead151=key=>{try{const x=JSON.parse(localStorage.getItem(key));ret
 function archiveInit151(){
  if(!embeddedEnterprise151)return null;
  const a=embeddedEnterprise151,base=copy(a.enterprise);
- U.KEY='eia-v162-archive-'+a.id;
+ U.KEY='eia-v163-archive-'+a.id;
  let local=archiveRead151(U.KEY),key=U.KEY;
- if(!local){for(const k of ['eia-v162-case-d1zrf-20261216','eia-v162-20261216','eia-v161-archive-'+a.id,'eia-v161-case-d1zrf-20261216','eia-v161-20261216','eia-v160-archive-'+a.id,'eia-v160-case-d1zrf-20261216','eia-v160-20261216','eia-v151-library-r1-case-d1zrf-20261216',archiveBase151,'eia-v151-20261216','eia-v150-case-d1zrf-20261216','eia-v150-20261216']){
+ if(!local){for(const k of ['eia-v163-case-d1zrf-20261216','eia-v163-20261216','eia-v162-archive-'+a.id,'eia-v162-case-d1zrf-20261216','eia-v162-20261216','eia-v161-archive-'+a.id,'eia-v161-case-d1zrf-20261216','eia-v161-20261216','eia-v160-archive-'+a.id,'eia-v160-case-d1zrf-20261216','eia-v160-20261216','eia-v151-library-r1-case-d1zrf-20261216',archiveBase151,'eia-v151-20261216','eia-v150-case-d1zrf-20261216','eia-v150-20261216']){
    const x=archiveRead151(k);if(x&&x.company===base.company&&x.ds.some(d=>base.ds.some(v=>v.name===d.name))){local=x;key=k;break}
  }}
  if(local&&JSON.stringify(local)!==JSON.stringify(base)){
@@ -34,7 +34,7 @@ function archiveCacheActive151(){
  if(lastCacheRef151===U.R&&lastCacheKey151===U.KEY)return;
  // Keep cached results separate; changes to the cache cannot influence source calculations.
  try{
-  cache151[U.P.id]={version:'V1.6.2',computedAt:new Date().toISOString(),calculation:copy(U.R)};
+  cache151[U.P.id]={version:'V1.6.3',computedAt:new Date().toISOString(),calculation:copy(U.R)};
   for(const k of Object.keys(cache151))if(!W.ds.some(d=>d.id===k))delete cache151[k];
   localStorage.setItem(U.KEY+'-results',JSON.stringify(cache151));cacheNotice151='';lastCacheRef151=U.R;lastCacheKey151=U.KEY
  }catch{cacheNotice151='本地计算结果缓存空间不足或不可用；原始输入照常保存，请导出完整网页或企业 JSON。'}
@@ -45,12 +45,12 @@ function archiveState151(){
  // Recalculate each device through the exact same independent forward solver; no global state or input mutation.
  for(const d of enterprise.ds){try{
   const calc=window.EIACompute.solveProject(d);
-  results[d.id]={name:d.name,version:'V1.6.2',status:calc.result.blocked?'blocked':'calculated',calculation:copy(calc.result)}
- }catch(e){results[d.id]={name:d.name,version:'V1.6.2',status:'error',error:String(e.message)}}}
+  results[d.id]={name:d.name,version:'V1.6.3',status:calc.result.blocked?'blocked':'calculated',calculation:copy(calc.result)}
+ }catch(e){results[d.id]={name:d.name,version:'V1.6.3',status:'error',error:String(e.message)}}}
  return {format:'eia-enterprise-151',id:uid('archive'),savedAt:new Date().toISOString(),enterprise,results}
 }
 function archiveJSON151(){const a=archiveState151();return JSON.stringify({...a.enterprise,_eia151:{format:a.format,id:a.id,savedAt:a.savedAt,results:a.results}},null,2)}
-function archiveName151(){return 'EIA_Material_Balance_V1.6.2_'+String(W.company||'Project').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)+'_'+new Date().toISOString().slice(0,10)+'.html'}
+function archiveName151(){return 'EIA_Material_Balance_V1.6.3_'+String(W.company||'Project').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)+'_'+new Date().toISOString().slice(0,10)+'.html'}
 function archiveMenu151(){
  if(holdArchive151)return archiveConflictDialog151();
  dialog('另存为网页',`<p>保存当前企业的全部物质、生产／示例装置、工序、反应矩阵、输入参数及重新计算的结果快照。</p><table class="t"><thead><tr><th>保存内容</th><th>范围</th></tr></thead><tbody><tr><td>企业和公共物质库</td><td>${h(W.company)} · ${W.pool.length} 种物质</td></tr><tr><td>全部装置</td><td>${W.ds.length} 套</td></tr><tr><td>计算结果</td><td>逐装置使用原计算程序重新核算，保存状态与结果；打开再计算，不将缓存作为输入</td></tr><tr><td>离线网页</td><td>单个 HTML，换电脑可直接打开</td></tr></tbody></table><label>文件名<input name="filename" value="${h(archiveName151())}" required></label><p class="hint">同名且内容不同则提示选择网页数据、本机数据或独立副本。JSON 导出与恢复保留。</p>`,f=>{let n=String(f.filename||'').trim();if(!n||/[\\/:*?"<>|]/.test(n))return fail('请填写有效文件名');if(!n.toLowerCase().endsWith('.html'))n+='.html';saveEnterpriseHTML151(n,true)},'另存为网页','bigdlg')
@@ -80,7 +80,7 @@ async function saveCurrent160(){
  if(holdArchive151)return archiveConflictDialog151();
  if(!window.showOpenFilePicker){toast('当前浏览器不支持覆盖原文件，将通过另存为下载完整网页');return archiveMenu151()}
  try{
-  if(!archiveHandle160){const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'物料平衡网页',accept:{'text/html':['.html']}}]});const file=await handle.getFile(),source=await file.text();if(!source.includes('const embeddedEnterprise151=')||!source.includes('V1.6.2'))throw Error('请选择当前 V1.6.2 物料平衡网页，不覆盖历史版本或其他文件');archiveHandle160=handle}
+  if(!archiveHandle160){const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'物料平衡网页',accept:{'text/html':['.html']}}]});const file=await handle.getFile(),source=await file.text();if(!source.includes('const embeddedEnterprise151=')||!source.includes('V1.6.3'))throw Error('请选择当前 V1.6.3 物料平衡网页，不覆盖历史版本或其他文件');archiveHandle160=handle}
   const a=archiveState151(),html=await rewriteStandalone151(s=>replaceEmbedded151(s,a)),w=await archiveHandle160.createWritable();await w.write(html);await w.close();toast('已保存网页 '+archiveHandle160.name)
  }catch(e){if(e.name!=='AbortError')toast('保存失败：'+e.message+'；可另存为网页')}
 }

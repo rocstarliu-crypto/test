@@ -2,8 +2,8 @@ from pathlib import Path
 import hashlib,json,subprocess,tempfile,sys,re
 root=Path(__file__).resolve().parent.parent
 old=root/'正式版本/V1.4.7/EIA_Material_Balance_V1.4.7_Project_A.html'
-new=root/'正式版本/V1.6.2/EIA_Material_Balance_V1.6.2_Project_A.html'
-baseline=root/'正式版本/V1.6.1/EIA_Material_Balance_V1.6.1_Project_A.html'
+new=root/'正式版本/V1.6.3/EIA_Material_Balance_V1.6.3_Project_A.html'
+baseline=root/'正式版本/V1.6.2/EIA_Material_Balance_V1.6.2_Project_A.html'
 assert hashlib.sha256(old.read_bytes()).hexdigest()=='e5521d67bead24fcb3b9c954f4ca80ea537e7f6137acc5f7880867a2d2d21191'
 assert hashlib.sha256((root/'正式版本/V1.5.0/EIA_Material_Balance_V1.5.0_Project_A.html').read_bytes()).hexdigest()=='4a1e0d0c40e8dc722ef3b0c7486cb754108c99c060f665736513f092396eb130'
 manifest=json.loads((new.parent/'文件校验-Artifact-Manifest.json').read_text())
@@ -21,6 +21,6 @@ for p in (root/'版本说明-Version-Records').glob('*.md'):
         if not ref.startswith(('https:','http:')):assert (p.parent/ref).exists(),f'{p}: {ref}'
 print('PASS version record links',flush=True)
 subprocess.run(['node',root/'tests/Repair_161.cjs',baseline,new],check=True)
-subprocess.run(['node',root/'tests/Case2_161.cjs',new,baseline,baseline.parent/'EIA_V1.6.1_Case_2.json'],check=True)
-for test in ['Step_160.cjs','Archive_Trace_162.cjs','UI_161.cjs']:
+subprocess.run(['node',root/'tests/Case2_161.cjs',new,baseline,baseline.parent/'EIA_V1.6.2_Case_2.json'],check=True)
+for test in ['Step_160.cjs','Archive_Trace_163.cjs','UI_161.cjs']:
     subprocess.run(['node',root/'tests'/test,new],check=True)

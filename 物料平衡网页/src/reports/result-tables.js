@@ -892,7 +892,7 @@ async function exportXlsx() {
   finally { UI.yr = y; UI.elScope = sc; }
 }
 
-/* V1.6.2: read-only enterprise EIA workbook; reuse canonical solver and report renderers. */
+/* V1.6.3: read-only enterprise EIA workbook; reuse canonical solver and report renderers. */
 function buildEia162(){
  const devices=window.D13.production162();
  if(!devices.length)throw Error('没有已建工序的生产装置。示例及空白装置不导出。');
@@ -910,7 +910,22 @@ function buildEia162(){
    const elMissing=U.R.feedList.concat(U.R.terminals).some(x=>{const e=U.R.elOf(x.comp);return e.none>EPS||e.other>EPS});
    const element=viewElementOld(true)+(elMissing?'<h4>元素数据不完整：存在未填组成或未涵盖部分，不能判定完整元素平衡。</h4>':'');
    const html='<h3>物料平衡表</h3>'+V3.renderGrid(V3.matModel(),false)+'<h3>P4 分工序物料平衡</h3>'+viewP4(true)+'<h3>水平衡表</h3>'+water+'<h3>元素平衡表</h3>'+element;
-   const ws=sheetFrom(pre,html);
+   // EIA-only eight-column output. Existing on-screen/report export tables remain unchanged.
+   const detached=document.createElement('div');detached.innerHTML=html;
+   for(const table of Array.from(detached.querySelectorAll('table'))){
+    const header=table.tHead?.rows[0];
+    if(!header||header.cells[0]?.textContent.trim()!=='序号'){
+     // Only the water-balance auxiliary stream-composition table is not an input/output table.
+     const section=table.closest('section');if(section&&section.querySelector('h3')?.textContent.trim()==='各流股含水量')section.remove();else throw Error('环评表发现非标准的左右投入产出表');
+     continue;
+    }
+    for(const row of Array.from(table.rows))row.deleteCell(0);
+    header.cells[0].textContent='物料名称/组分';header.cells[3].textContent='物料名称/组分';
+    const top=table.tHead.insertRow(0);
+    for(const t of ['投入','产出']){const cell=document.createElement('th');cell.colSpan=4;cell.textContent=t;top.appendChild(cell)}
+   }
+   const ws=sheetFrom(pre,detached.innerHTML);
+   ws['!cols']=[24,18,14,14,24,18,14,14].map(wch=>({wch}));
    for(const cell of Object.values(ws))if(cell&&cell.t==='n')cell.z=cell.v>0&&cell.v<.0001?'"<0.0001"':'0.####';
    let base=(String(i+1).padStart(2,'0')+' '+d.name).replace(/[\x5b\x5d:*?\/\\]/g,'_').replace(/'+$/,'').slice(0,31).replace(/'+$/,'');let name=base,j=2;
    while(titles.has(name.toLowerCase())){const tail='-'+j++;name=base.slice(0,31-tail.length)+tail}
