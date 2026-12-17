@@ -1,4 +1,4 @@
-name: EIA V1.6.3 independent Chromium repair
+name: EIA V1.6.4 output precision regression
 on:
   push:
     branches: [test/eia-v161-repair-20261217]
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: independent-v163
+          name: independent-v164
           path: |
             comparison.md
             old.log
@@ -53,9 +53,9 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium
       - run: gzip -dc .eia-v161-test/new.html.gz > new.html; sha256sum new.html
-      - run: node .eia-v161-test/Export_163.cjs new.html
+      - run: node .eia-v161-test/check-browser164.cjs new.html evidence164
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: export-v163
-          path: evidence163/*
+          name: export-v164
+          path: evidence164/*
