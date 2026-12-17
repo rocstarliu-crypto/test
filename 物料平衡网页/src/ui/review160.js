@@ -8,7 +8,7 @@ const r160Bar=(l,b='')=>'<div class="line bar14"><h3>'+l+'</h3>'+b+'</div>';
 const r160Box=(l,b)=>'<section class="r160box">'+r160Bar(l)+b+'</section>';
 const r160Input=(p,v,type='number')=>'<input type="'+type+'" '+(type==='number'?'min="0" step="any" ':'')+'data-r160="'+h(p)+'" value="'+h(v??'')+'">';
 const r160Select=(p,v,ls)=>'<select data-r160="'+h(p)+'">'+ls.map(([k,n])=>opt(k,n,v)).join('')+'</select>';
-let order160=[],feed160=null,stepIndex160=0,stepUnit160='',dose160=null;
+let order160=[],feed160=null,stepIndex160=0,stepUnit160='',dose160=null,modeDraft166=null;
 const selectedStep160=()=>M()?.step?.steps?.[stepIndex160];
 function orderOpen160(){
  order160=P().units.map(u=>({id:u.id,name:u.name,type:u.type,mods:[1,2,3,4].filter(i=>enabled(u,i)),hidden:[]}));orderShow160();
@@ -61,24 +61,49 @@ const gross160=f=>f.basis==='pure'?Number(f.qty)/(f.parts[0].pct/100):Number(f.q
 const water160=()=>names().find(s=>s.isWater)?.id||'';
 function feedShow160(){
  const f=feed160;remainder160(f);const g=gross160(f);
- const rows=f.parts.map((p,i)=>[r160Select('part|'+i+'|sid',p.sid,[['','请选择'],...sopts().filter(([id])=>id===p.sid||!f.parts.some(z=>z.sid===id))]),f.kind==='pure'?'100':i===f.parts.length-1?'<b>'+fmt(p.pct)+'%（自动）</b>':r160Input('part|'+i+'|pct',p.pct),fmt(g*p.pct/100),r160Input('part|'+i+'|loss',p.loss),fmt(g*p.pct/100*(1-p.loss/100)),hasRx160(V())&&rxUses(M(),p.sid)?'<label><input type="checkbox" data-r160="part|'+i+'|take" '+(p.take!==false?'checked':'')+'>参与</label>':'不参与 / 随料',f.kind==='mix'&&i>0&&i<f.parts.length-1?r160Btn('PartDel','删除',i,'link'):'—']);
- dialog('新增 / 编辑投料','<div class="form13"><label>名称'+r160Input('feed|title',f.title,'text')+'</label><label>形态'+r160Select('feed|kind',f.kind,[['pure','纯物质'],['mix','混合物']])+'</label><label>数量口径'+r160Select('feed|basis',f.basis,[['gross','整股投料量'],...(f.kind==='mix'?[['pure','首组分纯量']]:[])])+'</label><label>数量 '+amount()+r160Input('feed|qty',f.qty)+'</label></div>'+r160Table(['装置物质','质量占比 %','组分投料量','逸散 %','净入釜','反应关联','操作'],rows)+(f.kind==='mix'?r160Btn('PartAdd','添加组分','','ghost','plus'):'')+'<div class="math14">整股 '+fmt(g)+' '+amount()+'；最后组分自动满减</div>',()=>{
+ const rows=f.parts.map((p,i)=>[r160Select('part|'+i+'|sid',p.sid,[['','请选择'],...sopts().filter(([id])=>id===p.sid||!f.parts.some(z=>z.sid===id))]),f.kind==='pure'?'100':i===f.parts.length-1?'<b data-f166-rem>'+fmt(p.pct)+'%（自动）</b>':r160Input('part|'+i+'|pct',p.pct),'<span data-f166-mass="'+i+'">'+fmt(g*p.pct/100)+'</span>',f.native&&f.scope==='whole'&&i>0?'随整股':r160Input('part|'+i+'|loss',p.loss),'<span data-f166-net="'+i+'">'+fmt(g*p.pct/100*(1-(f.native&&f.scope==='whole'?f.parts[0].loss:p.loss)/100))+'</span>',hasRx160(V())&&rxUses(M(),p.sid)?'<label><input type="checkbox" data-r160="part|'+i+'|take" '+(p.take!==false?'checked':'')+'>参与</label>':'不参与 / 随料',f.kind==='mix'&&i>0&&i<f.parts.length-1?r160Btn('PartDel','删除',i,'link'):'—']);
+ dialog('新增 / 编辑投料','<div class="form13"><label>名称'+r160Input('feed|title',f.title,'text')+'</label><label>形态'+r160Select('feed|kind',f.kind,[['pure','纯物质'],['mix','混合物']])+'</label><label>数量口径'+r160Select('feed|basis',f.basis,f.base&&f.kind==='mix'?[['pure','基准纯量']]:[['gross','整股投料量'],...(f.kind==='mix'?[['pure','首组分纯量']]:[])])+'</label><label>数量 '+amount()+r160Input('feed|qty',f.qty)+'</label>'+(f.native&&f.kind==='mix'?'<label>逸散范围'+r160Select('feed|scope',f.scope,[['active','分组分逸散'],['whole','整股同比']])+'</label>':'')+'</div>'+r160Table(['装置物质','质量占比 %','组分投料量','逸散 %','净入釜','反应关联','操作'],rows)+(f.kind==='mix'?r160Btn('PartAdd','添加组分','','ghost','plus'):'')+'<div class="math14" data-f166-total>整股 '+fmt(g)+' '+amount()+'；最后组分自动满减</div>',()=>{
+  remainder160(f);const g=gross160(f);
   if(!f.title.trim()||f.qty===''||!Number.isFinite(g)||g<0||f.parts.some(p=>!p.sid||!Number.isFinite(p.pct)||p.pct<0||p.loss<0||p.loss>=100)||new Set(f.parts.map(p=>p.sid)).size!==f.parts.length)return fail('请核对名称、投料量、占比和逸散率');
+  if(f.native)return applyNative166(f,g);
   U.snap();const x=M(),ls=x.supp??=[],i=ls.findIndex(c=>c.id===f.id),v={id:f.id,title:f.title.trim(),qty:g,sid:f.parts[0].sid,parts:f.parts.map(({sid,pct,loss})=>({sid,pct,loss})),cat:f.parts.length===1&&U.R.S[f.parts[0].sid]?.isWater?'water':'raw'};
   (x.exclude??={});for(const k of Object.keys(x.exclude))if(k.startsWith(f.id+'|'))delete x.exclude[k];for(const p of f.parts)if(p.take===false)x.exclude[f.id+'|'+p.sid]=true;
   if(i<0)ls.push(v);else ls[i]=v;redraw()
  },'保存投料','bigdlg')
 }
+function refreshFeed166(){const f=feed160;remainder160(f);const g=gross160(f);const set=(sel,v)=>{const e=pop.querySelector(sel);if(e)e.textContent=v};set('[data-f166-rem]',fmt(f.parts.at(-1).pct)+'%（自动）');set('[data-f166-total]','整股 '+fmt(g)+' '+amount()+'；最后组分自动满减');f.parts.forEach((p,i)=>{set('[data-f166-mass="'+i+'"]',fmt(g*p.pct/100));set('[data-f166-net="'+i+'"]',fmt(g*p.pct/100*(1-(f.native&&f.scope==='whole'?f.parts[0].loss:p.loss)/100)))})}
 function editCol160(c){
- const x=M(),i=x.cols.indexOf(c),v=stats.get(V().id).flows[c.id],base=!isStep160(V())&&x.rx.length&&c.id===x.basis,linked=v.linked;
- // Existing native columns retain their authority variables and loss units; editing is not a second feed.
- const gross=v.gross,q=base?x.base:gross;
- dialog('编辑投料 · '+h(c.title||sn(c.sid)),nameField(c.title||sn(c.sid),'名称')+'<label>'+(base?'基准纯量':'实际整股投料量')+' '+amount()+'<input name="qty" type="number" step="any" min="0" required value="'+h(q)+'"></label>'+(linked?'<label>过量系数<input name="k" type="number" step="any" min="0" value="'+h(c.excess)+'" disabled></label>':'')+r160Table(['组分','含量 %','逸散系数'],feedParts160(c).map((p,j)=>[h(sn(p.sid)),j||!c.mix?fmt(p.pct):'<input name="purity" type="number" min="0.000001" step="any" value="'+h(c.purity)+'">',j?fmt(p.loss)+'%':'<input name="loss" type="number" step="any" min="0" value="'+h(c.loss)+'"> '+(c.lu==='kgt'?'kg/t':'%')]))+'<p class="muted">普通矩阵的组分、过量系数及基准仍沿用同一原始参数。'+(c.mix?'混合物详细组分可在原投料明细中编辑。':'')+'</p>',f=>{
-  if(!f.label||f.qty===''||!Number.isFinite(+f.qty)||+f.qty<0||+f.loss<0||+f.loss>=(c.lu==='kgt'?1000:100)||c.mix&&(!(Number(f.purity)>0)||Number(f.purity)+(c.others||[]).reduce((a,p)=>a+p.pct,0)>100))return fail('请核实数量、含量和逸散率');
-  U.snap();c.title=f.label;c.loss=+f.loss;if(c.mix)c.purity=+f.purity;
-  if(isStep160(V()))(x.step.raw??={})[c.id]=+f.qty;
-  else if(base)x.base=+f.qty;else if(linked&&+f.qty!==q){c.actual=+f.qty;c.overridePure=false;c.feedAuthority='amount'}else if(!linked)c.qty=+f.qty;redraw()
- },'保存','bigdlg')
+ const x=M(),v=stats.get(V().id).flows[c.id],base=!isStep160(V())&&!x.independent&&x.rx.length&&c.id===x.basis;
+ const parts=feedParts160(c);for(const p of parts)p.take=active(x,c.id,p.sid);
+ feed160={id:c.id,native:true,title:c.title||sn(c.sid),qty:base?x.base:v.gross,kind:c.mix?'mix':'pure',basis:base&&c.mix?'pure':'gross',base:!!base,linked:!!v.linked,scope:c.scope||'active',parts};
+ feed160.original=copy(feed160);feedShow160()
+}
+function applyNative166(f,g){
+ const x=M(),c=x.cols.find(c=>c.id===f.id&&!c.product);if(!c)return fail('投料已不存在');
+ const old=f.original,first=f.parts[0],last=f.parts.at(-1),mix=f.kind==='mix',oldSid=c.sid;
+ if(first.sid!==oldSid&&x.cols.some(q=>q!==c&&q.sid===first.sid))return fail('反应矩阵已存在该物质；请在其独立投料中添加，避免重复矩阵列');
+ if(f.base&&f.basis==='gross'&&mix)return fail('基准投料按首组分纯量填写');
+ if(!(first.pct>0))return fail('首组分含量必须大于0');
+ U.snap();
+ c.title=f.title.trim();
+ const changed=JSON.stringify(f.parts.map(({sid,pct,loss})=>({sid,pct,loss})))!==JSON.stringify(old.parts.map(({sid,pct,loss})=>({sid,pct,loss})))||f.kind!==old.kind;
+ if(changed){
+  const prev=new Map([[c.sid,{loss:c.loss,lu:c.lu}],...(c.others||[]).map(e=>[e.sid,e]),[c.carry,{loss:c.carryLoss,lu:c.carryLu}]]);
+  const rateOf=p=>{const q=prev.get(p.sid);const lu=q?.lu||'pct';return {loss:lu==='kgt'?p.loss*10:p.loss,lu}};
+  if(x.independent&&oldSid!==first.sid)for(const br of x.rx)if(br.key===oldSid)br.key=first.sid;
+  c.sid=first.sid;c.mix=mix;c.purity=mix?first.pct:100;Object.assign(c,rateOf(first));
+  c.others=mix?f.parts.slice(1,-1).map(p=>({sid:p.sid,pct:p.pct,...rateOf(p)})):[];
+  c.carry=mix?last.sid:'';const q=mix?rateOf(last):{loss:0,lu:'pct'};c.carryLoss=q.loss;c.carryLu=q.lu;
+ }
+ if(f.scope!==old.scope)c.scope=f.scope;
+ if(f.qty!==old.qty||f.basis!==old.basis){
+  if(isStep160(V()))(x.step.raw??={})[c.id]=g;
+  else if(f.base)x.base=Number(f.qty);
+  else if(f.linked){c.actual=g;c.overridePure=false;c.feedAuthority='amount'}
+  else c.qty=g;
+ }
+ (x.exclude??={});for(const k of Object.keys(x.exclude))if(k.startsWith(f.id+'|'))delete x.exclude[k];for(const p of f.parts)if(p.take===false)x.exclude[f.id+'|'+p.sid]=true;
+ redraw()
 }
 const signature160=f=>Object.entries(f.comp).filter(([,q])=>q>0).sort(([a],[b])=>a.localeCompare(b)).map(([id,q])=>id+':'+(q/f.mass).toFixed(10)).join('|');
 function duplicate160(u,list){
@@ -96,7 +121,10 @@ function stepMode160(mode){
  }else x.reactionMode='normal';
  panel=0;redraw()
 }
-function modeBar160(u){return '<div class="line r160mode"><b>反应模式</b>'+[['normal','普通主副反应'],['step','分步计量反应']].map(([k,n])=>r160Btn('Mode',n,k,(isStep160(u)===(k==='step'))?'btn primary':'ghost')).join('')+'</div>'}
+function modeBar160(u){
+ const current=isStep160(u)?'step':'normal',chosen=modeDraft166?.id===u.id?modeDraft166.mode:current;
+ return '<div class="line r160mode"><b>反应模式</b>'+[['normal','普通主副反应'],['step','分步计量反应']].map(([k,n])=>'<label><input type="radio" name="mode166" data-r160="mode166|'+k+'" '+(chosen===k?'checked':'')+'>'+n+'</label>').join('')+r160Btn('ModeApply','应用',chosen,chosen===current?'ghost':'btn primary')+'<small>当前：'+(current==='step'?'分步计量反应':'普通主副反应')+'</small></div>'
+}
 const stepRows161=['技术项目','物料名称','参与反应物质','原料形态','化学式','摩尔质量','摩尔系数 ν','计量质量 ν × M','反应比例','定量基准','过量系数','纯组分投料量','消耗 / 生成量'];
 function stepMatrix160(u,x,r){
  if(stepUnit160!==u.id){stepUnit160=u.id;stepIndex160=0}const p=x.step,steps=p.steps;stepIndex160=Math.min(stepIndex160,Math.max(0,steps.length-1));const s=steps[stepIndex160],more=r160Btn('StepAdd','新增反应','','ghost','plus'),head='<div class="sectionhead"><h2>基础数据区</h2><div class="line right">'+more+'</div></div>';
@@ -140,8 +168,18 @@ function doseShow160(){
  },'应用配料','bigdlg')
 }
 function stepReaction160(u,x,r){
- const ids=new Set(r.rlog.flatMap(l=>Object.keys({...l.before,...l.used,...l.made,...l.after})));
- return r.rlog.map(l=>r160Bar(h(l.name))+r160Table(['物质','本步可用量','消耗','生成','本步剩余'],[...ids].filter(id=>[l.before[id],l.used[id],l.made[id],l.after[id]].some(q=>q)).map(id=>[h(sn(id)),fmt(l.before[id]||0),tdInline(l.used[id]||0,{type:'rx',uid:u.id,rid:l.rid,field:'used',sid:id}),tdInline(l.made[id]||0,{type:'rx',uid:u.id,rid:l.rid,field:'made',sid:id}),fmt(l.after[id]||0)]))).join('')+(r.faults.length?boxErr(r.faults):'<div class="math14 ok14">反应计量及库存校核通过</div>')
+ const steps=x.step.steps||[],left=[...new Set(steps.flatMap(s=>Object.keys(s.re).filter(k=>s.re[k]>0)))],right=[...new Set(steps.flatMap(s=>Object.keys(s.pr).filter(k=>s.pr[k]>0)))];
+ const C=[...left.map(sid=>({sid,product:false})),...right.map(sid=>({sid,product:true}))];
+ if(!C.length)return '<p class="muted">请先在反应矩阵录入反应。</p>';
+ // A dual-side species has separate consumption and generation columns, but its final inventory is printed once on the product side.
+ const both=sid=>left.includes(sid)&&right.includes(sid),ref=(field,sid)=>({type:'unit',uid:u.id,field,sid});
+ let body=sameRow(C,'入釜的量',c=>c.product&&both(c.sid)?'—':tdInline(r.pre[c.sid]||0,ref('pre',c.sid)),'初始库存，同物质只计一次');
+ for(const s of steps){const l=r.rlog.find(q=>q.rid===s.id);body+=sameRow(C,'参与反应的量 · '+h(s.name),c=>l?tdInline((c.product?l.made:l.used)[c.sid]||0,{type:'rx',uid:u.id,rid:s.id,field:c.product?'made':'used',sid:c.sid}):'—',l?'消耗与生成均为正值':'未执行')}
+ body+=sameRow(C,'反应后剩余或生成物的量',c=>!c.product&&both(c.sid)?'见生成侧':tdInline(r.postSource[c.sid]||0,ref('postSource',c.sid)),'分配前、未扣废气','class="total13"');
+ const rest=r.audit.filter(a=>!C.some(c=>c.sid===a.sid));
+ const extra=rest.length?wrap13(['其他随料组分 / 副产物','入釜的量','参与反应的量（净变化）','反应后剩余或生成物的量'],rest.map(a=>row([h(sn(a.sid)),act4(a.start),act4(a.made-a.used),act4(a.source)])).join('')):'';
+ const chem=steps.map(s=>{const t=window.EIAStep.terms(s,U.R.S),l=r.rlog.find(q=>q.rid===s.id),a=t.R.reduce((v,q)=>v+q.nu*(U.R.S[q.sid]?.M||0),0),b=t.P.reduce((v,q)=>v+q.nu*(U.R.S[q.sid]?.M||0),0),used=sum(l?.used||{}),made=sum(l?.made||{}),ok=!t.bad.length&&!!l&&Math.abs(used-made)<=Math.max(1e-10,64*Number.EPSILON*used);return row([h(s.name),molFmt(a)+' − '+molFmt(b)+' = '+molFmt(a-b),l?exact(used)+' − '+exact(made)+' = '+exact(clean(used-made)):'—（未执行）',note(t.bad.length?'参数或配平错误':!l?'未执行':!used?'已配平 · 未参与':ok?'平衡':'不平衡',ok)])}).join('');
+ return mxTable(C,body,'计算项目',amount(),false,'stepResults166')+extra+wrap13(['反应','反应物 − 生成物（原值）· g/mol','实际消耗 − 实际生成 · '+amount(),'质量校核'],chem,'recon14')+shortagePanel(r)+(r.faults.length?boxErr(r.faults):'')
 }
 function b1Create160(){const x=M();dialog('新增分配前扣除项',nameField('','流股名称')+'<label>物质<select name="sid">'+sopts().map(([id,n])=>opt(id,n,null)).join('')+'</select></label><label>系数<input name="pct" required type="number" min="0" step="any"></label><label>单位<select name="lu"><option value="pct">%</option><option value="kgt">kg/t</option></select></label><label>去向<select name="dest">'+E.CATS.map(([k,n])=>opt(k,n,null)).join('')+'</select></label>',f=>{if(!canName('',f.label)||!Number.isFinite(+f.pct)||+f.pct<0||+f.pct>(f.lu==='kgt'?1000:100))return fail('请核查系数');U.snap();const id=uid('g');(x.groups??=[]).push({id,name:f.label,kind:'其他损耗',dest:f.dest});x.post.push({group:id,sid:f.sid,rate:+f.pct,lu:f.lu,id:uid('e')});redraw()},'保存扣除项')}
 function b1Panel160(u,x,r){
@@ -151,7 +189,7 @@ function phaseCards160(u,r,cards){return '<div class="r160phases">'+[['g','气�
 function combinedPage160(u,x,z,r){
  const f=feedUI(u,x,z,r,true),d=outputUI(u,x,r,true),total=sum(r.pre);
  const incoming=r.arrivals.filter(a=>sum(a.comp)>0).map(a=>{const s=U.R.streams.find(s=>s.key===a.key);return [h((s?.unitName||'')+' / '+(s?.name||a.key)),tdInline(sum(a.comp),{type:'arrival',uid:u.id,key:a.key}),s?releaseBtn160(s):'']});
- const left=r160Bar('上游已转入')+(incoming.length?r160Table(['来源工序 / 流股','数量','操作'],incoming):'')+r160Bar('其他上游来料',r160Btn('Source','选择来源','','ghost','plus'))+r160Bar('本工序新增投料',r160Btn('Feed','新增投料','','ghost','plus'))+feedTable160(u,x,r)+fold('source160','投料废气及来料组分设置',f.stream+f.pre+(f.legacy||''));
+ const left=r160Bar('上游已转入')+(incoming.length?r160Table(['来源工序 / 流股','数量','操作'],incoming):'')+r160Bar('其他上游来料',r160Btn('Source','选择来源','','ghost','plus'))+r160Bar('本工序新增投料',r160Btn('Feed','新增投料','','ghost','plus'))+feedTable160(u,x,r)+fold('source160','完整投料明细及全部逸散系数',f.stream+f.legacy+f.pre);
  const inv=r160Table(['组分名称','数量 '+amount(),'占比 %'],entries(r.pre).map(([id,v])=>[h(sn(id)),tdInline(v,{type:'unit',uid:u.id,field:'pre',sid:id}),fmt(total?v/total*100:0)]).concat([['<b>合计</b>',fmt(total),total?'100':'0']]));
  return '<section id="area1" class="paper stage"><div class="sectionhead"><h2>本工序</h2></div><div class="inside"><div class="r160top">'+r160Box('来料及新增投料',left)+r160Box('釜内物料及数量',inv)+r160Box('待分配 / 扣除项',(typeof d==='string'?'':d.pending)+b1Panel160(u,x,r))+'</div>'+(typeof d==='string'?d:'<div id="area3" class="r160bottom">'+r160Box('气固液分配',d.editor)+r160Box('分配结果',d.cards)+'</div>'+f.micro+f.balance+d.balance)+'</div></section>'
 }
@@ -168,7 +206,7 @@ function action160(k,a){const u=V(),x=M();
  case 'Merge':{const f=U.R.feedList.find(f=>f.id===a&&f.uid===u.id);if(!f)return;U.snap();const key=signature160(f);const m=P().mergeFeedGroups160??={};m[key]=!m[key];return redraw()}
  case 'PartAdd':case 'DPartAdd':{const f=k==='PartAdd'?feed160:dose160,p=names().find(q=>!f.parts.some(v=>v.sid===q.id));if(!p)return toast('无更多物质');f.parts.splice(f.parts.length-1,0,{sid:p.id,pct:0,loss:0,take:true});return k==='PartAdd'?feedShow160():doseShow160()}
  case 'PartDel':case 'DPartDel':{const f=k==='PartDel'?feed160:dose160;f.parts.splice(+a,1);return k==='PartDel'?feedShow160():doseShow160()}
- case 'Mode':if(isStep160(u)===(a==='step'))return;U.snap();return stepMode160(a)
+ case 'Mode':case 'ModeApply':if(isStep160(u)===(a==='step'))return;modeDraft166=null;U.snap();return stepMode160(a)
  case 'StepSelect':stepIndex160=+a;return render()
  case 'StepAdd':U.snap();x.step.steps.push({id:uid('r'),name:'反应 '+(x.step.steps.length+1),basis:'',source:'stock',manual:'',X:'',re:{},pr:{}});stepIndex160=x.step.steps.length-1;return redraw()
  case 'StepRename':return dialog('编辑反应名称',nameField(selectedStep160().name),f=>{U.snap();selectedStep160().name=f.label;redraw()},'保存')
@@ -189,10 +227,11 @@ function action160(k,a){const u=V(),x=M();
  }
 }
 function change160(t){const [k,a,b,c]=t.dataset.r160.split('|'),v=t.value;
+ if(k==='mode166'){modeDraft166={id:V().id,mode:a};return render()}
  if(k==='ord'){const u=order160[+a];if(b==='name')u.name=v;else if(b==='type'){u.type=v;if(!u.name.trim()){u.name=E.UNIT_TYPES[v]?.label||'';orderShow160()}}else{const j=+b.slice(1),list=b[0]==='h'?'hidden':'mods';u[list]=t.checked?[...new Set([...u[list],j])]:u[list].filter(m=>m!==j)}return}
  if(k==='move')return orderMove160(+a,+v);
- if(k==='feed'||k==='dose'){const f=k==='feed'?feed160:dose160,show=k==='feed'?feedShow160:doseShow160;if(a==='title'){f.title=v;return}if(a==='kind'){f.kind=v;if(v==='pure'){f.parts=[{...f.parts[0],pct:100}];if(k==='feed')f.basis='gross'}else if(f.parts.length===1){const w=water160();if(w===f.parts[0].sid&&k==='feed'){const s=names().find(q=>q.id!==w);if(s)f.parts[0].sid=s.id}f.parts.push({sid:w===f.parts[0].sid?'':w,pct:0,loss:0,take:true})}}else if(a==='basis'){const g=gross160(f);f.basis=v;f.qty=v==='pure'?g*f.parts[0].pct/100:g}else if(a==='sid'){f.sid=v;f.parts[0].sid=v;}else{f[a]=['qty','k'].includes(a)?v===''?'':+v:v;if(k==='dose'&&a==='qty')f.authority='amount';if(k==='dose'&&a==='k')f.authority='coefficient'}return show()}
- if(k==='part'||k==='dpart'){const f=k==='part'?feed160:dose160;f.parts[+a][b]=b==='sid'?v:b==='take'?t.checked:+v;return k==='part'?feedShow160():doseShow160()}
+ if(k==='feed'||k==='dose'){const f=k==='feed'?feed160:dose160,show=k==='feed'?feedShow160:doseShow160;if(a==='title'){f.title=v;return}if(k==='feed'&&a==='qty'){f.qty=v===''?'':+v;return refreshFeed166()}if(a==='kind'){f.kind=v;if(v==='pure'){f.parts=[{...f.parts[0],pct:100}];if(k==='feed')f.basis='gross'}else if(f.parts.length===1){const w=water160();f.parts.push({sid:w&&w!==f.parts[0].sid?w:(names().find(q=>q.id!==f.parts[0].sid)?.id||''),pct:0,loss:0,take:true});if(k==='feed'&&f.base)f.basis='pure'}}else if(a==='basis'){const g=gross160(f);f.basis=v;f.qty=v==='pure'?g*f.parts[0].pct/100:g}else if(a==='sid'){f.sid=v;f.parts[0].sid=v;}else{f[a]=['qty','k'].includes(a)?v===''?'':+v:v;if(k==='dose'&&a==='qty')f.authority='amount';if(k==='dose'&&a==='k')f.authority='coefficient'}return show()}
+ if(k==='part'||k==='dpart'){const f=k==='part'?feed160:dose160;f.parts[+a][b]=b==='sid'?v:b==='take'?t.checked:+v;if(k==='part'&&b!=='sid')return refreshFeed166();return k==='part'?feedShow160():doseShow160()}
  if(k==='dstep'){dose160.stepK[a]=+v;dose160.authority='coefficient';return doseShow160()}
  if(k==='stepRaw'){(M().step.raw??={})[a]=v===''?'':+v;return redraw()}
  if(k==='stepTick'){const s=selectedStep160();(s.checks??={})[a]=t.checked;return commit()}

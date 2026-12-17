@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{CSP_HASHES}}; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>物料平衡编制 · V1.6.5</title><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{CSP_HASHES}}; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>物料平衡编制 · V1.6.6</title><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}
 
 /* 布局：顶栏 + 吸顶页签 + 单栏工作区；工艺页左侧工序列表，右侧编辑；结果页为宽表格 */
 :root {
@@ -429,4 +429,17 @@ body.trace-demo-open .outputs{grid-template-columns:minmax(0,1fr)}body.trace-dem
 
 /* V1.4.4 trace-only presentation */
 .traceDlg14{width:min(1160px,96vw);max-width:96vw}.trace14 .traceHead14{margin:16px 0 6px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:5px}.trace14 .traceDetail14{margin:5px 0 8px;border:1px solid var(--line);border-radius:5px;padding:5px 8px}.trace14 .traceDetail14 summary{cursor:pointer;font-weight:600}.trace14 .traceDetail14 .traceDetail14{margin:4px 0}.traceGrid14 td,.traceGrid14 th{padding:6px 8px;vertical-align:middle;white-space:normal}.traceGrid14 td{min-width:70px}.traceGrid14 td:first-child{min-width:100px}.traceGrid14 tr.traceManual14 td{background:#fff7dc;color:#664500}.trace14 .scroll{margin:5px 0}.trace14 .line{margin:7px 0}
+
+/* V1.6.6 approved density; no global scale or rail shrink. */
+.grid13 td,.grid13 th{padding:4px 7px;line-height:1.35}
+.grid13 input:not([type=checkbox]):not([type=radio]),.grid13 select{min-height:28px;padding-block:3px}
+.same14 .mx td,.same14 .mx th{padding-block:5px}
+.stage .inside{padding:10px 14px}.stage{margin-bottom:10px}
+.bar14{margin-block:6px;gap:6px}.r160box{padding:8px}.r160top,.r160bottom{gap:8px}
+.feed13 td:first-child input{width:min(100%,240px);min-width:120px}
+.feed13 td:first-child{white-space:normal}
+#rail .navL3{border-left:2px solid #beabff}#rail .navL4{border-left:2px solid #87bdf0}#rail .navL5{border-left:2px solid #7bcdb5}
+.r160mode label{display:inline-flex;align-items:center;gap:5px}.r160mode small{color:var(--muted)}
+.td-table td,.td-table th{padding:5px 6px;line-height:1.35;overflow-wrap:anywhere}
+.td-details{margin-top:3px}.td-hero{padding-block:8px}
 </style></head><body><div id="app"></div><div id="toast" role="status" hidden></div><dialog id="modal"></dialog><input type="file" id="upl" hidden accept=".xlsx,.xls,.csv"><input type="file" id="backup" hidden accept=".json"><script>{{SCRIPT_0}}</script><script>{{SCRIPT_1}}</script><script>{{SCRIPT_2}}</script><script>{{SCRIPT_3}}</script></body></html>

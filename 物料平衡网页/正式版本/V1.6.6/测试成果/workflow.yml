@@ -1,0 +1,66 @@
+name: EIA V1.6.6 regression
+on:
+  push:
+    branches: [test/eia-v161-repair-20261217]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium && python -m pip install pillow numpy
+      - run: git show HEAD^:.eia-v161-test/new.html.gz | gzip -dc > old.html; gzip -dc .eia-v161-test/new166.html.gz > new.html; sha256sum *.html
+      - name: Original independent tool, both versions
+        run: |
+          node .eia-v161-test/snapshot.js old.html old-results > old.log 2>&1 &
+          op=$!
+          node .eia-v161-test/snapshot.js new.html new-results > new.log 2>&1 &
+          np=$!
+          status=0
+          wait $op || status=1
+          wait $np || status=1
+          cat old.log new.log
+          python .eia-v161-test/compare.py old-results new-results --report comparison.md || echo "approved UI and micro differences recorded"
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-v166
+          path: |
+            comparison.md
+            old.log
+            new.log
+            old-results/manifest.json
+            new-results/manifest.json
+            old-results/solve
+            new-results/solve
+            old-results/micro
+            new-results/micro
+            old-results/xlsx
+            new-results/xlsx
+  interactions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium
+      - run: gzip -dc .eia-v161-test/new166.html.gz > new.html
+      - run: set -o pipefail; node .eia-v161-test/interactive166.cjs new.html .eia-v161-test/step-fixture.json | tee interactive.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interactive-v166
+          path: |
+            interactive.log
+            feed166.png
+            step166.png

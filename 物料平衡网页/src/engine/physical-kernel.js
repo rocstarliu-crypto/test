@@ -4,6 +4,9 @@
 (function (root) {
 'use strict';
 
+// Shared presentation formatter (not used by mass arithmetic) and physical splitting kernel.
+function formatQuantity(v,d=4){return !isFinite(v)?'—':v>0&&v<.0001?'＜0.0001':v<0&&v>-.0001?'−＜0.0001':String(+Number(v).toFixed(Math.min(4,Math.max(0,d))))}
+function physicalShares(total,weights){const wsum=weights.reduce((a,b)=>a+b,0);if(!(total>0)||!(wsum>0))return weights.map(()=>0);return weights.map(w=>total*w/wsum);}
 // Exact decimal arithmetic for stoichiometric sums. Keep source digits, including scientific notation.
 function decTerm(value){
  const [s,exp='0']=String(value).toLowerCase().split('e'),[i,f='']=s.split('.')
@@ -390,8 +393,6 @@ function solve(proj) {
     return { kind: 'cat', cat: 'product' };
   }));
   const paths=units.map((u,i)=>u.outlets.map((o,k)=>({d:dest[i][k],pct:100,key:u.id+':'+o.id,k})));
-  // Split a physical quantity once. The largest remaining share absorbs any minimum-quantity bookkeeping; if the source cannot cover it, reject the split.
-  function physicalShares(total,weights){const wsum=weights.reduce((a,b)=>a+b,0);if(!(total>0)||!(wsum>0))return weights.map(()=>0);const vals=weights.map(w=>total*w/wsum);let extra=0;for(let i=0;i<vals.length;i++)if(vals[i]>0&&vals[i]<.0001){extra+=.0001-vals[i];vals[i]=.0001;}if(extra){const order=vals.map((v,i)=>i).sort((a,b)=>vals[b]-vals[a]);for(const i of order){const give=Math.min(extra,Math.max(0,vals[i]-.0001));vals[i]-=give;extra-=give;}if(extra>1e-12)return null;}return vals;}
   const part=(comp,pct)=>pct===100?comp:Object.fromEntries(Object.entries(comp).map(([s,v])=>[s,v*pct/100]));
   // Route percentages are split together, not independently rounded on receipt.
   function routed(i,k,comp){const list=paths[i].filter(a=>a.k===k);const result=Object.fromEntries(list.map(a=>[a.key,{}]));for(const [sid,m] of Object.entries(comp)){const v=list.length===1?[m]:physicalShares(m,list.map(a=>a.pct));if(!v)return null;list.forEach((a,j)=>{if(v[j]>0)result[a.key][sid]=v[j]});}return result;}
@@ -426,7 +427,7 @@ function solve(proj) {
         } else { const base = when === 'pre' ? inlet : postSource; for (const sid in base) if (S[sid] && match(sid)) take[sid] = frac * base[sid]; }
         const dest = CAT_LABEL[row.dest] ? row.dest : 'wastegas'; const sname = ((row.sname || '').trim()) || (u.name + CAT_LABEL[dest]);
         for (const sid in take) {
-          if (!S[sid]) continue; const raw=take[sid]; if(raw>0&&raw<0.0001){take[sid]=0.0001;microAdjust.push({row:row.id,sid,raw,booked:.0001});} const sourceAvailable=fc?Math.max(0,(fc[sid]||0)-(Object.entries(byRow).filter(([id])=>(u.emis||[]).some(e=>e.id===id&&e.bf===row.bf)).reduce((a,[id,parts])=>a+(parts[sid]||0),0))):Infinity; const m = Math.min(take[sid], sourceAvailable, Math.max(0, cur[sid] || 0)); if(take[sid]-m>tolerance(take[sid],m))failQ(sid,when==='post'?'产出分配前 · 废气合计超过可用量':'投料废气超量',m-take[sid]);
+          if (!S[sid]) continue; const raw=take[sid]; const sourceAvailable=fc?Math.max(0,(fc[sid]||0)-(Object.entries(byRow).filter(([id])=>(u.emis||[]).some(e=>e.id===id&&e.bf===row.bf)).reduce((a,[id,parts])=>a+(parts[sid]||0),0))):Infinity; const m = Math.min(take[sid], sourceAvailable, Math.max(0, cur[sid] || 0)); if(take[sid]-m>tolerance(take[sid],m))failQ(sid,when==='post'?'产出分配前 · 废气合计超过可用量':'投料废气超量',m-take[sid]);
           if (!(m > 0)) continue;
           add(when==='pre'?preGas:postGas,sid,m);add(byRow[row.id]??={},sid,m);
           cur[sid] -= m; const k = dest + '|' + (row.group||sname) + '|' + when;
@@ -557,7 +558,7 @@ function solve(proj) {
   for (const u of units) {
     const fi = {}; feedIn[u.id] = fi; feedComp[u.id] = {};
     for (const f of (u.feeds || [])) {
-      const comp = {}; const fp = feedPcts(f), fraw = RF.eff[f.id] || 0, fmass=fraw>0&&fraw<.0001?.0001:fraw;
+      const comp = {}; const fp = feedPcts(f), fraw = RF.eff[f.id] || 0, fmass=fraw;
       for (const c of (f.comp || [])) {
         if (!S[c.sid]) continue; const m = fmass * (fp.val[c.id] || 0) / 100;
         comp[c.sid] = (comp[c.sid] || 0) + m; fi[c.sid] = (fi[c.sid] || 0) + m;
@@ -726,7 +727,7 @@ function examplePAC() {
   return { version: 3, name: '聚合氯化铝生产线（盐酸-氢氧化铝法，示例）', basis: { period: 'year', unit: 't', batchesPerYear: 330 }, elTarget: 'Al', substances, units: [u1, u2] };
 }
 
-const API = { massRule, reactionMass, AW, CATS, CAT_LABEL, PHASE_LABEL, FEED_CATS, UNIT_TYPES, uid, num, sum, parseFormula, parseFractions, isFractionMode,
+const API = { formatQuantity, physicalShares, massRule, reactionMass, AW, CATS, CAT_LABEL, PHASE_LABEL, FEED_CATS, UNIT_TYPES, uid, num, sum, parseFormula, parseFractions, isFractionMode,
   resolveSubstance, balance, balanceReaction, feedPcts, newSubstance, newFeed, newReaction, newEmis, newUnit, solve, exampleProject, examplePAC };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.EIA = API;
 })(typeof window !== 'undefined' ? window : globalThis);

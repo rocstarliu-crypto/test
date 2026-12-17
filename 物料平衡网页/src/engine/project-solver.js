@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const E=root.EIA;
-const val=x=>Number.isFinite(+x)?+x:0,cut=(x,a=0,b=100)=>Math.min(b,Math.max(a,val(x))),fmt=(v,d=4)=>!isFinite(v)?'—':v>0&&v<.0001?'＜0.0001':v<0&&v>-.0001?'−＜0.0001':String(+Number(v).toFixed(Math.min(4,Math.max(0,d))))
+const val=x=>Number.isFinite(+x)?+x:0,cut=(x,a=0,b=100)=>Math.min(b,Math.max(a,val(x))),fmt=E.formatQuantity
 // Preserve numeric values and undefined fields; input is a JSON-shaped project.
 function clone(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(clone);return Object.fromEntries(Object.keys(v).map(k=>[k,clone(v[k])]));}
 function basisLabel(p){return (p.basis?.unit==='t'?'t':'kg')+(p.basis?.period==='year'?'/a':'/批');}

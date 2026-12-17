@@ -200,7 +200,7 @@ function act(k,a){
  case 'theme':W.theme=W.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=W.theme;return commit()
  case 'drawer':drawer=!drawer;return render()
  case 'cancel':return close()
- case 'guide':return dialog('计算口径',`<h3>V1.4.1</h3><p>同组反应共用基准，总转化率 × 选择性。计量质量差必须为0，不自动修正。统一气固液分配；全部来料可计投料废气。底层全精度，汇总后显示最多4位小数。极微量产污量小于0.0001按0.0001扣除，库存不足报错。</p><p>旧示例按原分配比例迁移；若原计量质量不平，人工核对后继续。</p>`,null)
+ case 'guide':return dialog('计算口径',`<h3>V1.4.1</h3><p>同组反应共用基准，总转化率 × 选择性。计量质量差必须为0，不自动修正。统一气固液分配；全部来料可计投料废气。底层全精度，汇总后显示最多4位小数。极微量非零量按真实值连续计算，仅显示为小于0.0001；真实库存不足仍报错。</p><p>旧示例按原分配比例迁移；若原计量质量不平，人工核对后继续。</p>`,null)
  case 'undoGlobal161':return undoGlobal161()
  case 'company':return dialog('修改企业名称',nameField(W.company,'企业名称'),f=>{W.company=f.label;commit()},'保存')
  case 'sample':return gotoDevice(W.sample,'proc')
@@ -227,7 +227,7 @@ function act(k,a){
  case 'openSheet':return $('#upl').click()
  case 'template':return template()
  case 'backupMenu':return backMenu()
- case 'backout':return U.save('物料平衡_企业备份_V1.6.5.json',archiveJSON151())
+ case 'backout':return U.save('物料平衡_企业备份_V1.6.6.json',archiveJSON151())
  case 'saveCurrent160':return saveCurrent160()
  case 'archive151':return archiveMenu151()
  case 'atomRefresh151':{const q=atomRead151(Object.fromEntries(new FormData($('#modalform'))));return atomDialog151(a,q.weights,q.selected)}

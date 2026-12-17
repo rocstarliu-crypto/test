@@ -8,7 +8,7 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tiny = n=>Math.abs(n)>=1e-12 && Math.abs(n)<0.01;
 const precise = n=>String(+n.toPrecision(10));
-const fmt = (x,d=3)=>x==null||!isFinite(x)?'—':x>0&&x<0.0001?'＜0.0001':x<0&&x> -0.0001?'−＜0.0001':String(+Number(x).toFixed(Math.min(4,Math.max(0,d))));
+const fmt = (x,d=3)=>x==null?'—':E.formatQuantity(x,d);
 const pct = (x, d = 2) => fmt(x, d);
 const KEY = 'eia-v141-20261216';
 const UI = { tab: 'proc', unit: null, sub: 'feeds', rtab: 'overview', elScope: 'all', showAll: false, alertsOpen: false, msg: '' };

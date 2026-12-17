@@ -95,7 +95,7 @@ function multiTrial(source,goals){
  for(const u of initial.units)if(affected.has(u.id))for(const st of r0.streams.filter(s=>s.uid===u.id&&s.dest.kind==='unit')){const downstream=initial.units[st.dest.idx];if(!downstream)continue;if(initial.units.indexOf(downstream)<=initial.units.indexOf(u))throw Error('存在跨工序回流，无法唯一倒推；本次不修改数据。');affected.add(downstream.id)}
  function calculate(){
   const p=copy(initial),restore=[],restoreStep=[];
-  // V1.6.5: keep the existing dose coefficient on a disposable inverse candidate.
+  // V1.6.6: keep the existing dose coefficient on a disposable inverse candidate.
   // Its actual amount is recalculated by the SAME sequential planner, then the
   // original authority is restored. The stored device remains untouched until apply.
   for(const u of p.units)if(affected.has(u.id)&&u.mx?.reactionMode==='step'){

@@ -1,5 +1,5 @@
 (()=>{'use strict'
-const U=window.EIAUI,{E,UI,esc:h,$,$$,opt}=U, sum=E.sum,uid=E.uid, copy=o=>JSON.parse(JSON.stringify(o)),val=x=>Number.isFinite(+x)?+x:0,cut=(x,a=0,b=100)=>Math.min(b,Math.max(a,val(x))),fmt=(v,d=4)=>!isFinite(v)?'—':v>0&&v<.0001?'＜0.0001':v<0&&v>-.0001?'−＜0.0001':String(+Number(v).toFixed(Math.min(4,Math.max(0,d)))),ABC=i=>String.fromCharCode(65+i),fn=s=>h(s).replace(/\d+/g,a=>'<sub>'+a+'</sub>')
+const U=window.EIAUI,{E,UI,esc:h,$,$$,opt}=U, sum=E.sum,uid=E.uid, copy=o=>JSON.parse(JSON.stringify(o)),val=x=>Number.isFinite(+x)?+x:0,cut=(x,a=0,b=100)=>Math.min(b,Math.max(a,val(x))),fmt=E.formatQuantity,ABC=i=>String.fromCharCode(65+i),fn=s=>h(s).replace(/\d+/g,a=>'<sub>'+a+'</sub>')
 let panel=0,treeOpen=new Set(),W,lib=true,target='',chosen=new Set(),filter='',search='',page=1,pick=false,branch=0,drawer=false,storageOK=true,openSet=new Set(),pageSize=12,lastTab={},showMenu=false,modalOK=null,tmp=null
 const P=()=>U.P,V=()=>U.curUnit(),M=()=>V()?.mx,T=()=>U.R?.ev[V()?.id],D=()=>W.ds.find(d=>d.id===W.active),names=()=>P().substances,sp=id=>names().find(s=>s.id===id),sn=id=>sp(id)?.name||U.R?.S?.[id]?.name||'未选择',amount=()=>U.mbl(),stats=new Map()
 const defaultCorrection=false,defaultView='forward'
