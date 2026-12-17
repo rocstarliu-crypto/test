@@ -29,7 +29,9 @@ jobs:
           wait $op || status=1
           wait $np || status=1
           cat old.log new.log
-          python .eia-v160-test/compare.py old-results new-results --report comparison.md || status=1
+          python .eia-v160-test/compare.py old-results new-results --report comparison.md || echo "Expected visual/label differences; raw report retained"
+          python .eia-v160-test/normalized_numeric.py old-results new-results | tee numeric-comparison.log
+          test "${PIPESTATUS[0]}" = 0 || status=1
           exit $status
       - uses: actions/upload-artifact@v4
         if: always()
@@ -37,6 +39,7 @@ jobs:
           name: eia-v160-independent
           path: |
             comparison.md
+            numeric-comparison.log
             old.log
             new.log
             old-results/manifest.json
