@@ -1,0 +1,13 @@
+PASS ordinary path identical
+PASS sequential targets 2000 2500 [ 1999.9999999999993, 2499.999999999999 ] {
+  input: 26751.016803925766,
+  output: 26751.016803925773,
+  diff: -7.275957614183426e-12
+}
+PASS sequential targets 2000 3000 [ 2000, 2999.9999999999986 ] {
+  input: 30600.50808121215,
+  output: 30600.508081212152,
+  diff: -3.637978807091713e-12
+}
+PASS sequential targets 2200 3300 [ 2200.0000000000005, 3299.9999999999977 ] { input: 33160.55888933335, output: 33160.55888933335, diff: 0 }
+PASS duplicate targets rejected without mutation

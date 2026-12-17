@@ -40,7 +40,7 @@ function multiRows(){let m=multiState.get(P().id),o=targetOpts(U.R);if(!m){m=tar
 function multiTargetUI(){
  const opts=targetOpts(U.R),rs=multiRows(),f=annualFactor(P());
  if(!opts.length)return '';
- return '<section class="panel"><h3>多产品联合折算 <small>同一套装置 · 多个纯组分或整股产量目标</small></h3>'+wrap13(['目标产品 / 组分','当前产量 t/a','目标产量 t/a','操作'],rs.map((t,i)=>{const o=opts.find(v=>v.key===t.key);return row(['<select data-mt="key" data-i="'+i+'"><option value="">选择产品</option>'+opts.map(v=>'<option value="'+h(v.key)+'" '+(v.key===t.key?'selected':'')+'>'+h(v.label)+'</option>').join('')+'</select>',o?fmt(o.v*f,4):'—','<input type="number" min="0" step="any" data-mt="goal" data-i="'+i+'" value="'+h(t.goal)+'" placeholder="填写目标">',btn('mtRemove','删除','','ghost',i)])}).join(''))+'<div class="line">'+btn('mtAdd','增加目标','plus','ghost')+btn('mtPreview','计算并预览建议','','btn primary')+'</div><p class="hint small">预览不修改装置。按产品实际来源追溯反应路径，保持转化率、摩尔质量、配平系数、产污与分配比例；联动计算基准投料、选择性及关联原料，全部目标和物料校核通过后才允许一次性应用。</p></section>';
+ return '<section class="panel"><h3>多产品联合折算 <small>同一套装置 · 多个纯组分或整股产量目标</small></h3>'+wrap13(['目标产品 / 组分','当前产量 t/a','目标产量 t/a','操作'],rs.map((t,i)=>{const o=opts.find(v=>v.key===t.key);return row(['<select data-mt="key" data-i="'+i+'"><option value="">选择产品</option>'+opts.map(v=>'<option value="'+h(v.key)+'" '+(v.key===t.key?'selected':'')+'>'+h(v.label)+'</option>').join('')+'</select>',o?fmt(o.v*f,4):'—','<input type="number" min="0" step="any" data-mt="goal" data-i="'+i+'" value="'+h(t.goal)+'" placeholder="填写目标">',btn('mtRemove','删除','','ghost',i)])}).join(''))+'<div class="line">'+btn('mtAdd','增加目标','plus','ghost')+btn('mtPreview','计算并预览建议','','btn primary')+'</div><p class="hint small">预览不修改装置。按产品实际来源追溯反应路径，保持转化率、摩尔质量、配平系数、产污与分配比例；联动计算基准投料、选择性及关联原料；分步计量按原基准来源正算，计量配料按原过量系数联动，全部目标和物料校核通过后才允许一次性应用。</p></section>';
 }
 function multiEdit(t){const m=multiRows()[+t.dataset.i];if(m){m[t.dataset.mt]=t.value;if(t.dataset.mt==='key')U.requestRender();}}
 function multiAdd(){multiRows().push({key:'',goal:''});render()}
@@ -63,7 +63,25 @@ function multiTrial(source,goals){
  function mark(uid,rid,i){
   const k=uid+'|'+rid;if(branches.has(k)&&branches.get(k)!==i)throw Error('多个目标共用同一条不可独立调整的反应路径，不能独立折算。');branches.set(k,i);
   if(seen.has(k+'|'+i))return;seen.add(k+'|'+i);
-  const l=r0.ev[uid].rlog.find(v=>v.rid===rid);
+  const l=r0.ev[uid].rlog.find(v=>v.rid===rid),unit=initial.units.find(u=>u.id===uid);
+  if(unit?.mx?.reactionMode==='step'){
+   // A sequential extent is driven only by its declared basis. Co-reactants
+   // constrain available stock; they are not independent target controls.
+   const steps=unit.mx.step?.steps||[],pos=steps.findIndex(v=>v.id===rid),st=steps[pos];
+   if(!st||!l)throw Error(unit.name+'：未找到有效的分步反应来源。');
+   const source=st.source||'stock',sid=st.basis,ev=r0.ev[uid],list=[];
+   if(source==='manual')throw Error(unit.name+' / '+st.name+'：此目标采用人工核定基准，请先核定该基准量；本次不修改数据。');
+   if(source==='stock'&&(ev.eligibleUp[sid]||0)>1e-10)for(const a of ev.arrivals||[])if((a.comp[sid]||0)>1e-10){
+    const from=r0.streams.find(s=>s.key===a.key);if(from)list.push(...producer(from.uid,sid));
+   }
+   for(const prior of steps.slice(0,pos))if(source==='stock'||source==='generated'||source===prior.id){
+    const log=ev.rlog.find(v=>v.rid===prior.id);
+    if((log?.made[sid]||0)>1e-10)list.push({uid,rid:prior.id});
+   }
+   const unique=[...new Map(list.map(v=>[v.uid+'|'+v.rid,v])).values()];
+   if(unique.length!==1)throw Error(unit.name+' / '+st.name+'：分步基准'+(unique.length?'来自多条反应，无法唯一分配':'未找到可独立折算的上游反应来源')+'；请先核定对应基准投料。');
+   mark(unique[0].uid,unique[0].rid,i);return;
+  }
   for(const [sid,q]of Object.entries(l.used)){if(!(q>0))continue;const ev=r0.ev[uid];if(!(ev.eligibleUp[sid]>1e-10))continue;
    const list=[];for(const a of ev.arrivals||[])if((a.comp[sid]||0)>1e-10){const st=r0.streams.find(s=>s.key===a.key);if(st)list.push(...producer(st.uid,sid))}
    const unique=[...new Map(list.map(v=>[v.uid+'|'+v.rid,v])).values()];
@@ -73,14 +91,27 @@ function multiTrial(source,goals){
  }
  targets.forEach((t,i)=>{const st=r0.streams.find(s=>s.key===t.stream),list=producer(st.uid,t.sid);if(list.length!==1)throw Error(t.label+'：未找到唯一反应来源，当前联合折算仅支持可独立追溯的化学反应产品。');mark(list[0].uid,list[0].rid,i)});
  const affected=new Set([...branches.keys()].map(k=>k.split('|')[0]));
- if(initial.units.some(u=>affected.has(u.id)&&u.mx.reactionMode==='step'))throw Error('该目标涉及分步计量反应，请在分步矩阵核定各步基准与配料；原联合折算仅适用于普通主副反应。');
  // Process downstream reaction units in equipment order, retaining original non-reacting feeds.
  for(const u of initial.units)if(affected.has(u.id))for(const st of r0.streams.filter(s=>s.uid===u.id&&s.dest.kind==='unit')){const downstream=initial.units[st.dest.idx];if(!downstream)continue;if(initial.units.indexOf(downstream)<=initial.units.indexOf(u))throw Error('存在跨工序回流，无法唯一倒推；本次不修改数据。');affected.add(downstream.id)}
  function calculate(){
-  const p=copy(initial),restore=[];
+  const p=copy(initial),restore=[],restoreStep=[];
+  // V1.6.5: keep the existing dose coefficient on a disposable inverse candidate.
+  // Its actual amount is recalculated by the SAME sequential planner, then the
+  // original authority is restored. The stored device remains untouched until apply.
+  for(const u of p.units)if(affected.has(u.id)&&u.mx?.reactionMode==='step'){
+   for(const d of u.mx.step?.doses||[]){
+    const detail=base.z.get(u.id)?.stepPlan?.details[d.id];
+    if(d.authority==='amount'&&detail?.weighted>0&&Number.isFinite(detail.actualK)){
+     d.k=detail.actualK;d.authority='coefficient';restoreStep.push([d,'amount']);
+    }
+   }
+  }
   for(const u of p.units){
    if(!affected.has(u.id)||!u.mx?.rx.length)continue;
    const x=u.mx,old=initial.units.find(v=>v.id===u.id).mx,ev0=r0.ev[u.id],b=x.cols.find(c=>c.id===x.basis);
+   // Sequential reaction extents follow their own stock/generated bases and
+   // existing conversion, never the dormant common-basis matrix.
+   if(x.reactionMode==='step')continue;
    if(x.independent||!b||!(x.X>0))throw Error(u.name+'：仅支持共用基准、有效转化率的反应组。');
    const step=trialRun(p),ev=step.r.ev[u.id],z=step.z.get(u.id),controlled=new Map();
    for(const br of x.rx){
@@ -108,6 +139,7 @@ function multiTrial(source,goals){
   }
   let end=trialRun(p);
   for(const [c,prior]of restore){if(prior!=='coefficient')c.feedAuthority='amount';}
+  for(const [d,prior]of restoreStep)d.authority=prior;
   end=trialRun(p);
   if(end.r.blocked)throw Error('倒推后的正向计算未通过：'+end.r.warnings.filter(w=>w.lvl==='err').map(w=>w.msg).slice(0,4).join('；')+'；原数据保留。');
   return {p,end};
@@ -123,6 +155,13 @@ function multiTrial(source,goals){
  const changes=[];
  function add(u,label,old,v,unit){if(Number.isFinite(old)&&Number.isFinite(v)&&Math.abs(old-v)>Math.max(1e-10,Math.abs(old)*1e-12))changes.push({uid:u.id,unit:u.name,label,old,v,measure:unit});}
  for(const u of out.p.units){const ox=initial.units.find(t=>t.id===u.id)?.mx,x=u.mx;if(!ox||!x)continue;
+  if(x.reactionMode==='step'){
+   for(const d of x.step?.doses||[]){const od=ox.step?.doses?.find(v=>v.id===d.id);if(!od)continue;
+    add(u,(d.title||r0.S[d.sid]?.name)+' · 分步计量整股投料',+od.qty,+d.qty,'量');
+    add(u,(d.title||r0.S[d.sid]?.name)+' · 综合过量系数',+od.k,+d.k,'系数');
+   }
+   continue;
+  }
   const b=x.cols.find(c=>c.id===x.basis);add(u,(r0.S[b?.sid]?.name||'基准物质')+' · 投料基准量',ox.base,x.base,'量');
   x.rx.forEach((br,i)=>add(u,br.name+' · 选择性',ox.rx[i].S,br.S,'%'));
   x.cols.forEach((c,i)=>{const oc=ox.cols[i],f0=base.z.get(u.id)?.flows[c.id],f1=out.end.z.get(u.id)?.flows[c.id];if(f0&&f1&&f0.linked){add(u,(c.title||r0.S[c.sid]?.name)+' · 实际整股投料',f0.gross,f1.gross,'量');add(u,(c.title||r0.S[c.sid]?.name)+' · 过量系数',oc.excess,c.excess,'系数')}});

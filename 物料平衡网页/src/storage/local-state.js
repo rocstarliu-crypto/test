@@ -14,9 +14,9 @@ function undoGlobal161(){
 }
 function initial(){
  const packaged=migratedExamples.some(d=>d.id==='d1zrf'&&!d.example&&d.units.length);
- if(migratedExamples[0]?.example==='shared')U.KEY='eia-v164-shared-'+migratedExamples[0].id;
- else if(packaged)U.KEY='eia-v164-case-d1zrf-20261216';else U.KEY='eia-v164-20261216';
- W=archiveInit151();if(!W)W=archiveRead151(U.KEY);if(!W&&!embeddedEnterprise151)W=archiveRead151(U.KEY.replace('v164','v163'))||archiveRead151(U.KEY.replace('v164','v162'))||archiveRead151(U.KEY.replace('v164','v161'))||archiveRead151(U.KEY.replace('v164','v160'))||archiveRead151(U.KEY.replace('v164','v151-library-r1'))||archiveRead151(U.KEY.replace('v164','v151'))||archiveRead151(U.KEY.replace('v164','v150'));archiveLoadCache151();
+ if(migratedExamples[0]?.example==='shared')U.KEY='eia-v165-shared-'+migratedExamples[0].id;
+ else if(packaged)U.KEY='eia-v165-case-d1zrf-20261216';else U.KEY='eia-v165-20261216';
+ W=archiveInit151();if(!W)W=archiveRead151(U.KEY);if(!W&&!embeddedEnterprise151)W=archiveRead151(U.KEY.replace('v165','v164'))||archiveRead151(U.KEY.replace('v165','v163'))||archiveRead151(U.KEY.replace('v165','v162'))||archiveRead151(U.KEY.replace('v165','v161'))||archiveRead151(U.KEY.replace('v165','v160'))||archiveRead151(U.KEY.replace('v165','v151-library-r1'))||archiveRead151(U.KEY.replace('v165','v151'))||archiveRead151(U.KEY.replace('v165','v150'));archiveLoadCache151();
  if(!W){W={company:'示例企业',v:'14.0',pool:baseLib(),ds:[],theme:'light'};W.ds=migratedExamples[0]?.example==='shared'||packaged?examples():[...examples(),...['A','B'].map(a=>blank(a+'装置'))];W.sample=W.ds[0].id;W.active=packaged?'d1zrf':W.sample;if(packaged&&!location.hash)location.hash='#process'}
  if(W)for(const d of W.ds)window.EIACompute.migrateOutlets161(d);
  if(embeddedEnterprise151&&!location.hash)location.hash='#process';
