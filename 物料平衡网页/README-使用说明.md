@@ -4,7 +4,7 @@
 
 ## 最新成果
 
-V1.6.8 同版本修订：[修订 HTML](正式版本/V1.6.8/修订-Repair/EIA_Material_Balance_V1.6.8_Project_A.html)、[修订交付包](正式版本/V1.6.8/修订-Repair/EIA_V1.6.8_Repair.zip)、[修订说明](正式版本/V1.6.8/修订-Repair/修订说明-Repair-Notes.md)。原始交付保留；修订需本次 Actions 全部通过才正式使用。
+V1.6.8 同版本修订：[修订 HTML](正式版本/V1.6.8/修订-Repair/EIA_Material_Balance_V1.6.8_Project_A.html)、[修订交付包](正式版本/V1.6.8/修订-Repair/EIA_V1.6.8_Repair.zip)、[修订说明](正式版本/V1.6.8/修订-Repair/修订说明-Repair-Notes.md)。原始交付保留；修订已通过[全部22项永久验收](https://github.com/rocstarliu-crypto/test/actions/runs/50187205569)，仍为 V1.6.8。
 
 | 成果 | 文件 |
 |---|---|
