@@ -180,7 +180,7 @@ function combinedPage160(u,x,z,r){
  const incoming=r.arrivals.filter(a=>sum(a.comp)!==0).map(a=>{const s=U.R.streams.find(s=>s.key===a.key);return [h((s?.unitName||'')+' / '+(s?.name||a.key)),tdInline(sum(a.comp),{type:'arrival',uid:u.id,key:a.key}),s?releaseBtn160(s):'']});
  const left=r160Bar('上游已转入')+(incoming.length?r160Table(['来源工序 / 流股','数量','操作'],incoming):'')+r160Bar('其他上游来料',r160Btn('Source','选择来源','','ghost','plus'))+r160Bar('本工序新增投料',r160Btn('Feed','新增投料','','ghost','plus'))+feedTable160(u,x,r)+fold('source160','完整投料明细及全部逸散系数',f.stream+f.newfeed+f.pre);
  const inv=r160Table(['组分名称','数量 '+amount(),'占比 %'],Object.entries(r.pre||{}).filter(([,v])=>v!==0).map(([id,v])=>[h(sn(id)),tdInline(v,{type:'unit',uid:u.id,field:'pre',sid:id}),fmt(total?v/total*100:0)]).concat([['<b>合计</b>',fmt(total),total?'100':'0']]));
- const pending=typeof d==='string'?field('pendingName',pending146(u,r).name,'本工序待分配整股物料名称',false):d.pending;
+ const pending=typeof d==='string'?pendingNameEditor146(u,r):d.pending;
  return '<section id="area1" class="paper stage"><div class="sectionhead"><h2>本工序</h2></div><div class="inside"><div class="r160top">'+r160Box('来料及新增投料',showFeed?left:'<small>投料模块已隐藏</small>')+r160Box('釜内物料及数量',inv)+r160Box('待分配 / 扣除项',showDist?pending+b1Panel160(u,x,r):'<small>分配模块已隐藏</small>')+'</div>'+(showDist?(typeof d==='string'?d:'<div id="area3" class="r160bottom layout168">'+r160Box('气固液分配',d.editor)+r160Box('分配结果 / 流股去向',d.cards)+'</div>'):'')+(showFeed?f.micro+f.balance:'')+(showDist&&typeof d!=='string'?d.balance:'')+'</div></section>'
 }
 function action160(k,a){const u=V(),x=M();
