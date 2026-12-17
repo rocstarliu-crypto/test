@@ -1,0 +1,33 @@
+{
+  "kind": "test-only",
+  "base_commit": "621171414233b37bdd0b61a5448daa66448c8c4c",
+  "approval": "用户于2026-12-18明确要求七类真实测试、授权范围审查、验收规则及Actions十分钟最短间隔；仅测试治理及管理文档，不变更网页/计算规则及历史成果。",
+  "design_ids": [
+    "D17",
+    "D19",
+    "D23",
+    "D55"
+  ],
+  "baseline_html": "物料平衡网页/正式版本/V1.6.8/EIA_Material_Balance_V1.6.8_Project_A.html",
+  "candidate_html": "物料平衡网页/正式版本/V1.6.8/EIA_Material_Balance_V1.6.8_Project_A.html",
+  "baseline_sha256": "a29196770db500ecaf84c54deb24cfc30bb05965e9e0106bb7407624b82892d9",
+  "allowed_paths": [
+    "物料平衡网页/tests/acceptance/本次授权范围-Authorized-Scope.json",
+    "物料平衡网页/tests/acceptance/验收规则-Acceptance-Spec.md",
+    "物料平衡网页/tests/acceptance/from-zero-browser.cjs",
+    "物料平衡网页/tests/acceptance/verify-office.py",
+    "物料平衡网页/tests/acceptance/run-permanent.py",
+    "物料平衡网页/tests/acceptance/ci-gate.py",
+    "物料平衡网页/tests/acceptance/工作流说明-Workflow-Guide.md",
+    "物料平衡网页/tests/acceptance/independent-gate.py",
+    "物料平衡网页/tests/acceptance/cooldown.py",
+    "物料平衡网页/tests/acceptance/exports-browser.cjs",
+    "物料平衡网页/tests/acceptance/规则覆盖-Rule-Coverage.md",
+    "物料平衡网页/AGENTS-开发与版本维护规则.md",
+    ".github/workflows/eia-material-balance-regression.yml"
+  ],
+  "immutable_paths": [
+    "物料平衡网页/DESIGN-设计与计算规范.md"
+  ],
+  "snapshot_diffs": []
+}
