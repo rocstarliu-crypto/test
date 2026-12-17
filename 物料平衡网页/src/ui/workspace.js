@@ -50,7 +50,7 @@ function navGroup(kind,label,items){
 }
 function visiblePanel(u,i){return i===4||enabled(u,i+1)}
 function frame(main){
- const d=D(),libHead=`<div class="navtop"><div class="marklogo">${ico('logo',29)}</div><div><strong>物料平衡</strong><small>环评编制　V1.6.6</small></div></div>`
+ const d=D(),libHead=`<div class="navtop"><div class="marklogo">${ico('logo',29)}</div><div><strong>物料平衡</strong><small>环评编制　V1.6.7</small></div></div>`
  return `<div class="app13 ${drawer?'shown':''}">
  ${drawer?'<button class="veil" data-do="drawer" aria-label="关闭导航"></button>':''}
  <aside id="rail">${libHead}
@@ -59,7 +59,7 @@ function frame(main){
  <div class="navscroll">${navGroup('sample','示例装置',W.ds.filter(d=>d.example||d.id===W.sample))}${navGroup('production','生产装置',W.ds.filter(d=>!d.example&&d.id!==W.sample))}</div>
  ${btn('newDevice','新增装置','plus','addDev')}
  <div class="railbottom">${btn('guide','计算口径','help','navbtn')}<div>${ico('check',15)} ${storageOK?'数据保存在本机':'存储不可用，请导出备份'}</div></div></aside>
- <div class="work"><header class="top13"><div class="line crumb">${mini('drawer','展开导航','menu','','mobile')}<span>${h(W.company)}</span>${ico('next',15)}<b>${lib?'物质库':h(d?.name)}</b><small>V1.6.6</small></div>
+ <div class="work"><header class="top13"><div class="line crumb">${mini('drawer','展开导航','menu','','mobile')}<span>${h(W.company)}</span>${ico('next',15)}<b>${lib?'物质库':h(d?.name)}</b><small>V1.6.7</small></div>
  <div class="line topAct">${btn('undoGlobal161','撤销','reset','ghost','',undo161History.length?'':'disabled')}${mini('theme','切换深色或浅色',W.theme==='dark'?'sun':'moon')}${btn('backupMenu','企业数据','file','ghost')}${!lib&&(d.example||d.id===W.sample)?btn('shareSample','分享示例','down','ghost')+btn('restoreSample','恢复示例','reset','ghost'):''}${`<button class="btn ghost" data-act="exportEia162">${ico('down')}导出环评专用表</button>`}${!lib?`<button class="btn primary" data-act="exportXlsx" ${U.R?.blocked?`disabled title="请先核平各工序"`:""}>${ico('down')}导出 Excel</button>`:''}</div>
  </header><div class="content">
  ${lib?'':`<div class="tabs13"><nav class="devTabs">${[['subs','装置物质','flask'],['proc','工艺与反应','network'],['res','平衡结果','chart']].map(([k,label,i])=>btn('tab',label,i,UI.tab===k?'selected':'',k)).join('')}</nav><div class="line settings">${btn('basis',`${U.batches()} 批/年　·　${amount()}`,'gear','subtle')}</div></div>`}
@@ -100,7 +100,7 @@ const fold=(key,title,body)=>`<details data-sec="${key}"><summary>${title}</summ
 function process(){
  const u=V();if(!u)return `<section class="paper empty13"><h2>创建第一道工序</h2>${btn('pick','从物质库导入','bank')}${btn('newUnit','新增工序','plus','btn primary')}</section>`;
  const x=u.mx,r=T(),z=stats.get(u.id), choices=[[0,'反应矩阵'],[1,'投料'],[2,'反应'],[3,'分配'],[4,'工序小计']].filter(([i])=>visiblePanel(u,i));if(!choices.some(([i])=>i===panel))panel=choices[0]?.[0]??4;
- const pages=[()=>modeBar160(u)+(isStep160(u)?stepMatrix160(u,x,r):matrix(u,x,z)),()=>combined160(u)?combinedPage160(u,x,z,r):area(1,'投料','全部来源均可设置投料废气',feedUI(u,x,z,r)),()=>area(2,'反应','消耗为正值',isStep160(u)?stepReaction160(u,x,r):reactUI(u,x,z,r)),()=>combined160(u)?combinedPage160(u,x,z,r):area(3,'统一分配','气固液与流股去向',outputUI(u,x,r)),()=>area(4,'工序小计','左投入右产出',r.faults.length?boxErr(r.faults):subtotal(u,x,r))];
+ const pages=[()=>modeBar160(u)+(isStep160(u)?stepMatrix160(u,x,r):matrix(u,x,z)),()=>area(1,'投料','全部来源均可设置投料废气',feedUI(u,x,z,r)),()=>area(2,'反应','消耗为正值',isStep160(u)?stepReaction160(u,x,r):reactUI(u,x,z,r)),()=>area(3,'统一分配','气固液与流股去向',outputUI(u,x,r)),()=>area(4,'工序小计','左投入右产出',r.faults.length?boxErr(r.faults):subtotal(u,x,r))];
  return `<div class="phead13"><div class="line"><h1>${h(u.name)}</h1><span class="devtype">${h(E.UNIT_TYPES[u.type]?.label||u.type||'')}</span>${mini('editUnit','工序设置','gear')}${btn('trace14','数据追踪','network','ghost')}</div></div><div class="tabs14">${choices.map(([i,t])=>btn('jump',t,'',panel===i?'btn primary':'ghost',i)).join('')}</div>${x.migrationIssues?.length?'<div class="error14">'+h(x.migrationIssues.join('；'))+btn('ackMigration','已核对迁移参数','','ghost')+'</div>':''}${pages[panel]()}`;
 }
 function area(i,name,tip,detail){return `<section id="area${i}" class="paper stage"><div class="sectionhead"><h2><span class="step">${i}</span>${name}</h2><span class="muted">${tip}</span></div><div class="inside">${detail}</div></section>`}
@@ -195,7 +195,7 @@ function participate(x,id,sid){
  return `<label class="check14"><input type="checkbox" data-k="participate.${id}.${sid}" aria-label="${h(sn(sid))} 是否参与反应" ${active(x,id,sid)&&chosen?'checked':''}>${active(x,id,sid)&&chosen&&!rxUses(x,sid)?'待填反应式':''}</label>`
 }
 function tdInline(v,ref){const unit=P().basis.period==='batch'?'batch':'year';return '<span'+registerTrace151(ref,tdConvert(v,unit),unit)+'>'+h(fmt(v,4))+'</span>'}
-function feedUI(u,x,z,r,partsOnly=false){
+function feedUI(u,x,z,r){
  let incoming='',feed='',gas='',back=[],calcs=[],added=0
  const records=U.R.feedList.filter(f=>f.uid===u.id),fromRef=key=>U.R.streams.find(s=>s.key===key)
  for(const it of r.arrivals){
@@ -283,7 +283,6 @@ function feedUI(u,x,z,r,partsOnly=false){
  for(const a of r.audit){const s=a.sid;calcs.push([h(sn(s))+' · 入釜',exact((r.inlet[s]||0)-(r.up[s]||0))+' + 上游 '+exact(r.up[s]||0)+' − 投料废气 '+exact(r.preGas[s]||0)+' = '+qv(a.start),x.rx.length?'反应区':'产出分配'])}
  const switches=back.length?`<div class="line bar14"><b>自动配料</b><div class="phasefilters">${[['forward','正写'],['back','倒写']].map(([k,n])=>btn('form',n,'',(W.form||defaultView)===k?'active':'',k)).join('')}</div><small>显示值取位，计算保留原精度</small></div>`:''
  const trialNote=P().example?.startsWith('trial')?'<p class="muted">验收数据 · 每批母液 100 t（水 60 t、乙醇 25 t、乙酸 15 t），分离比例仅用于验证内部流转。</p>':''
- if(partsOnly)return {stream,newfeed,pre,micro,legacy,balance:feedBalance146(u,r)};
  return trialNote+stream+newfeed+pre+micro+baseRow+`<div class="math14 ok14">上游转入 ${exact(sum(r.up))} + 新增投料 ${exact(added)} − 投料废气 ${exact(sum(r.preGas))} = 入釜 ${qv(sum(r.pre))}</div>`+feedBalance146(u,r)+trace('feedcalc',switches+back.join('')+stepTrace(calcs))
 }
 function reactUI(u,x,z,r){
@@ -320,7 +319,7 @@ function reactUI(u,x,z,r){
  return `<div class="line">${btn('knownReaction','已知剩余量／生成量反算','','ghost')}</div>`+mxTable(C,body,'计算项目',amount())+extra+wrap13(['反应','反应物 − 生成物（原值）· g/mol','实际消耗 − 实际生成 · '+amount(),'质量校核'],chem,'recon14')+shortagePanel(r)+rxEquation(r)+trace('reactcalc',stepTrace(calc))
 }
 const kinds=[...['卸料','转运','反应'].map(s=>[s,s+'废气']),['其他损耗','其他损耗']]
-function outputUI(u,x,r,partsOnly=false){
+function outputUI(u,x,r){
  const stopped=r.faults.length>0,calc=[];if(x.outletMigration161)return boxErr([x.outletMigration161]);
  const header=`<div class="line bar14"><h3>B1 分配前工艺废气及其他损耗</h3>${btn('addGroup','新增位置','plus','ghost')}</div>`
  const gasPanel=[{id:'',kind:x.postKind||'卸料',name:x.postName,dest:x.destPost},...(x.groups||[])].map((g,j)=>{
@@ -375,8 +374,7 @@ function outputUI(u,x,r,partsOnly=false){
 
    ${stopped?'':`<div class="mass13">${fmt(mass)} <small>${amount()}</small></div>${inner}${o.dest==='cat:product'&&mass>0?`<div class="round13">目标产量 ${field('o.'+j+'.goal',o.goal??'','试算目标产量')} ${amount()} ${ratio?`<div>关联投料的比例估算（待试算）<br>${suggestion||'无可调整的关联投料'}<br>${btn('targetPreview','选择投料并验证','','ghost',j)}</div>`:''}</div>`:''}`}</div>`
  });const cards=phaseCards160(u,r,cardList);
- if(partsOnly)return stopped?boxErr(r.faults):{editor:editor.replace(/<div class="local146-name">[\s\S]*?<\/div>/,''),pending:editor.match(/<div class="local146-name">[\s\S]*?<\/div>/)?.[0]||'',cards,balance:distributionBalance146(u,r)};
- return r160Bar('B1 分配前工艺废气及其他损耗')+b1Panel160(u,x,r)+heading+controls+(stopped?boxErr(r.faults):'')+`<div class="outputs"><div>${editor}</div><div class="outlist">${cards}</div></div>`+(stopped?'':distributionBalance146(u,r)+trace('outcalc',stepTrace(calc)))
+ return r160Bar('B1 分配前工艺废气及其他损耗')+b1Panel160(u,x,r)+heading+controls+(stopped?boxErr(r.faults):'')+`<div class="outputs"><div>${editor}</div><div class="outlist">${cards}</div></div>`+(stopped?'':trace('outcalc',stepTrace(calc)))
 }
 
 function outLabelText(u,o){
@@ -432,5 +430,5 @@ function subtotal(u,x,r){
  }
  for(const [name,comp] of [...ins.map(f=>[f.name,f.comp]),...streams.map(s=>[s.name,s.comp])])for(const [sid,v]of entries(comp))details.push([h(name)+' · '+h(sn(sid)),exact(v)+' ÷ '+exact(sum(comp))+' × 100% = '+exact(v/sum(comp)*100)+'%','组分占比'])
  return `<div class="keyvals endvals">${box('工序投入合计',r.inTot)}${box('出料合计',sum(r.cur))}${box('投料废气',sum(r.preGas))}${box('分配前废气',sum(r.postGas))}${box('工序产出合计',r.outTot)}${valbox('差值 '+amount(),exact(r.inTot-r.outTot)+' '+note('平衡'))}</div>
- ${localUI146(u,[stage146(u,r).unit],'工序小计')}${ledger('本工序输入合计',r.inTot,streams,r.roundDiff)}${trace('sumcalc',stepTrace(details))}<div class="bottomacts">${btn('tab','查看平衡结果','chart','btn primary','res')}</div>`
+ ${localUI146(u,[stage146(u,r).unit],'工序小计')}${enabled(u,4)?distributionBalance146(u,r):''}${ledger('本工序输入合计',r.inTot,streams,r.roundDiff)}${trace('sumcalc',stepTrace(details))}<div class="bottomacts">${btn('tab','查看平衡结果','chart','btn primary','res')}</div>`
 }

@@ -1,7 +1,6 @@
 // D27–D33: approved nine-point interaction, canonical inputs on mx, no draft calculation path.
 const isStep160=u=>u?.mx?.reactionMode==='step';
 const hasRx160=u=>isStep160(u)?!!u.mx.step?.steps.length:!!u.mx.rx.length;
-const combined160=u=>!hasRx160(u)&&!isStep160(u)&&enabled(u,2)&&enabled(u,4)&&visiblePanel(u,1)&&visiblePanel(u,3);
 const r160Btn=(k,l,a='',cl='ghost',ic='')=>btn('r160'+k,l,ic,cl,a);
 const r160Table=(heads,rows,cls='')=>wrap13(heads,rows.map(a=>row(a)).join(''),'r160table '+cls);
 const r160Bar=(l,b='')=>'<div class="line bar14"><h3>'+l+'</h3>'+b+'</div>';
@@ -186,13 +185,6 @@ function b1Panel160(u,x,r){
  return [{id:'',name:x.postName,dest:x.destPost},...(x.groups||[])].map((g,j)=>{const seq=x.post.map((e,i)=>({e,i})).filter(({e})=>(e.group||'')===g.id);if(!seq.length)return '';const k=j?'group.'+(j-1)+'.':'',st=U.R.streams.find(s=>s.uid===u.id&&s.isEmis&&s.key.endsWith('|'+(g.id||'post')+'|post'));return '<div class="r160deduct">'+field(j?k+'name':'postName',g.name,'扣除流股名称',false)+sel(j?k+'dest':'destPost',g.dest,E.CATS,'去向')+(st?.dest.kind==='unit'?'<small>实际转入 '+h(outLabel(st))+'</small>':'')+r160Table(['组分','系数','扣除量'],seq.map(({e,i})=>[sel('p.'+i+'.sid',e.sid,sopts(),'组分'),rateField('p.'+i+'.',e,'post','扣除系数'),fmt(r.emisRows[e.id]||0)+mini('delPost','删除系数','trash',i)]))+btn('addPost','添加组分','plus','link',g.id)+(j?mini('removeGroup','删除扣除项','trash',g.id):'')+'</div>'}).join('')+r160Btn('B1','新增扣除项','','ghost','plus')
 }
 function phaseCards160(u,r,cards){return '<div class="r160phases">'+[['g','气相'],['s','固相'],['l','液相']].map(([phase,n])=>{const ix=u.outlets.map((o,i)=>o.phase===phase?i:-1).filter(i=>i>=0),m=ix.reduce((a,i)=>a+sum(r.outs[i]),0);return '<section class="r160phase"><div class="line"><b>'+n+'</b><b class="right">'+fmt(m)+' '+amount()+'</b></div>'+ix.map(i=>'<details '+(sum(r.outs[i])>0?'open':'')+'><summary>'+h(u.outlets[i].name)+' · '+fmt(sum(r.outs[i]))+'</summary>'+cards[i]+'</details>').join('')+'</section>'}).join('')+'</div>'}
-function combinedPage160(u,x,z,r){
- const f=feedUI(u,x,z,r,true),d=outputUI(u,x,r,true),total=sum(r.pre);
- const incoming=r.arrivals.filter(a=>sum(a.comp)>0).map(a=>{const s=U.R.streams.find(s=>s.key===a.key);return [h((s?.unitName||'')+' / '+(s?.name||a.key)),tdInline(sum(a.comp),{type:'arrival',uid:u.id,key:a.key}),s?releaseBtn160(s):'']});
- const left=r160Bar('上游已转入')+(incoming.length?r160Table(['来源工序 / 流股','数量','操作'],incoming):'')+r160Bar('其他上游来料',r160Btn('Source','选择来源','','ghost','plus'))+r160Bar('本工序新增投料',r160Btn('Feed','新增投料','','ghost','plus'))+feedTable160(u,x,r)+fold('source160','完整投料明细及全部逸散系数',f.stream+f.legacy+f.pre);
- const inv=r160Table(['组分名称','数量 '+amount(),'占比 %'],entries(r.pre).map(([id,v])=>[h(sn(id)),tdInline(v,{type:'unit',uid:u.id,field:'pre',sid:id}),fmt(total?v/total*100:0)]).concat([['<b>合计</b>',fmt(total),total?'100':'0']]));
- return '<section id="area1" class="paper stage"><div class="sectionhead"><h2>本工序</h2></div><div class="inside"><div class="r160top">'+r160Box('来料及新增投料',left)+r160Box('釜内物料及数量',inv)+r160Box('待分配 / 扣除项',(typeof d==='string'?'':d.pending)+b1Panel160(u,x,r))+'</div>'+(typeof d==='string'?d:'<div id="area3" class="r160bottom">'+r160Box('气固液分配',d.editor)+r160Box('分配结果',d.cards)+'</div>'+f.micro+f.balance+d.balance)+'</div></section>'
-}
 function action160(k,a){const u=V(),x=M();
  switch(k){
  case 'Order':return orderOpen160();

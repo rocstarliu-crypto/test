@@ -227,7 +227,7 @@ function act(k,a){
  case 'openSheet':return $('#upl').click()
  case 'template':return template()
  case 'backupMenu':return backMenu()
- case 'backout':return U.save('物料平衡_企业备份_V1.6.6.json',archiveJSON151())
+ case 'backout':return U.save('物料平衡_企业备份_V1.6.7.json',archiveJSON151())
  case 'saveCurrent160':return saveCurrent160()
  case 'archive151':return archiveMenu151()
  case 'atomRefresh151':{const q=atomRead151(Object.fromEntries(new FormData($('#modalform'))));return atomDialog151(a,q.weights,q.selected)}
@@ -247,7 +247,7 @@ function act(k,a){
   UI.unit=P().units[0]?.id;branch=0;redraw()
  })
  case 'shift':{U.snap();let i=P().units.indexOf(u);P().units.splice(i,1);P().units.splice(i+(+a),0,u);close();return redraw()}
- case 'jump':UI.tab='proc';panel=+a;render();if(+a===3&&combined160(V()))return $('#area3')?.scrollIntoView({block:'start'});return window.scrollTo(0,0)
+ case 'jump':UI.tab='proc';panel=+a;render();return window.scrollTo(0,0)
  case 'tree':treeOpen.has(a)?treeOpen.delete(a):treeOpen.add(a);return render()
  case 'navTo':{
   const [did,kind,item,mod]=a.split('|');
