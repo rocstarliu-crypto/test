@@ -23,6 +23,7 @@ for(const k of ['p4','water','element']){
  await page.evaluate(k=>{EIAUI.UI.tab='res';EIAUI.UI.rtab=k;EIAUI.render()},k);
  const btn=page.locator('[data-act=copyTable]').first();assert(await btn.count(),'no copy '+k);
  const n=await page.evaluate(()=>testClip.length);await btn.click();await page.waitForFunction(n=>testClip.length>n,n);
+ const actualClip=await page.evaluate(n=>testClip.slice(n),n);for(const [type,value] of actualClip){if(type==='text/html')fs.writeFileSync(path.join(out,'copy-'+k+'.html'),value);else if(type==='text/plain')fs.writeFileSync(path.join(out,'copy-'+k+'.tsv'),value);}
  await download(page.locator('[data-act=xlsxTable]').first(),k+'.xlsx');
 }
 await page.evaluate(()=>{EIAUI.UI.tab='proc';EIAUI.UI.unit=EIAUI.P.units[0].id;EIAUI.render()});

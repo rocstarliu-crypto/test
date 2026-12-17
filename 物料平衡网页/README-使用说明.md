@@ -4,6 +4,8 @@
 
 ## 最新成果
 
+V1.6.8 同版本修订：[修订 HTML](正式版本/V1.6.8/修订-Repair/EIA_Material_Balance_V1.6.8_Project_A.html)、[修订交付包](正式版本/V1.6.8/修订-Repair/EIA_V1.6.8_Repair.zip)、[修订说明](正式版本/V1.6.8/修订-Repair/修订说明-Repair-Notes.md)。原始交付保留；修订需本次 Actions 全部通过才正式使用。
+
 | 成果 | 文件 |
 |---|---|
 | 项目网页 | [EIA_Material_Balance_V1.6.8_Project_A.html](正式版本/V1.6.8/EIA_Material_Balance_V1.6.8_Project_A.html) |
