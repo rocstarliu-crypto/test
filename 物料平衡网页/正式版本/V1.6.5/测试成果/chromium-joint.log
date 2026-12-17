@@ -1,0 +1,5 @@
+PASS real Chromium preview nonmutation and apply {
+  cb: 1999.9999999999993,
+  ald: 2499.999999999999,
+  diff: -7.275957614183426e-12
+}

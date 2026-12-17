@@ -240,9 +240,9 @@
     "git_blob": "78f9ec530aeb86ac801e0b6cfc6fc396c04c1675"
   },
   "正式版本/V1.6.5/EIA_V1.6.5_Complete.zip": {
-    "size": 1244874,
-    "sha256": "e60734d774917c2128da044b860771e32c9e535572b6134a977c220b5dc2ef30",
-    "git_blob": "a82ee178f07d70162dc9d25d0c75c838822830fa"
+    "size": 1246413,
+    "sha256": "c0c22c09ce898530036f0864da4d8445b1f4992977302d7e898c9b358e31dff0",
+    "git_blob": "fbed5e43d3bae60aa8e58391661f2147e61ec62a"
   },
   "正式版本/V1.6.5/测试成果/Project_A_Sequential_Fixture.json": {
     "size": 935271,
@@ -253,6 +253,11 @@
     "size": 414,
     "sha256": "e7ed984081498eb3120f525e5685b679502ec73fe659130a7b3642c9da1a4e49",
     "git_blob": "76066faefa19493b613ba6c9f6af6e417cac6b62"
+  },
+  "正式版本/V1.6.5/测试成果/chromium-joint.log": {
+    "size": 136,
+    "sha256": "03b556f1cb3ee596aaaf665170541ceb7016e88a4d210462e782dcddf5a0d38e",
+    "git_blob": "c5b845e0dc2d776bb86d6aaf73c8f7453796ab34"
   },
   "正式版本/V1.6.5/测试成果/compare.py": {
     "size": 6216,
@@ -294,10 +299,15 @@
     "sha256": "d53cc8ae1029093b861e1923b53fa757f85644767fe7d7c057487b4c07eb64d3",
     "git_blob": "a107cfc2cc90ddab81b09e8decdd37edfca2c568"
   },
+  "正式版本/V1.6.5/测试成果/原始对照-Original-Comparison.md": {
+    "size": 5746,
+    "sha256": "f8a0d6cb3156f66d09e11089034c97e92f6e7c641de0f5988ba85a9a7ba0f831",
+    "git_blob": "db18f8286cec631f71ec81c8e9b40f8365045dd4"
+  },
   "正式版本/V1.6.5/测试成果/测试报告-Test-Report.md": {
-    "size": 1216,
-    "sha256": "2456926703b2eb4e831da1ff4076ef8a197856cf9e5361df354be94ed217b081",
-    "git_blob": "e9eca72d11f56dea1ba2c6e2d79a8de7e97d1b65"
+    "size": 1551,
+    "sha256": "0b54db6ef311f36046bfa9b65ac6657bed16b3a716b4dee1257029423193dd9d",
+    "git_blob": "5d529d894c5871791556a4d04a8438e7e7f5d654"
   },
   "版本说明-Version-Records/V1.5.0-版本说明-Release-Notes.md": {
     "size": 3836,
@@ -335,8 +345,8 @@
     "git_blob": "a20eb6fd5b99fa4507e769a7c3761e0774fb6dc6"
   },
   "版本说明-Version-Records/V1.6.5-版本说明-Release-Notes.md": {
-    "size": 1775,
-    "sha256": "8ec867f26159e5ea5249020a3ddefb12c94b349619334d8d9d0d119835aac00f",
-    "git_blob": "99eb7e4f27320ec74334988cdd6eb7601664c85d"
+    "size": 1938,
+    "sha256": "f6555d587ad4c45a9bcfd135ad3a5051ff4286fd32a09e485aa811babcdd33b3",
+    "git_blob": "edd1721c705a4357fd938db0cd51611f1d61455b"
   }
 }
