@@ -31,9 +31,6 @@ jobs:
           cat old.log new.log
           python .eia-v160-test/compare.py old-results new-results --report comparison.md || status=1
           exit $status
-      - name: New interactions
-        if: always()
-        run: node .eia-v160-test/Interaction_160.cjs new.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,4 +41,19 @@ jobs:
             new.log
             old-results/manifest.json
             new-results/manifest.json
-            review160/*.png
+  interactions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium
+      - run: gzip -dc .eia-v160-test/new.html.gz > new.html
+      - run: node .eia-v160-test/Interaction_160.cjs new.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eia-v160-interactions
+          path: review160/*.png

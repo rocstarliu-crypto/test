@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await act('r160Remove','2');assert.equal(await modal.locator('[data-r160$="|name"]').count(),7);
  await modal.getByRole('button',{name:'保存工序'}).click();assert.equal(await base(),30364.7);
  console.log('PASS actual batch order table, insert/delete');
- const unit=await page.evaluate(()=>EIAUI.P.units.find(u=>!u.mx.rx.length).id);
+ const unit=await page.evaluate(()=>EIAUI.P.units.findLast(u=>!u.mx.rx.length).id);
  await page.evaluate(id=>{EIAUI.UI.unit=id;EIAUI.render()},unit);await act('jump','1');
  await page.locator('.r160top').waitFor();assert.equal(await page.locator('[data-do=addOutlet14]').count(),0);
  await page.locator('[data-do=r160Feed][data-a=""]').first().click();await modal.getByText('新增 / 编辑投料',{exact:true}).waitFor();
