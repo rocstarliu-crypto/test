@@ -17,11 +17,40 @@ const ELORD = ['C', 'H', 'O', 'N', 'S', 'P', 'Cl', 'F', 'Br', 'I', 'Na', 'K', 'C
 const elCmp = (x, y) => { const i = ELORD.indexOf(x), j = ELORD.indexOf(y); return (i < 0 ? 100 : i) - (j < 0 ? 100 : j) || x.localeCompare(y); };
 const toastU = (m) => { if (U.toast) U.toast(m); };
 
+// D41: report output only. Never round the solver, input, storage, or on-screen table.
+function roundOutput164(x){
+ if(!Number.isFinite(x))return x;
+ const [m,e='0']=String(Math.abs(x)).split('e');
+ const shifted=Number(m+'e'+(Number(e)+2));
+ if(!Number.isFinite(shifted)||shifted>=Number.MAX_SAFE_INTEGER)return x;
+ const n=Math.round(shifted),v=Number(n+'e-2');
+ return v===0?0:x<0?-v:v;
+}
+function outputText164(x){return String(roundOutput164(x))}
+function outputCell164(c){
+ const o=typeof c==='object'&&c!==null?c:{t:c};
+ return Number.isFinite(o.raw)?outputText164(o.raw):o.t;
+}
+function outputSheet164(ws,rawLedger=false){
+ for(const c of Object.values(ws)){
+  if(!c||typeof c!=='object')continue;
+  if(c.t==='s'&&/^(?:[-−])?[＜<]0\.0001$/.test(String(c.v))){c.t='n';c.v=0;delete c.w;}
+  if(c.t!=='n'||!Number.isFinite(c.v))continue;
+  const percent=typeof c.z==='string'&&c.z.includes('%'),scale=percent?100:1;
+  const rounded=roundOutput164(c.v*scale);
+  if(!rawLedger)c.v=rounded/scale;
+  c.z=(Number.isInteger(rounded)?'0':'0.##')+(percent?'%':'');
+  delete c.w;
+ }
+ return ws;
+}
+U.output164={round:roundOutput164,text:outputText164,cell:outputCell164,sheet:outputSheet164};
+
 /* ---------- 通用表格模型渲染 ---------- */
 function renderGrid(m, styled) {
   const cell = (c, tag) => { const o = typeof c === 'object' && c !== null ? c : { t: c }; const num = isNum(o.t)||Number.isFinite(o.raw);
     const st = styled ? ` style="border:1px solid #000;padding:2px 6px;text-align:center;${tag === 'th' ? 'font-weight:bold;' : ''}"` : (num ? ' class="num"' : '');
-    return `<${tag}${o.span ? ` colspan="${o.span}"` : ''}${Number.isFinite(o.raw)?` data-t="n" data-v="${o.raw}"`: ''}${st}${!styled&&o.ref?window.D13.registerTrace151(o.ref,o.raw,o.unit):''}>${esc(o.t)}</${tag}>`; };
+    return `<${tag}${o.span ? ` colspan="${o.span}"` : ''}${!styled&&Number.isFinite(o.raw)?` data-t="n" data-v="${o.raw}"`: ''}${st}${!styled&&o.ref?window.D13.registerTrace151(o.ref,o.raw,o.unit):''}>${esc(styled?outputCell164(o):o.t)}</${tag}>`; };
   const tr = (r, tag, cls) => `<tr${cls && !styled ? ` class="${cls}"` : ''}>${r.map(c => cell(c, tag)).join('')}</tr>`;
   const open = styled ? `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:宋体,SimSun,serif;font-size:10.5pt">`
     : `<table class="t res mb" id="${m.id}" data-sheet="${esc(m.sheet)}">`;
@@ -72,7 +101,7 @@ function matModel() {
     header: [['序号', { t: '名称', span: 2 }, LB(), 't/a', { t: '名称', span: 2 }, LB(), 't/a']],
     rows, foot: [['-', '合计', '-', rb(r.totalIn,{type:"sum",items:matItemsIn().map(x=>x.ref)}), ra(r.totalIn,{type:"sum",items:matItemsIn().map(x=>x.ref)}), '合计', '-', rb(r.totalOut,{type:"sum",items:matItemsOut().map(x=>x.ref)}), ra(r.totalOut,{type:"sum",items:matItemsOut().map(x=>x.ref)})]] };
 }
-function roundNote(){return '所有合计按未舍入值加和后显示（最多4位小数）；逐行显示数相加可能有尾差，实际物料量不变。'}
+function roundNote(){return '所有合计按未舍入值加和后显示（最多4位小数）；逐行显示数相加可能有尾差，实际物料量不变。复制及报表导出最多2位小数。'}
 function viewMat3() {
   const m = matModel(); MODELS.mb = m;
   const ck = (id, key, def, label) => `<label class="chkl sm"><input type="checkbox" id="${id}" data-ui="${key}" data-bool="1" data-r="1" data-fk="${id}" ${(def ? UI[key] !== false : !!UI[key]) ? 'checked' : ''}> ${label}</label>`;
@@ -138,14 +167,15 @@ function viewNums() {
     let h = '';
     rows.forEach(x => {
       const sh = (v) => v.toString();
-      const vb = b(x.total), va = a(x.total);
+      const vb = b(x.total), va = a(x.total),ob=outputText164(U.toB(x.total)),oa=outputText164(U.toA(x.total));
       const cb = lines(x.items, U.toB), ca = lines(x.items, U.toA);
-      const fb = (arr) => arr.length ? `<div class="boxtxt">${esc(arr.join('、'))}</div>${cp(arr.join('\n'), '复制（分行）')}${cp(arr.join('、'), '复制（顿号）')}` : '<span class="z">—</span>';
+      const fb = (arr,out) => arr.length ? `<div class="boxtxt">${esc(arr.join('、'))}</div>${cp(out.join('\n'), '复制（分行）')}${cp(out.join('、'), '复制（顿号）')}` : '<span class="z">—</span>';
       const fmtLines = (arr, f) => arr.map(s => s);
-      if (x.gwater) { h += `<tr><td>${esc(x.label)}<br><small class="muted">${esc(x.note || '')}</small></td><td>${cp(vb)}</td><td>${cp(va)}</td><td>${cp('含反应生成水' + vb)}</td><td>${cp('含反应生成水' + va)}</td></tr>`; return; }
+      if (x.gwater) { h += `<tr><td>${esc(x.label)}<br><small class="muted">${esc(x.note || '')}</small></td><td>${cp(ob,vb)}</td><td>${cp(oa,va)}</td><td>${cp('含反应生成水' + ob,'含反应生成水' + vb)}</td><td>${cp('含反应生成水' + oa,'含反应生成水' + va)}</td></tr>`; return; }
       const cbT = x.items.filter(c => c[1] > EPS).map(c => `${c[0]}${b(c[1])}`), caT = x.items.filter(c => c[1] > EPS).map(c => `${c[0]}${a(c[1])}`);
-      h += `<tr><td>${esc(x.label)}${x.note ? `<br><small class="muted">${esc(x.note)}</small>` : ''}</td><td>${cp(vb)}</td><td>${cp(va)}</td><td>${fb(cbT)}</td><td>${fb(caT)}</td></tr>`;
-      allB.push(`${un.name}｜${x.label}｜${vb} ${u}/批次｜${cbT.join('、')}`); allA.push(`${un.name}｜${x.label}｜${va} t/a｜${caT.join('、')}`);
+      const cbO=lines(x.items,v=>outputText164(U.toB(v))),caO=lines(x.items,v=>outputText164(U.toA(v)));
+      h += `<tr><td>${esc(x.label)}${x.note ? `<br><small class="muted">${esc(x.note)}</small>` : ''}</td><td>${cp(ob,vb)}</td><td>${cp(oa,va)}</td><td>${fb(cbT,cbO)}</td><td>${fb(caT,caO)}</td></tr>`;
+      allB.push(`${un.name}｜${x.label}｜${ob} ${u}/批次｜${cbO.join('、')}`); allA.push(`${un.name}｜${x.label}｜${oa} t/a｜${caO.join('、')}`);
     });
     cards += `<section class="panel"><h3>工序 ${i + 1}　${esc(un.name)} <small>${esc(E.UNIT_TYPES[un.type].label)}</small></h3>
       <div class="scroll"><table class="t res nums"><thead><tr><th>位置</th><th>线上数字（${u}/批次）</th><th>线上数字（t/a）</th><th>虚线框（${u}/批次）</th><th>虚线框（t/a）</th></tr></thead><tbody>${h || '<tr><td colspan="5" class="empty">本工序没有物料。</td></tr>'}</tbody></table></div></section>`;
@@ -157,8 +187,8 @@ function viewNums() {
 function numsExportHtml() {
   const u = U.unitL(); let rows = '';
   numsData().forEach(({ i, un, rows: rs }) => rs.forEach(x => {
-    const cb = x.items.filter(c => c[1] > EPS).map(c => `${c[0]}${b(c[1])}`).join('、'), ca = x.items.filter(c => c[1] > EPS).map(c => `${c[0]}${a(c[1])}`).join('、');
-    rows += `<tr><td>${i + 1} ${esc(un.name)}</td><td>${esc(x.label)}</td><td>${b(x.total)}</td><td>${a(x.total)}</td><td>${esc(x.gwater ? '含反应生成水' + b(x.total) : cb)}</td><td>${esc(x.gwater ? '含反应生成水' + a(x.total) : ca)}</td></tr>`;
+    const cb = x.items.filter(c => c[1] > EPS).map(c => `${c[0]}${outputText164(U.toB(c[1]))}`).join('、'), ca = x.items.filter(c => c[1] > EPS).map(c => `${c[0]}${outputText164(U.toA(c[1]))}`).join('、');
+    rows += `<tr><td>${i + 1} ${esc(un.name)}</td><td>${esc(x.label)}</td><td>${outputText164(U.toB(x.total))}</td><td>${outputText164(U.toA(x.total))}</td><td>${esc(x.gwater ? '含反应生成水' + outputText164(U.toB(x.total)) : cb)}</td><td>${esc(x.gwater ? '含反应生成水' + outputText164(U.toA(x.total)) : ca)}</td></tr>`;
   }));
   return `<h3>物料平衡图需要的数字</h3><table><thead><tr><th>工序</th><th>位置</th><th>线上数字（${u}/批次）</th><th>线上数字（t/a）</th><th>虚线框（${u}/批次）</th><th>虚线框（t/a）</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -292,7 +322,7 @@ async function copyText(t) {
 }
 async function copyModel(key) {
   const m = MODELS[key]; if (!m) return;
-  const parts=m.local146?(m.exportParts||[m]):[m];const html=parts.map(p=>renderGrid(p,true)).join('<p style="margin:4pt 0"></p>'), tsv=parts.map(p=>[].concat(p.header,p.rows,p.foot||[]).map(r=>r.flatMap(c=>m.local146&&typeof c==='object'&&c.span?[c.t,...Array(c.span-1).fill('')]:[typeof c==='object'?c.t:c]).join('\t')).join('\n')).join('\n\n');
+  const parts=m.local146?(m.exportParts||[m]):[m];const html=parts.map(p=>renderGrid(p,true)).join('<p style="margin:4pt 0"></p>'), tsv=parts.map(p=>[].concat(p.header,p.rows,p.foot||[]).map(r=>r.flatMap(c=>m.local146&&typeof c==='object'&&c.span?[outputCell164(c),...Array(c.span-1).fill('')]:[outputCell164(c)]).join('\t')).join('\n')).join('\n\n');
   try { if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([tsv], { type: 'text/plain' }) })]); toastU('已复制表格，到 Word 里粘贴即可'); return; } } catch (e) {}
   try { const box = document.createElement('div'); box.innerHTML = html; box.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;color:#000'; document.body.appendChild(box);
     const sel = getSelection(), rg = document.createRange(); rg.selectNodeContents(box); sel.removeAllRanges(); sel.addRange(rg); const ok = document.execCommand('copy'); sel.removeAllRanges(); box.remove();
@@ -304,7 +334,7 @@ async function xlsxModel(key) {
   try { await U.loadXlsx(); } catch (e) { toastU('Excel 组件加载失败，请检查网络后重试'); return; }
   let ws;if(m.local146){ws=window.D13.localSheet146(m)}else{const c = document.createElement('div'); c.innerHTML = renderGrid(m, false); const tb = c.querySelector('table');
   ws=XLSX.utils.table_to_sheet(tb);if(key==='mb')window.D13.formatMain(ws);ws['!cols']=[{wch:6},{wch:22},{wch:18},{wch:12},{wch:12},{wch:22},{wch:18},{wch:12},{wch:12}];}
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,m.sheet.slice(0,30));
+  outputSheet164(ws);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,m.sheet.slice(0,30));
   const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
   U.save(`${m.file}.xlsx`, new Blob([out], { type: 'application/octet-stream' }));
 }
@@ -326,7 +356,9 @@ U.v3 = { matModel, viewMat3, viewNums, numsExportHtml, viewElement3, viewCheck, 
 (function () {
 'use strict';
 const U = window.EIAUI;
-const { E, UI, esc, fmt, $, $$ } = U;
+const { E, UI, esc, fmt:screenFmt, $, $$ } = U;
+let exporting164=false;
+const fmt=(v,d)=>exporting164&&Number.isFinite(v)?U.output164.text(v):screenFmt(v,d);
 const { CATS, CAT_LABEL, PHASE_LABEL, FEED_CATS, UNIT_TYPES } = E;
 const sum = E.sum, EPS = 1e-9;
 const V = (x) => UI.yr ? U.toA(x) : U.toB(x);
@@ -395,7 +427,7 @@ function rxnTable(){
 const r=U.R;if(!r.rlogs.length)return '<p class="hint">本装置没有化学反应。</p>';
 const body=r.rlogs.map(l=>{const u=U.unit(l.uid), x=u.mx,branch=x?.rx.find(q=>q.id===l.rid),b=l.nKeyIn*r.S[l.key].M;
 const summary=o=>Object.keys(o).map(s=>sname(s)+' '+fmt(V(o[s]),4)).join(' · ');
-return `<tr><td>${esc(u.name)}</td><td>${esc(l.name)}<br>${eqText(l)}${l.rule.corrected?'<br><small>生成量 × '+Number(l.scaleP.toPrecision(12))+'</small>':''}</td><td>${sname(l.key)}</td><td>${fmt(V(b),3)}</td><td>${fmt(x&&!x.independent?x.X:l.X*100,2)}</td><td>${fmt(x?.independent?(l.X?l.Y/l.X*100:100):branch?branch.S:100,2)}</td><td>${fmt(l.convAct*100,2)}</td><td>${summary(l.used)}</td><td>${summary(l.made)}</td></tr>`}).join('');
+return `<tr><td>${esc(u.name)}</td><td>${esc(l.name)}<br>${eqText(l)}${l.rule.corrected?'<br><small>生成量 × '+Number(l.scaleP.toPrecision(12))+'</small>':''}</td><td>${sname(l.key)}</td><td>${fmt(V(b),3)}</td><td>${fmt(x&&x.reactionMode!=='step'&&!x.independent?x.X:l.X*100,2)}</td><td>${x?.reactionMode==='step'?'—':fmt(x?.independent?(l.X?l.Y/l.X*100:100):branch?branch.S:100,2)}</td><td>${fmt(l.convAct*100,2)}</td><td>${summary(l.used)}</td><td>${summary(l.made)}</td></tr>`}).join('');
 return wrap(`<thead><tr><th>工序</th><th>反应</th><th>基准组分</th><th>入釜 ${UL()}</th><th>总转化率 %</th><th>选择性 %</th><th>该反应实际转化占入釜 %</th><th>消耗 ${UL()}</th><th>生成 ${UL()}</th></tr></thead><tbody>${body}</tbody>`);
 }
 function wasteTable() {
@@ -631,13 +663,13 @@ function viewStreams() {
   const R = U.R, S = R.S; let rows = '';
   R.streams.forEach(s => {
     const t = sum(s.comp); if (t < EPS) return; const m = { s: 0, l: 0, g: 0 };
-    if(s.phase)m[s.phase]=t;else for (const sid in s.comp) m[S[sid].phase] += s.comp[sid];
+    if(s.phase)m[s.phase]=t;
     const comp = ordSids(Object.keys(s.comp)).filter(k => s.comp[k] > EPS).sort((a, b) => s.comp[b] - s.comp[a]).map(k => `${sname(k)} ${fmt(s.comp[k] / t * 100, 2)}%`).join('；');
-    rows += `<tr><td>${esc(s.unitName)}</td><td>${esc(s.name)}</td><td>${esc(destLabel(s.dest))}</td><td class="num b">${fmt(V(t), 3)}</td>${nzc(m.s)}${nzc(m.l)}${nzc(m.g)}<td>${streamState(m)}</td><td class="small">${comp}</td></tr>`;
+    rows += `<tr><td>${esc(s.unitName)}</td><td>${esc(s.name)}</td><td>${esc(destLabel(s.dest))}</td><td class="num b">${fmt(V(t), 3)}</td>${nzc(m.s)}${nzc(m.l)}${nzc(m.g)}<td>${s.phase?PHASE_LABEL[s.phase]+'出口':s.isEmis?(s.key.endsWith('|pre')?'投料扣除':'B1 分配前扣除'):'其他损耗'}</td><td class="small">${comp}</td></tr>`;
   });
-  return `<section class="panel"><h3>流股明细与固液气分类 <small>单位 ${UL()}</small></h3>
-    ${wrap(`<thead><tr><th>来源工序</th><th>流股</th><th>去向</th><th>总量</th><th>固</th><th>液</th><th>气</th><th>相态判定</th><th>组成（质量%）</th></tr></thead><tbody>${rows}</tbody>`)}
-    <p class="hint small">出口流股按分配模块指定的气、固、液相统计，与流股去向独立；其他损耗按物质基础相态统计。</p></section>`;
+  return `<section class="panel"><h3>流股明细与分配出口 <small>单位 ${UL()}</small></h3>
+    ${wrap(`<thead><tr><th>来源工序</th><th>流股</th><th>去向</th><th>总量</th><th>固出口</th><th>液出口</th><th>气出口</th><th>出口类别</th><th>组成（质量%）</th></tr></thead><tbody>${rows}</tbody>`)}
+    <p class="hint small">气、固、液仅是分配出口编号，不代表物料实际相态；扣除项独立列示，不再按物质相态推定出口。</p></section>`;
 }
 
 /* ================= 结果页框架 ================= */
@@ -679,7 +711,7 @@ U.render = render; U.requestRender = requestRender;
 /* ================= 数据操作 ================= */
 function toast(msg) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 4500); }
 UI.hist = []; UI.yr = false; UI.dl = undefined;
-function snap() { try { UI.hist.push(JSON.stringify(U.P)); if (UI.hist.length > 40) UI.hist.shift(); } catch (e) {} }
+function snap() { /* V1.6.1 centrally captures committed enterprise edits in save(). */ }
 function setProject(p, tab) {
   U.P = U.normalize(p); UI.unit = U.P.units[0] ? U.P.units[0].id : null; UI.sub = 'feeds'; UI.elScope = 'all'; UI.scaleT = ''; UI.yr = U.P.basis.period === 'year'; if (tab) UI.tab = tab; U.structural();
 }
@@ -713,12 +745,13 @@ function actClick(act, el) {
     case 'sub': UI.sub = d.v; return requestRender();
     case 'yr': UI.yr = d.v === '1'; return requestRender();
     case 'selUnit': UI.unit = d.id; return requestRender();
-    case 'undo': { const s = UI.hist.pop(); if (!s) return; try { U.P = U.normalize(JSON.parse(s)); } catch (e) { return; } window.D13.first(); if (!U.unit(UI.unit)) UI.unit = U.P.units[0] ? U.P.units[0].id : null; return U.structural(); }
+    case 'undo': return window.D13.undoGlobal161();
     case 'example': snap(); UI.rtab = 'mat'; return setProject(UI.exSel === 'etac' ? E.exampleProject() : E.examplePAC(), 'res');
     case 'newProj': snap(); return setProject({ name: '新项目', basis: { period: 'year', unit: 't', batchesPerYear: 300 }, substances: [], units: [E.newUnit('reactor', '工序1')] }, 'subs');
     case 'importJson': { const f = $('#fileIn'); if (f) { f.value = ''; f.click(); } return; }
     case 'exportJson': return exportJson();
     case 'exportXlsx': return exportXlsx();
+    case 'exportEia162': return exportEia162();
     case 'copyJson': return copyJson();
     case 'loadJsonText': { const t = $('#jsonText'); return loadJsonString(t ? t.value : ''); }
     case 'addSub': { snap(); const s = E.newSubstance(''); P.substances.push(s); UI.focusKey = `substances/#${s.id}/name`; return U.structural(); }
@@ -865,7 +898,7 @@ async function exportXlsx() {
   if (!U.R) { toast('当前数据无法计算，无法导出'); return; }
   if (!UI.dl) { toast('请在浏览器中打开本地文件后导出'); return; }
   try { await loadXlsx(); } catch (e) { toast('Excel 组件加载失败，请检查网络后重试'); return; }
-  const y = UI.yr, sc = UI.elScope; UI.yr = false; const V3 = U.v3;
+  const y = UI.yr, sc = UI.elScope; UI.yr = false; const V3 = U.v3; exporting164=true;
   try {
     const wb = XLSX.utils.book_new(), pre = `${window.D13.company()} · ${U.P.name}｜年生产 ${U.batches()} 批｜批次列单位 ${U.unitL()}/批，年值单位 t/a`;
     const add = (name, html) => XLSX.utils.book_append_sheet(wb, sheetFrom(pre, html), name);
@@ -883,14 +916,64 @@ async function exportXlsx() {
     add('流股明细', viewStreams());
     add('反应与废弃系数', `<h3>反应过程：转化率与选择性</h3>${rxnTable()}<h3>最终产出与废弃比例系数</h3>${wasteTable()}`);
     add('物质清单', subsHtml());
-    window.D13.appendSheets(wb);for(const ws of Object.values(wb.Sheets))for(const cell of Object.values(ws))if(cell&&cell.t==='n')cell.z=cell.v>0&&cell.v<.0001?'"<0.0001"':'0.####';
+    window.D13.appendSheets(wb);for(const [name,ws] of Object.entries(wb.Sheets))U.output164.sheet(ws,name==='全精度原始台账');
     const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     UI.yr = y; UI.elScope = sc;
     await doSave(safeName(U.P.name) + '-物料平衡.xlsx', new Blob([out], { type: 'application/octet-stream' }));
   } catch (e) { console.error(e); toast('生成 Excel 失败：' + e.message); }
-  finally { UI.yr = y; UI.elScope = sc; }
+  finally { UI.yr = y; UI.elScope = sc; exporting164=false; }
 }
 
+/* V1.6.4: read-only enterprise EIA workbook; reuse canonical solver and report renderers. */
+function buildEia162(){
+ const devices=window.D13.production162();
+ if(!devices.length)throw Error('没有已建工序的生产装置。示例及空白装置不导出。');
+ const results=devices.map(d=>({d,calc:window.EIACompute.solveProject(d)}));
+ const bad=results.filter(x=>x.calc.result.blocked||!x.calc.result.converged);
+ if(bad.length)throw Error('以下生产装置尚未完成校核：'+bad.map(x=>x.d.name).join('、')+'。请修正后重新导出。');
+ const saved={p:U.P,r:U.R,ui:{...UI},models:{...U.v3.MODELS}},wb=XLSX.utils.book_new(), V3=U.v3;
+ const titles=new Set();
+ try{
+  for(const [i,{d,calc}] of results.entries()){
+   U.P=calc.projection;U.R=calc.result;UI.yr=false;UI.elScope='all';UI.mbExpandIn=UI.mbExpandProd=UI.mbExpandAll=true;
+   const pre=window.D13.company()+' · '+d.name+'｜年生产 '+U.batches()+' 批｜批次列单位 '+U.unitL()+'/批，年值单位 t/a';
+   const noWater=!Object.values(U.R.S).some(x=>x.isWater);
+   const water=noWater?'<h4>未维护计入水平衡的水物质，无法编制水平衡。</h4>':viewWater(true);
+   const elMissing=U.R.feedList.concat(U.R.terminals).some(x=>{const e=U.R.elOf(x.comp);return e.none>EPS||e.other>EPS});
+   const element=viewElementOld(true)+(elMissing?'<h4>元素数据不完整：存在未填组成或未涵盖部分，不能判定完整元素平衡。</h4>':'');
+   const html='<h3>物料平衡表</h3>'+V3.renderGrid(V3.matModel(),false)+'<h3>P4 分工序物料平衡</h3>'+viewP4(true)+'<h3>水平衡表</h3>'+water+'<h3>元素平衡表</h3>'+element;
+   // EIA-only eight-column output. Existing on-screen/report export tables remain unchanged.
+   const detached=document.createElement('div');detached.innerHTML=html;
+   for(const table of Array.from(detached.querySelectorAll('table'))){
+    const header=table.tHead?.rows[0];
+    if(!header||header.cells[0]?.textContent.trim()!=='序号'){
+     // Only the water-balance auxiliary stream-composition table is not an input/output table.
+     const section=table.closest('section');if(section&&section.querySelector('h3')?.textContent.trim()==='各流股含水量')section.remove();else throw Error('环评表发现非标准的左右投入产出表');
+     continue;
+    }
+    for(const row of Array.from(table.rows))row.deleteCell(0);
+    header.cells[0].textContent='物料名称/组分';header.cells[3].textContent='物料名称/组分';
+    const top=table.tHead.insertRow(0);
+    for(const t of ['投入','产出']){const cell=document.createElement('th');cell.colSpan=4;cell.textContent=t;top.appendChild(cell)}
+   }
+   const ws=sheetFrom(pre,detached.innerHTML);
+   ws['!cols']=[24,18,14,14,24,18,14,14].map(wch=>({wch}));
+   U.output164.sheet(ws);
+   let base=(String(i+1).padStart(2,'0')+' '+d.name).replace(/[\x5b\x5d:*?\/\\]/g,'_').replace(/'+$/,'').slice(0,31).replace(/'+$/,'');let name=base,j=2;
+   while(titles.has(name.toLowerCase())){const tail='-'+j++;name=base.slice(0,31-tail.length)+tail}
+   titles.add(name.toLowerCase());XLSX.utils.book_append_sheet(wb,ws,name);
+  }
+  return wb;
+ }finally{
+  U.P=saved.p;U.R=saved.r;for(const k of Object.keys(UI))if(!Object.hasOwn(saved.ui,k))delete UI[k];Object.assign(UI,saved.ui);
+  for(const k of Object.keys(V3.MODELS))delete V3.MODELS[k];Object.assign(V3.MODELS,saved.models);
+ }
+}
+async function exportEia162(){
+ if(!UI.dl)return toast('请在浏览器中打开本地文件后导出');
+ try{await loadXlsx();const wb=buildEia162();const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await doSave('环评专用表.xlsx',new Blob([out],{type:'application/octet-stream'}));}
+ catch(e){toast('导出环评专用表失败：'+e.message);}
+}
 /* ================= 启动 ================= */
 const localDl = { save: async ({ filename, data }) => {
   const b = data instanceof Blob ? data : new Blob([data], { type: 'application/json' });
@@ -908,7 +991,7 @@ function init() {
   setTimeout(() => { loadXlsx().catch(() => {}); }, 2500);
 }
 U.snap = snap; U.toast = toast; U.save = doSave; U.loadXlsx = loadXlsx;
-window.EIAUI.dbg = { toast, parseEq, exportXlsx, sheetFrom, loadXlsx };
+window.EIAUI.dbg = { toast, parseEq, exportXlsx, buildEia162, sheetFrom, loadXlsx };
 window.D13boot=init;
 })();
 

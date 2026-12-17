@@ -80,9 +80,9 @@ const column=(sid,product=false)=>({id:uid('m'),sid,product,title:'',mix:false,p
 const reaction=(name,S,nu)=>({id:uid('r'),name,S,nu})
 const outlet=(name,dest)=>({id:uid('o'),name,dest})
 function makeUnit(type,name){
-let u=E.newUnit(type,name);u.loss={s:0,l:0,g:0}
-u.mx={cols:[],basis:'',base:100,X:100,rx:[],alloc:{},post:[],merge:false,mode:'three',destPre:'fugitive',destPost:'fugitive',preName:'投料废气',postName:'卸料废气',three:[outlet('反应尾气','cat:wastegas'),outlet('固相出料','cat:solid'),outlet('反应液','cat:product')],native:copy(u.outlets),nativesplit:{},naturalLoss:copy(E.UNIT_TYPES[type].loss)}
-u.mx.three.forEach((o,i)=>o.phase=['g','s','l'][i]);u.mx.native=[];u.mx.modules=type==='reactor'?[1,2,3,4]:[2,4];u.mx.hiddenModules=[];u.mx.phaseWeights={};return u
+let u=E.newUnit('ratio',name);u.type=type;u.loss={s:0,l:0,g:0}
+u.mx={cols:[],basis:'',base:100,X:100,rx:[],alloc:{},post:[],merge:false,mode:'three',destPre:'fugitive',destPost:'fugitive',preName:'投料废气',postName:'卸料废气',three:[outlet('反应尾气','cat:wastegas'),outlet('固相出料','cat:solid'),outlet('反应液','cat:product')],native:copy(u.outlets),nativesplit:{},naturalLoss:{s:0,l:0,g:0}}
+u.mx.three.forEach((o,i)=>o.phase=['g','s','l'][i]);u.mx.native=[];u.mx.modules=[2,4];u.mx.hiddenModules=[];u.mx.outletSlots161=true;return u
 }
 function blank(name,subs=[]){return {id:uid('d'),name,substances:copy(subs),basis:{period:'year',unit:'t',batchesPerYear:300},units:[],correctMass:defaultCorrection}}
 function example(){

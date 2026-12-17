@@ -21,6 +21,7 @@ function applyCalculationProjection(p,calc){
 }
 function calculate(p){return window.EIACompute.solveProject(p,Object.fromEntries(Object.entries(U.R?.S||{}).map(([id,s])=>[id,s.name])));}
 function solve(p){
+ window.EIACompute.migrateOutlets161(p);
  const calc=calculate(p);const result=applyCalculationProjection(p,calc);
  stats.clear();for(const [id,v]of calc.stats)stats.set(id,v);
  return result;

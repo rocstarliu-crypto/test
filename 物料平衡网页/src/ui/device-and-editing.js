@@ -84,15 +84,10 @@ function chem(s){
  },'保存物质')
 }
 function unitForm(u){
- let k=P().units.indexOf(u)
- dialog(u?'工序设置':'新增工序',`${nameField(u?.name||'工序 '+(P().units.length+1),'工序名称')}<label>单元类型<select name="type">${Object.entries(E.UNIT_TYPES).map(([k,x])=>opt(k,x.label,u?.type||'reactor')).join('')}</select></label>
- <p class="muted">统一气固液分配。勾选启用模块，隐藏仅影响展示。</p>${u?'<div class="line">'+['反应矩阵','投料','反应','分配'].map((n,i)=>`<label><input type="checkbox" name="mod${i+1}" ${enabled(u,i+1)?'checked':''}>${n}</label><label><input type="checkbox" name="hide${i+1}" ${(u.mx.hiddenModules||[]).includes(i+1)?'checked':''}>隐藏</label>`).join('')+'</div>':''}
- ${u?`<div class="line">${btn('shift','上移','','ghost',-1,k===0?'disabled':'')}${btn('shift','下移','','ghost',1,k===P().units.length-1?'disabled':'')}${btn('delUnit','删除工序','trash','ghost danger right')}</div>`:''}`,f=>{
-  U.snap()
-  if(u){u.name=f.label;u.type=f.type;u.mx.modules=[1,2,3,4].filter(i=>f['mod'+i]);u.mx.hiddenModules=[1,2,3,4].filter(i=>f['hide'+i]);if(u.mx.modules.includes(3)&&!u.mx.rx.length){u.mx.rx=[reaction('主反应',100,u.mx.cols.map(()=>0))];u.mx.basis=u.mx.cols.find(c=>!c.product)?.id||'';}}
-  else{let a=makeUnit(f.type,f.label);if(f.type==='reactor')a.mx.rx=[reaction('主反应',100,[])];P().units.push(a);UI.unit=a.id;branch=0}
-  redraw()
- },'保存工序')
+  let k=P().units.indexOf(u),mods=u?[1,2,3,4].filter(i=>visiblePanel(u,i-1)):[2,4];
+  dialog(u?'工序设置':'新增工序',nameField(u?.name||'工序 '+(P().units.length+1),'工序名称')+`<label>名称参考（可选）<select name="type">${Object.entries(E.UNIT_TYPES).map(([k,x])=>opt(k,x.label,u?.type||'ratio')).join('')}</select></label><p class="muted">勾选显示，取消仅隐藏；不影响取数、计算及导出。名称参考不改变模块。</p><div class="line">${['反应矩阵','投料','反应','分配'].map((n,i)=>`<label><input type="checkbox" name="mod${i+1}" ${mods.includes(i+1)?'checked':''}>${n}</label>`).join('')}</div>${u?`<div class="line">${r160Btn('Order','全部工序排序')}${btn('delUnit','删除工序','trash','ghost danger right')}</div>`:''}`,f=>{
+   U.snap();const a=u||makeUnit(f.type,f.label);a.name=f.label;a.type=f.type;a.mx.modules=[1,2,3,4].filter(i=>f['mod'+i]);a.mx.hiddenModules=[];if(!u){P().units.push(a);UI.unit=a.id;branch=0}redraw()
+  },'应用')
 }
 function addColumn(side){
  if(!names().length)return loadPicker()
@@ -166,7 +161,7 @@ $('#backup').addEventListener('change',async e=>{
  if(!['13.demo1','13.1','13.2','14.0'].includes(w.v)||!Array.isArray(w.ds)||!Array.isArray(w.pool))throw Error()
  const ids=(v,k)=>{if(k==='carry'&&typeof v==='number')return;if(k==='sid'&&['*s','*g','*l','*'].includes(v))return;if(['id','sid','uid','rid','carry','oid'].includes(k)||(k==='basis'&&typeof v==='string')){if(typeof v!=='string'||!/^[a-zA-Z0-9_-]*$/.test(v))throw Error()}if(typeof v==='object'&&v)Object.entries(v).forEach(([a,b])=>{if(['__proto__','constructor','prototype'].includes(a))throw Error();ids(b,a)})}
  ids(w,'');for(let d of w.ds){if(!d.units.every(u=>u.mx&&u.mx.cols.every(c=>d.substances.some(s=>s.id===c.sid))))throw Error()}
- dialog('恢复企业备份','恢复将覆盖当前版本的数据。已选 '+h(w.company)+'，共 '+w.ds.length+' 套装置。',()=>{W=w.v==='14.0'?w:upgrade(w);lib=true;resetFilter();target=W.ds[0]?.id;U.P=D()||W.ds[0]||blank('空装置');UI.hist=[];document.documentElement.dataset.theme=W.theme;redraw()},'确认恢复')
+ dialog('恢复企业备份','恢复将覆盖当前版本的数据。已选 '+h(w.company)+'，共 '+w.ds.length+' 套装置。',()=>{W=w.v==='14.0'?w:upgrade(w);for(const d of W.ds)window.EIACompute.migrateOutlets161(d);lib=true;resetFilter();target=W.ds[0]?.id;U.P=D()||W.ds[0]||blank('空装置');UI.hist=[];document.documentElement.dataset.theme=W.theme;redraw()},'确认恢复')
  }catch{fail('请选择 V1.3、V1.3.1、V1.3.2 或 V1.4.0/V1.4.1 导出的企业 JSON 备份。')}finally{e.target.value=''}
 })
 
@@ -184,15 +179,14 @@ function act(k,a){
  case 'expand':x.hiddenRows=[];return commit()
  case 'defaultM':{const q=sp(x.cols[a].sid);U.snap();q.M=mDefault(q);return redraw()}
  case 'source':return sourceOpen160()
- case 'route':return divideOutlet(+a)
+ case 'route':return toast('每个出口仅允许一个去向')
  case 'locate':{const st=U.R.streams.find(s=>s.key===a);if(!st)return;UI.unit=st.uid;UI.tab='proc';panel=3;branch=0;render();const el=$('#flow_'+st.oid)||$('#area3');el?.scrollIntoView({block:'center'});el?.classList?.add('highlight14');return}
  case 'inspect':UI.tab='proc';UI.unit=a;branch=0;render();return window.scrollTo(0,0)
  case 'form':W.form=a;openSet.add('feedcalc');return commit()
  case 'addGroup':{U.snap();let n=1;while(streamNames().includes('转运废气 '+n))n++;(x.groups??=[]).push({id:uid('g'),name:'转运废气 '+n,kind:'转运',dest:'wastegas'});return redraw()}
  case 'removeGroup':{U.snap();x.groups=x.groups.filter(g=>g.id!==a);x.post=x.post.filter(e=>e.group!==a);return redraw()}
  case 'removeRawGas':U.snap();x.originalGas.splice(+a,1);return redraw()
- case 'nativePlus':U.snap();x.native.push({...outlet('出料 '+(x.native.length+1),'cat:pending'),ratio:0,accept:[]});x.nativesplit={};return redraw()
- case 'nativeMinus':U.snap();x.native.splice(+a,1);x.nativesplit={};return redraw()
+ case 'nativePlus':case 'nativeMinus':return toast('仅保留三个固定分配出口')
  case 'resetWeights':U.snap();delete x.nativesplit[a];return redraw()
  case 'enableFeed':U.snap();x.cols[a].noFeed=false;return redraw()
  case 'extraFeed':{
@@ -207,6 +201,7 @@ function act(k,a){
  case 'drawer':drawer=!drawer;return render()
  case 'cancel':return close()
  case 'guide':return dialog('计算口径',`<h3>V1.4.1</h3><p>同组反应共用基准，总转化率 × 选择性。计量质量差必须为0，不自动修正。统一气固液分配；全部来料可计投料废气。底层全精度，汇总后显示最多4位小数。极微量产污量小于0.0001按0.0001扣除，库存不足报错。</p><p>旧示例按原分配比例迁移；若原计量质量不平，人工核对后继续。</p>`,null)
+ case 'undoGlobal161':return undoGlobal161()
  case 'company':return dialog('修改企业名称',nameField(W.company,'企业名称'),f=>{W.company=f.label;commit()},'保存')
  case 'sample':return gotoDevice(W.sample,'proc')
  case 'library':lib=true;drawer=false;resetFilter();target=W.ds.find(d=>!d.units.length)?.id||W.active;commit();return window.scrollTo(0,0)
@@ -232,7 +227,7 @@ function act(k,a){
  case 'openSheet':return $('#upl').click()
  case 'template':return template()
  case 'backupMenu':return backMenu()
- case 'backout':return U.save('物料平衡_企业备份_V1.6.0.json',archiveJSON151())
+ case 'backout':return U.save('物料平衡_企业备份_V1.6.4.json',archiveJSON151())
  case 'saveCurrent160':return saveCurrent160()
  case 'archive151':return archiveMenu151()
  case 'atomRefresh151':{const q=atomRead151(Object.fromEntries(new FormData($('#modalform'))));return atomDialog151(a,q.weights,q.selected)}
@@ -246,13 +241,13 @@ function act(k,a){
  },'保存设置')
  case 'unit':openSet.clear();UI.tab='proc';UI.unit=a;branch=0;return render()
  case 'newUnit':return orderOpen160()
- case 'editUnit':return orderOpen160()
+ case 'editUnit':return unitForm(V())
  case 'delUnit':return confirm13('删除工序','确认删除“'+u.name+'”？直接指向它的出料改为待流转，分送给它的份额归还主去向。',()=>{
   U.snap();P().units=P().units.filter(q=>q!==u);for(let t of P().units)for(let o of [...t.mx.three,...t.mx.native]){if(o.dest==='unit:'+u.id)o.dest='cat:pending';o.routes=o.routes?.filter(a=>a.uid!==u.id)}
   UI.unit=P().units[0]?.id;branch=0;redraw()
  })
  case 'shift':{U.snap();let i=P().units.indexOf(u);P().units.splice(i,1);P().units.splice(i+(+a),0,u);close();return redraw()}
- case 'jump':UI.tab='proc';panel=+a;render();return window.scrollTo(0,0)
+ case 'jump':UI.tab='proc';panel=+a;render();if(+a===3&&combined160(V()))return $('#area3')?.scrollIntoView({block:'start'});return window.scrollTo(0,0)
  case 'tree':treeOpen.has(a)?treeOpen.delete(a):treeOpen.add(a);return render()
  case 'navTo':{
   const [did,kind,item,mod]=a.split('|');
@@ -284,11 +279,10 @@ function act(k,a){
  case 'shareJSON':return U.save('EIA_V1.4.1_Sample.json',JSON.stringify({v:'14.0',company:'示例企业',pool:copy(P().substances),ds:[copy(P())],active:P().id,sample:P().id,theme:W.theme},null,2))
  case 'shareHTML':return shareHTML()
  case 'restoreSample':{const old=copy(migratedExamples.find(d=>d.example===D().example||d.id===D().id));if(!old)return toast('没有原始预设');old.id=D().id;W.ds[W.ds.indexOf(D())]=old;U.P=old;UI.unit=old.units[0]?.id;return redraw()}
- case 'addOutlet14':{U.snap();x.three.push({...outlet('新增流股 '+(x.three.length+1),'cat:pending'),phase:a||'l'});return redraw()}
- case 'removeOutlet14':{const o=x.three[+a];if(x.three.filter(t=>t.phase===o.phase).length<=1)return toast('每相保留至少一个出口');U.snap();x.three.splice(+a,1);return redraw()}
+ case 'addOutlet14':case 'removeOutlet14':return toast('仅保留三个固定分配出口');
  case 'branch':branch=+a;return render()
  case 'column':return addColumn(a)
- case 'startRx':x.independent=false;if(!x.cols.length){U.snap();x.rx=[reaction('主反应',100,[])];branch=0;redraw();return addColumn('in')}U.snap();x.rx=[reaction('主反应',100,x.cols.map(c=>c.product||selectedIn(x,c.sid)?1:0))];branch=0;
+ case 'startRx':x.independent=false;if(!x.cols.length){U.snap();x.rx=[reaction('主反应',100,[])];branch=0;redraw();return addColumn('in')}U.snap();x.rx=[reaction('主反应',100,x.cols.map(()=>0))];branch=0;
  let first=x.cols.find(c=>!c.product&&selectedIn(x,c.sid))||x.cols.find(c=>!c.product);x.basis=first?.id||'';x.base=first&&!first.noFeed?first.qty*wt(first):0;
  for(const c of x.cols)if(c!==first&&!c.product&&c.qty>0){c.actual=c.qty;c.feedAuthority='amount'};return redraw()
  case 'editRx':return rxForm(false)
@@ -328,7 +322,7 @@ function traceDialog(){
  const feedRows=[],calcRows=[];
  for(const [i,c] of x.cols.entries()){
    if(c.product||c.noFeed)continue;const f=z?.flows[c.id];if(!f)continue;
-   const manual=f.linked&&c.actual!=='',basis=c===b&&x.rx.length,mode=basis?'基准投料':f.linked?(manual?(c.feedAuthority==='coefficient'?'系数核定':'手动核定'):'自动补投'):'直接手填';
+   const manual=f.linked&&c.actual!=='',basis=!isStep160(u)&&c===b&&x.rx.length,mode=basis?'基准投料':f.linked?(manual?(c.feedAuthority==='coefficient'?'系数核定':'手动核定'):'自动补投'):'直接手填';
    feedRows.push(row([h(c.title||sn(c.sid)),label(c.sid),mode,N(f.f*100)+'%',f.linked?N(c.excess):'—',f.linked?q(f.suggested):'—',manual?q(c.actual)+(c.overridePure?'（纯量）':'（整股）'):'—','<b>'+q(f.gross)+'</b>'],manual?'traceManual14':''));
    if(f.linked){
       const expr=x.rx.map(br=>'('+N(br.nu[i])+' × '+N(R.S[c.sid].M)+' ÷ ('+N(br.nu[bi])+' × '+N(R.S[b.sid].M)+')) × '+N(br.S)+'%').join(' + ');
@@ -347,7 +341,7 @@ function traceDialog(){
  const ledger=ids.map(s=>row([label(s),N(r.inlet[s]),N(r.preGas[s]),N(r.pre[s]),...r.rlog.map(l=>N(l.used[s])),...r.rlog.map(l=>N(l.made[s])),N(r.postSource[s]),N(r.postGas[s]),N(r.loss[s]),N(r.cur[s])]));
  const logs=r.rlog.map(l=>{
    const br=x.rx.find(k=>k.id===l.rid),key=R.S[l.key],coef=l.R.find(k=>k.sid===l.key)?.nu;
-   return row([h(l.name),label(l.key),q(l.nKeyIn*key.M),N(x.X)+'% × '+N(br?.S)+'%',N(coef)+' × '+N(key.M),'有效入釜量 × 总转化率 × 选择性 ÷ (基准摩尔系数 × 摩尔质量)',N(l.xi)]);
+   return row([h(l.name),label(l.key),q(l.nKeyIn*key.M),isStep160(u)?N(l.X*100)+'%':N(x.X)+'% × '+N(br?.S)+'%',N(coef)+' × '+N(key.M),isStep160(u)?'本步基准量 × 本步转化率 ÷ (基准摩尔系数 × 摩尔质量)':'有效入釜量 × 总转化率 × 选择性 ÷ (基准摩尔系数 × 摩尔质量)',N(l.xi)]);
  });
  const stocks=[...r.arrivals.map(a=>({name:(R.streams.find(s=>s.key===a.key)?.name||a.key),comp:a.comp})),...feeds].map(f=>ct(h(f.name)+'　'+q(sum(f.comp)),tab(['组分','数量 ('+h(A)+')','质量占比'],compRows(f.comp,sum(f.comp)))));
  const routing=outs.map(s=>{let m=sum(s.comp),dest=s.dest.kind==='unit'?btn('traceSource','定位下游投料','','link',P().units[s.dest.idx].id):btn('traceResult','平衡结果','','link','mat');return row([h(s.name),h(outLabel(s)),N(m),dest])});
@@ -375,7 +369,7 @@ function update(t){
  if(k==='c'&&prop==='sid'&&x.cols.some((c,j)=>j!==+i&&c.sid===v)){t.value=x.cols[i].sid;return toast('该物质已经在矩阵中')}
  U.snap()
  switch(k){
- case 'tick':(x.checks??={})[i]=v;save();return
+ case 'tick':(x.checks??={})[i]=v;save();return render()
  case 'participate':{
   const sid=prop,key=i+'|'+sid
   const col=x.cols.find(c=>c.id===i&&c.sid===sid)
@@ -391,7 +385,7 @@ function update(t){
  case 'sourceGas':x.sourceGas[i][prop]=cut(v);break
  case 'arrival':{const [id,sid]=i.split('|');(x.arrivalGas??={})[id]??={};x.arrivalGas[id][sid]=cut(v);break}
  case 'supp':x.supp[i][prop]=v;break
- case 'phaseWeight':{(x.phaseWeights??={})[i]??={};x.phaseWeights[i][prop]=Math.max(0,val(v));break}
+ case 'phaseWeight':return toast('仅按三个出口百分比分配')
  case 'wt':{let a=x.nativesplit[i]??=Object.fromEntries(x.native.map((o,j)=>[o.id,T().eff[i]?.[j]||0]));a[x.native[prop].id]=val(v);break}
  case 'accept':{const o=x.native[i],values=new Set(o.accept||['g','s','l']);if(v)values.add(prop);else values.delete(prop);o.accept=Array.from(values);x.nativesplit={};break}
  case 'ovLoss':V().lossOv[i]=v===''?'':cut(v);break
@@ -448,4 +442,4 @@ document.addEventListener('change',e=>{
  if(t.dataset.pick){t.checked?chosen.add(t.dataset.pick):chosen.delete(t.dataset.pick);return refreshLib()}
  if(t.id==='checkpg'){$$('[data-pick]',pick?pop:document).forEach(c=>{if(!c.disabled)t.checked?chosen.add(c.dataset.pick):chosen.delete(c.dataset.pick)});refreshLib()}
 })
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-k],input[data-p]')){e.preventDefault();e.target.blur()}if(e.key==='Escape'&&drawer){drawer=false;render()}})
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.matches('input,textarea,select,[contenteditable]')&&!pop.open&&undo161History.length){e.preventDefault();return undoGlobal161()}if(e.key==='Enter'&&e.target.matches('input[data-k],input[data-p]')){e.preventDefault();e.target.blur()}if(e.key==='Escape'&&drawer){drawer=false;render()}})

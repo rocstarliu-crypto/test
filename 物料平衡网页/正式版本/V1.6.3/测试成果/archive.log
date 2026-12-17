@@ -1,0 +1,4 @@
+PASS 07 entire enterprise and actual result snapshots, JSON and local cache, no source mutation, safe HTML marker
+PASS 07 embedded startup, V1.6.2 local migration, explicit same-name copy without overwriting original
+PASS 08 4618 distinct actual table cell source references across six devices, batch/year units
+PASS 10 confirmed atomic weights only, no proposal for missing atoms, preview does not mutate sources

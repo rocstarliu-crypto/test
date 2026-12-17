@@ -8,7 +8,7 @@ const active=(x,id,sid)=>!x.exclude?.[id+'|'+sid]
 const molFmt=v=>fmt(v,4)
 const exact=v=>fmt(v,4)
 function massRuleText(rule){return rule.allowed?'':'计量质量不相等，请人工核对并修改摩尔质量或系数，差值为0后继续。';}
-function enabled(u,n){return (u.mx.modules|| (u.mx.rx.length||u.mx.reactionMode==='step'?[1,2,3,4]:[2,4])).includes(n)}
+function enabled(u,n){const x=u.mx;return (x.modules||(x.rx.length||x.reactionMode==='step'?[1,2,3,4]:[2,4])).includes(n)&&!(x.hiddenModules||[]).includes(n)}
 function stoich(C,r,sub){
  const terms=C.map((c,i)=>[+r.nu[i]||0,sub[c.sid]?.M||0])
  const rule=E.reactionMass(...[false,true].map(v=>terms.filter((a,i)=>C[i].product===v)))
@@ -62,7 +62,7 @@ const restPct=c=>Math.max(0,100-c.purity-(c.others||[]).reduce((a,z)=>a+z.pct,0)
 const wt=c=>c.mix?cut(c.purity,.000001)/100:1
 function compute(u,sub,up,extra,stats,sn){
  const x=u.mx,C=x.cols,B=C.find(c=>c.id===x.basis),bi=C.indexOf(B),mol=i=>sub[C[i]?.sid]?.M||0
- const step=x.reactionMode==='step', select=x.rx.reduce((s,r)=>s+r.S,0),modes=!step&&x.rx.length&&B&&enabled(u,1)&&enabled(u,3),issues=[...(x.migrationIssues||[])],validation=[]
+ const step=x.reactionMode==='step', select=x.rx.reduce((s,r)=>s+r.S,0),modes=!step&&x.rx.length&&B,issues=[...(x.migrationIssues||[]),...(x.outletMigration161?[x.outletMigration161]:[])],validation=[]
  const pure=B?(active(x,B.id,B.sid)&&!B.noFeed?x.base*(1-rate(B.loss,B.lu)):0)+(up[B.sid]||0)+(extra[B.sid]||0):0
  const carried={},flows={},weight=(r,i)=>r.nu[bi]*mol(bi)>0?r.nu[i]*mol(i)/(r.nu[bi]*mol(bi)):0
  u.feeds=[];u.reactions=[];u.emis=[]
@@ -86,13 +86,13 @@ function compute(u,sub,up,extra,stats,sn){
    const valid=take.length>0&&gen.length>0&&take.some(t=>t.sid===key)
    const {mass,rawDiff,rule}=stoich(C,r,sub)
    const fractional=[...take,...gen].some(q=>sub[q.sid]?.mode==='frac')
-   if(enabled(u,3)&&valid&&!rule.allowed)issues.push(r.name+' · 反应物与生成物计量质量差 '+molFmt(mass[0])+' − '+molFmt(mass[1])+' = '+molFmt(rawDiff)+' g/mol。'+massRuleText(rule))
+   if(valid&&!rule.allowed)issues.push(r.name+' · 反应物与生成物计量质量差 '+molFmt(mass[0])+' − '+molFmt(mass[1])+' = '+molFmt(rawDiff)+' g/mol。'+massRuleText(rule))
    if(fractional)known=false
    validation.push({mass,rawDiff,rule,bad,known,valid})
    if(r.order)for(const arr of [take,gen])arr.sort((l,t)=>r.order.indexOf(l.sid)-r.order.indexOf(t.sid))
-   if(valid&&rule.allowed&&enabled(u,3)&&enabled(u,1))u.reactions.push({id:r.id,manual:true,name:r.name,reactants:take,products:gen,key,X:x.X*r.S/100,Y:''})
-   else if(enabled(u,3)&&!valid)issues.push(r.name+' 需指定基准反应物及生成物，参与的系数应大于 0。')
-   if(enabled(u,3)&&valid&&known&&bad.length)issues.push(r.name+' 元素未配平，请检查 '+bad.map(([e])=>e).join('、'))
+   if(valid&&rule.allowed)u.reactions.push({id:r.id,manual:true,name:r.name,reactants:take,products:gen,key,X:x.X*r.S/100,Y:''})
+   else if(!valid)issues.push(r.name+' 需指定基准反应物及生成物，参与的系数应大于 0。')
+   if(valid&&known&&bad.length)issues.push(r.name+' 元素未配平，请检查 '+bad.map(([e])=>e).join('、'))
  })
  for(const [i,c]of C.entries()){
   if(c.product)continue
@@ -129,7 +129,7 @@ function compute(u,sub,up,extra,stats,sn){
  x.post.filter(z=>!z.group).forEach(z=>addEm('post',z.sid,z.rate,z.lu,'',z.id))
  for(const c of (x.supp||[]))if(Array.isArray(c.parts)){for(const p of c.parts)if(active(x,c.id,p.sid))carried[p.sid]=(carried[p.sid]||0)+c.qty*p.pct/100*(1-rate(p.loss,'pct'));}else if(active(x,c.id,c.sid))carried[c.sid]=(carried[c.sid]||0)+c.qty*(step?1-rate(c.loss||0,c.lu):1)
  let stepPlan;
- if(step&&enabled(u,1)&&enabled(u,3)){
+ if(step&&x.step?.steps?.length){
   const known={...up};
   for(const c of x.cols)if(!c.product&&!c.noFeed&&active(x,c.id,c.sid)){const f=flows[c.id];known[c.sid]=(known[c.sid]||0)+f.active;}
   for(const [sid,v]of Object.entries(carried))known[sid]=(known[sid]||0)+v;
@@ -140,21 +140,58 @@ function compute(u,sub,up,extra,stats,sn){
   }
  }
  buildGas(u,x,sub,issues,[...(x.supp||[]),...(stepPlan?.feeds||[])])
- if(!enabled(u,2)){u.feeds=[];u.emis=u.emis.filter(e=>e.when!=='pre'||String(e.id).startsWith('arrival:'));}
- if(enabled(u,3)&&!enabled(u,1))issues.push('反应模块缺少反应矩阵');
- if(!enabled(u,4))issues.push('分配模块已停用，不能形成出口流股');
+ 
  x.faults=[...new Set(issues)];
  u.outlets=x.three;u.split={};
  for(const sid of Object.keys(sub)){
    const [g,s]=x.alloc[sid]||[0,0], phasePct={g,s,l:100-g-s}, split={};
-   for(const phase of ['g','s','l']){const outlets=u.outlets.filter(o=>o.phase===phase);if(!outlets.length){if(phasePct[phase]>1e-9&&phase!=='l')issues.push('缺少'+phase+'相出口');continue;}const weights=outlets.map((o,i)=>x.phaseWeights?.[sid]?.[o.id]??(i===0?100:0)),total=weights.reduce((a,b)=>a+b,0);if(phasePct[phase]>0&&total<=0)issues.push('相内流股权重为0');outlets.forEach((o,i)=>split[o.id]=total>0?phasePct[phase]*weights[i]/total:0);}
+   for(const o of u.outlets)split[o.id]=phasePct[o.phase]??0;
+   if(u.outlets.length!==3||new Set(u.outlets.map(o=>o.phase)).size!==3||u.outlets.some(o=>o.routes?.length||!['g','s','l'].includes(o.phase)))issues.push('旧版出口超过三个或存在多工序分送，需先核定三出口映射；原始参数保留，不计算。');
    u.split[sid]=split;
  }
  x.faults=[...new Set(issues)];
  stats.set(u.id,{flows,validation,pure,issues,carried,extra,...(step?{stepPlan}:{})})
 }
+// V1.6.1: the three slot labels are identifiers only, independent of material state/destination.
+function migrateOutlets161(p){
+ for(const u of p.units||[]){
+  const x=u.mx;if(!x)continue;
+  if(x.outletSlots161)continue;
+  const list=x.three||[],ph=['g','s','l'];
+  const parts=new Set([...p.substances.map(s=>s.id),...Object.keys(x.alloc||{}),...Object.keys(x.phaseWeights||{})]);
+  const shares=Object.fromEntries([...parts].map(sid=>{
+   const [g,s]=x.alloc?.[sid]||[0,0],pct={g,s,l:100-g-s},out={};
+   for(const k of ph){const ls=list.filter(o=>o.phase===k),w=ls.map((o,i)=>x.phaseWeights?.[sid]?.[o.id]??(i===0?100:0)),total=w.reduce((a,b)=>a+b,0);for(const [i,o]of ls.entries())out[o.id]=total>0?pct[k]*w[i]/total:0;}
+   return [sid,out];
+  }));
+  const refText=JSON.stringify(p.units.map(v=>[v.mx?.arrivalGas,v.mx?.sourceGas,v.mx?.exclude]));
+  const used=list.filter(o=>Object.values(shares).some(q=>Math.abs(q[o.id]||0)>1e-12)||o.goal>0||o.dest?.startsWith('unit:')||o.dest==='next'||o.routes?.length||refText.includes(u.id+':'+o.id));
+  // An explicitly named non-placeholder is protected even if currently configured to zero.
+  const protectedList=list.filter(o=>used.includes(o)||!/(备用出口)$/.test(o.name||''));
+  if(list.some(o=>o.routes?.length)||protectedList.length>3||list.some(o=>!ph.includes(o.phase))){
+   x.outletMigration161='现有分配包含超过3个需保留的出口或多工序分送；请在旧版本核定并保留不超过3个出口后导入。原数据未删除。';continue;
+  }
+  const keep=protectedList.slice(),taken=new Set();
+  for(const o of keep)if(!taken.has(o.phase)){taken.add(o.phase);o.slot161=o.phase}
+  for(const o of keep)if(!o.slot161){o.slot161=ph.find(k=>!taken.has(k));taken.add(o.slot161)}
+  for(const k of ph)if(!taken.has(k)){
+   const old=list.find(o=>!keep.includes(o)&&o.phase===k);
+   const o=old||{id:u.id+'_slot_'+k,name:({g:'气相备用出口',s:'固相备用出口',l:'液相备用出口'})[k],dest:({g:'cat:wastegas',s:'cat:solid',l:'cat:pending'})[k]};
+   o.slot161=k;keep.push(o);taken.add(k);
+  }
+  // Preserve original exact allocation if already a single outlet in each slot.
+  const same=list.length===3&&list.every(o=>o.phase===o.slot161)&&!Object.keys(x.phaseWeights||{}).length;
+  if(!same){
+   x.legacyOutlets161={three:clone(list.map(({slot161,...o})=>o)),alloc:clone(x.alloc||{}),phaseWeights:clone(x.phaseWeights||{})};
+   x.alloc=Object.fromEntries([...parts].map(sid=>[sid,['g','s'].map(k=>shares[sid][keep.find(o=>o.slot161===k).id]||0)]));
+  }
+  x.three=keep.map(o=>{o.phase=o.slot161;delete o.slot161;return o;});
+  delete x.phaseWeights;delete x.outletMigration161;x.outletSlots161=true;
+ }
+}
 function solveProject(input, fallbackNames={}){
  const p=clone(input),stats=new Map();
+ migrateOutlets161(p);
  const sn=id=>p.substances.find(s=>s.id===id)?.name||fallbackNames[id]||'未选择';
  p.correctMass=false;
  const sub=Object.fromEntries(p.substances.map(s=>[s.id,E.resolveSubstance(s)]))
@@ -175,5 +212,5 @@ function solveProject(input, fallbackNames={}){
 }
 
 
-root.EIACompute=Object.freeze({solveProject,active,enabled,stoich,massRuleText,rate,restPct,wt});
+root.EIACompute=Object.freeze({migrateOutlets161,solveProject,active,enabled,stoich,massRuleText,rate,restPct,wt});
 })(typeof window !== 'undefined'?window:globalThis);

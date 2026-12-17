@@ -389,10 +389,7 @@ function solve(proj) {
     if (d.indexOf('cat:') === 0 && CAT_LABEL[d.slice(4)]) return { kind: 'cat', cat: d.slice(4) };
     return { kind: 'cat', cat: 'product' };
   }));
-  const paths=units.map((u,i)=>u.outlets.flatMap((o,k)=>{
-    const routes=o.routes||[],left=100-routes.reduce((a,q)=>a+q.pct,0);
-    return [{d:dest[i][k],pct:left,key:u.id+':'+o.id,k},...routes.map(q=>({d:{kind:'unit',idx:idxOf[q.uid]},pct:q.pct,key:u.id+':'+o.id+':'+q.id,k}))].filter(q=>q.pct>1e-12)
-  }));
+  const paths=units.map((u,i)=>u.outlets.map((o,k)=>({d:dest[i][k],pct:100,key:u.id+':'+o.id,k})));
   // Split a physical quantity once. The largest remaining share absorbs any minimum-quantity bookkeeping; if the source cannot cover it, reject the split.
   function physicalShares(total,weights){const wsum=weights.reduce((a,b)=>a+b,0);if(!(total>0)||!(wsum>0))return weights.map(()=>0);const vals=weights.map(w=>total*w/wsum);let extra=0;for(let i=0;i<vals.length;i++)if(vals[i]>0&&vals[i]<.0001){extra+=.0001-vals[i];vals[i]=.0001;}if(extra){const order=vals.map((v,i)=>i).sort((a,b)=>vals[b]-vals[a]);for(const i of order){const give=Math.min(extra,Math.max(0,vals[i]-.0001));vals[i]-=give;extra-=give;}if(extra>1e-12)return null;}return vals;}
   const part=(comp,pct)=>pct===100?comp:Object.fromEntries(Object.entries(comp).map(([s,v])=>[s,v*pct/100]));

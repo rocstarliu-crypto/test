@@ -1,0 +1,16 @@
+PASS solve d16h0.json 183.93486654356218 183.9348665435622 6 nonzero streams
+PASS solve d1zrf.json 30364.7 30364.7 16 nonzero streams
+PASS solve d2klqi.json 1270 1270.0000000000002 14 nonzero streams
+PASS solve d2m29.json 0 0 0 nonzero streams
+PASS solve d5cons.json 20386.590000000004 20386.59 5 nonzero streams
+PASS solve d5x218.json 100 100 4 nonzero streams
+PASS solve d6e0cv.json 110 110 4 nonzero streams
+PASS 208 nonzero-stream component comparisons, maximum absolute floating-point difference 0
+PASS micro 24 cases
+Excel d16h0.json 22 sheets retained; differences in none
+Excel d1zrf.json 22 sheets retained; differences in none
+Excel d2klqi.json 22 sheets retained; differences in none
+Excel d5cons.json 22 sheets retained; differences in none
+Excel d5x218.json 22 sheets retained; differences in none
+Excel d6e0cv.json 22 sheets retained; differences in none
+PASS 49 main report/ledger sheets by row and cell (only IEEE-754 tolerance)
