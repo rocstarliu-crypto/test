@@ -1,0 +1,53 @@
+{
+  "base_commit": "621171414233b37bdd0b61a5448daa66448c8c4c",
+  "kind": "repair",
+  "approval": "2026-12-18 用户明确要求同一 V1.6.8 修正遗留问题立即提交，不新建 V1.6.9；仅待分配名称统一入口（含异常状态）、永久验收及十分钟限流、同版本修订归档；原装置、数据、计算规则、其他UI不改变；全验收通过后方可正式提交 main。",
+  "design_ids": [
+    "D38",
+    "D43",
+    "D44",
+    "D51",
+    "D52",
+    "D55",
+    "D17",
+    "D19",
+    "D23"
+  ],
+  "candidate_html": "物料平衡网页/正式版本/V1.6.8/修订-Repair/EIA_Material_Balance_V1.6.8_Project_A.html",
+  "baseline_html": "物料平衡网页/正式版本/V1.6.8/EIA_Material_Balance_V1.6.8_Project_A.html",
+  "baseline_sha256": "a29196770db500ecaf84c54deb24cfc30bb05965e9e0106bb7407624b82892d9",
+  "allowed_paths": [
+    "物料平衡网页/tests/acceptance/本次授权范围-Authorized-Scope.json",
+    ".github/workflows/eia-material-balance-regression.yml",
+    "物料平衡网页/src/ui/workspace.js",
+    "物料平衡网页/src/ui/review160.js",
+    "物料平衡网页/AGENTS-开发与版本维护规则.md",
+    "物料平衡网页/README-使用说明.md",
+    "物料平衡网页/版本说明-Version-Records/V1.6.8-版本说明-Release-Notes.md",
+    "物料平衡网页/CHANGELOG-版本变更说明.md",
+    "物料平衡网页/版本更新总记录-Version-Register.md",
+    "物料平衡网页/scripts/verify_release.py",
+    "物料平衡网页/tests/acceptance/ci-gate.py",
+    "物料平衡网页/tests/acceptance/cooldown.py",
+    "物料平衡网页/tests/acceptance/exports-browser.cjs",
+    "物料平衡网页/tests/acceptance/from-zero-browser.cjs",
+    "物料平衡网页/tests/acceptance/independent-gate.py",
+    "物料平衡网页/tests/acceptance/run-permanent.py",
+    "物料平衡网页/tests/acceptance/verify-office.py",
+    "物料平衡网页/tests/acceptance/工作流说明-Workflow-Guide.md",
+    "物料平衡网页/tests/acceptance/规则覆盖-Rule-Coverage.md",
+    "物料平衡网页/tests/acceptance/验收规则-Acceptance-Spec.md",
+    "物料平衡网页/tests/acceptance/browser.cjs",
+    "物料平衡网页/tests/acceptance/pending-name.cjs",
+    "物料平衡网页/正式版本/V1.6.8/修订-Repair/EIA_Material_Balance_V1.6.8_Project_A.html",
+    "物料平衡网页/正式版本/V1.6.8/修订-Repair/修订说明-Repair-Notes.md",
+    "物料平衡网页/正式版本/V1.6.8/修订-Repair/EIA_V1.6.8_Repair.zip",
+    "物料平衡网页/正式版本/V1.6.8/修订-Repair/文件校验-Artifact-Manifest.json"
+  ],
+  "immutable_paths": [
+    "物料平衡网页/正式版本/V1.6.8/EIA_Material_Balance_V1.6.8_Project_A.html",
+    "物料平衡网页/src/data/embedded-projects.js",
+    "物料平衡网页/DESIGN-设计与计算规范.md"
+  ],
+  "snapshot_diffs": []
+}
