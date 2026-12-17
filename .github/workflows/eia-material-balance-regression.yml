@@ -1,43 +1,54 @@
 name: EIA material balance regression
 on:
   push:
+    branches:
+      - main
+      - 'test/eia-**'
     paths:
       - '物料平衡网页/**'
       - '.github/workflows/eia-material-balance-regression.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: eia-material-balance-${{ github.ref }}
-  cancel-in-progress: true
+  group: eia-material-balance-permanent
+  cancel-in-progress: false
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    name: 永久验收与发布门禁
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
+      - name: 十分钟冷却闸门
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python '物料平衡网页/tests/acceptance/cooldown.py' --self-test
+          python '物料平衡网页/tests/acceptance/cooldown.py'
+      - name: 授权范围及历史保护（先于耗时浏览器）
+        run: python '物料平衡网页/tests/acceptance/ci-gate.py'
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Protect archived versions
-        shell: bash
+      - name: Install pinned test dependencies
         run: |
-          git diff --name-status 66ee9c1112cfc7bf4063a40386e09fb6368d4aad HEAD -- '物料平衡网页/正式版本' '物料平衡网页/历史档案' | tee /tmp/history-diff.txt
-          if grep -v '^A[[:space:]]' /tmp/history-diff.txt | grep -q .; then
-            echo 'Published historical files may not be modified or deleted.'
-            exit 1
-          fi
-          # For later versions, also compare to the immediately previous push.
-          BEFORE="${{ github.event.before }}"
-          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            git diff --name-status "$BEFORE" HEAD -- '物料平衡网页/正式版本' '物料平衡网页/历史档案' | tee /tmp/recent-history-diff.txt
-            if grep -v '^A[[:space:]]' /tmp/recent-history-diff.txt | grep -q .; then exit 1; fi
-          fi
-      - name: Verify build, artifacts, and regression
-        working-directory: 物料平衡网页
-        run: python scripts/verify_release.py
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python -m pip install openpyxl==3.1.5 pillow==11.1.0 numpy==2.2.4
+      - name: Seven-group real test
+        run: python '物料平衡网页/tests/acceptance/run-permanent.py'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eia-acceptance-${{ github.sha }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          retention-days: 30
+          if-no-files-found: warn
