@@ -53,7 +53,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium
       - run: gzip -dc .eia-v161-test/new.html.gz > new.html; sha256sum new.html
-      - run: node .eia-v161-test/joint-browser.cjs new.html .eia-v161-test/step-fixture.json | tee joint.log
+      - run: set -o pipefail; node .eia-v161-test/joint-browser.cjs new.html .eia-v161-test/step-fixture.json | tee joint.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

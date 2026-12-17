@@ -3,8 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  const browser=await chromium.launch({headless:true});try{
  const p=await browser.newPage();await p.goto(pathToFileURL(path.resolve(process.argv[2])).href);
  const fixture=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
- await p.evaluate(data=>{localStorage.setItem(EIAUI.KEY,JSON.stringify(data))},fixture);await p.reload();
- await p.locator('[data-do=device][data-a=d1zrf]').first().click();
+ await p.evaluate(data=>{localStorage.setItem(EIAUI.KEY,JSON.stringify(data))},fixture);await p.evaluate(()=>{location.hash='#process'});await p.reload();
  await p.evaluate(()=>{EIAUI.UI.tab='res';EIAUI.UI.rtab='overview';EIAUI.render()});
  const before=await p.evaluate(()=>JSON.stringify(EIAUI.P));
  await p.locator('select[data-mt=key][data-i="0"]').selectOption('u9lcxy:oawmny|cb');
