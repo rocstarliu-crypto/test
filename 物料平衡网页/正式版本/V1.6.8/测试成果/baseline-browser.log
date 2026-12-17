@@ -1,0 +1,32 @@
+FAIL A02 u9gv9z Expected values to be strictly equal:
+
+0 !== 3
+
+FAIL A02 u9lcxy Expected values to be strictly equal:
+
+6 !== 9
+
+FAIL A02 u9rpg4 Expected values to be strictly equal:
+
+0 !== 3
+
+FAIL A02 ua1od0 Expected values to be strictly equal:
+
+6 !== 9
+
+FAIL A02 ua7l3j Expected values to be strictly equal:
+
+6 !== 9
+
+FAIL A02 uadbe4 Expected values to be strictly equal:
+
+3 !== 9
+
+FAIL A08 fixed toolbar repeated insertion The expression evaluated to a falsy value:
+
+  assert(Math.abs(first.y-next.y)<2)
+
+FAIL A01 linked display controls and no effect of type Expected values to be strictly equal:
+
+false !== true
+

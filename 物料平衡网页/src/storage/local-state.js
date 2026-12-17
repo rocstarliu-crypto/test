@@ -14,11 +14,11 @@ function undoGlobal161(){
 }
 function initial(){
  const packaged=migratedExamples.some(d=>d.id==='d1zrf'&&!d.example&&d.units.length);
- if(migratedExamples[0]?.example==='shared')U.KEY='eia-v167-shared-'+migratedExamples[0].id;
- else if(packaged)U.KEY='eia-v167-case-d1zrf-20261216';else U.KEY='eia-v167-20261216';
- W=archiveInit151();if(!W)W=archiveRead151(U.KEY);if(!W&&!embeddedEnterprise151)W=archiveRead151(U.KEY.replace('v167','v166'))||archiveRead151(U.KEY.replace('v167','v165'))||archiveRead151(U.KEY.replace('v167','v164'))||archiveRead151(U.KEY.replace('v167','v163'))||archiveRead151(U.KEY.replace('v167','v162'))||archiveRead151(U.KEY.replace('v167','v161'))||archiveRead151(U.KEY.replace('v167','v160'))||archiveRead151(U.KEY.replace('v167','v151-library-r1'))||archiveRead151(U.KEY.replace('v167','v151'))||archiveRead151(U.KEY.replace('v167','v150'));archiveLoadCache151();
+ if(migratedExamples[0]?.example==='shared')U.KEY='eia-v168-shared-'+migratedExamples[0].id;
+ else if(packaged)U.KEY='eia-v168-case-d1zrf-20261216';else U.KEY='eia-v168-20261216';
+ W=archiveInit151();if(!W)W=archiveRead151(U.KEY);if(!W&&!embeddedEnterprise151)W=archiveRead151(U.KEY.replace('v168','v166'))||archiveRead151(U.KEY.replace('v168','v165'))||archiveRead151(U.KEY.replace('v168','v164'))||archiveRead151(U.KEY.replace('v168','v163'))||archiveRead151(U.KEY.replace('v168','v162'))||archiveRead151(U.KEY.replace('v168','v161'))||archiveRead151(U.KEY.replace('v168','v160'))||archiveRead151(U.KEY.replace('v168','v151-library-r1'))||archiveRead151(U.KEY.replace('v168','v151'))||archiveRead151(U.KEY.replace('v168','v150'));archiveLoadCache151();
  if(!W){W={company:'示例企业',v:'14.0',pool:baseLib(),ds:[],theme:'light'};W.ds=migratedExamples[0]?.example==='shared'||packaged?examples():[...examples(),...['A','B'].map(a=>blank(a+'装置'))];W.sample=W.ds[0].id;W.active=packaged?'d1zrf':W.sample;if(packaged&&!location.hash)location.hash='#process'}
- if(W)for(const d of W.ds)window.EIACompute.migrateOutlets161(d);
+ if(W)for(const d of W.ds){window.EIACompute.migrateOutlets161(d);for(const u of d.units||[])if(u.mx){const one=enabled(u,1),three=enabled(u,3);if(one!==three){const m=u.mx; m.modules=[...new Set([...(m.modules||[1,2,3,4]),1,3])];m.hiddenModules=(m.hiddenModules||[]).filter(n=>n!==1&&n!==3)}}}
  if(embeddedEnterprise151&&!location.hash)location.hash='#process';
  document.documentElement.dataset.theme=W.theme||'light';if(!D())W.active=W.ds[0]?.id
  lib=location.hash!=='#process'||!D();target=W.ds.find(d=>!d.units.length)?.id||W.ds[0]?.id||'';UI.tab=D()?.units.length?'proc':'subs'

@@ -1,0 +1,10 @@
+FAIL A02 all entry routes and 6+9 panels u9gv9z upper top
+FAIL A01 linked checks, type independent The expression evaluated to a falsy value:
+FAIL A08 toolbar fixed before table 首行插入
+FAIL A04 consistent matrix toolbar The expression evaluated to a falsy value:
+FAIL A05 reaction result and no repeated mass check The expression evaluated to a falsy value:
+FAIL A10 no duplicate subtotal summary cards The expression evaluated to a falsy value:
+FAIL A09 default sample count Expected values to be strictly equal:
+FAIL A03 visibility-independent report rows Expected values to be strictly equal:
+PASS A12 frozen public fixture mass closure
+failures=8

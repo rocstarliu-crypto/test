@@ -1,0 +1,3 @@
+PASS exact archive source and all full-precision calculations, 9 devices
+PASS output-only half-up, negative, micro, integer, names unaffected, raw ledger full precision
+PASS actual HTML/TSV clipboard payloads 2470 models 52650 numeric refs; stage Excel model samples 2215

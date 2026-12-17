@@ -1,4 +1,4 @@
-function examples(){return copy(migratedExamples)}
+function examples(){return copy(migratedExamples.filter(d=>d.example==='shared'||!['d16h0','d5x218','d6e0cv'].includes(d.id)))}
 function upgrade(w){
  w.v='14.0';for(const d of w.ds){d.correctMass=false;for(const u of d.units){const x=u.mx;
  if(x.mode==='native'||x.independent){x.legacyMigration={matrix:copy(x),loss:copy(u.loss||{}),lossOv:copy(u.lossOv||{})};x.migrationIssues=['旧版独立反应或设备分离需人工迁移；原参数已保存在 legacyMigration 中，不套用预设示例参数。请填写共同基准、总转化率、选择性及分配比例后确认。'];}

@@ -102,7 +102,7 @@ function stageResult146(kind,forExport=false){
  if(U.R.blocked)return '';
  const out=[];
  for(const u of U.P.units){
-  const r=U.R.ev[u.id];if(!enabled(u,4)||!r||r.faults.length)continue;
+  const r=U.R.ev[u.id];if(!r||r.faults.length)continue;
   const data=stage146(u,r);
   // Extra official reports use the existing dual-unit report model, not the local toggle.
   const key='stage146_'+kind+'_'+u.id,ik=key+'_in',ok=key+'_out';
@@ -146,7 +146,7 @@ function appendStage146(wb){
  const data=[['工序','阶段','方向','物料/流股','组分','内部流股标识','原始量','原始单位','t/a','t/批次']];
  for(const u of P().units){
   const r=U.R.ev[u.id];if(!r||r.faults.length)continue;
-  const s=stage146(u,r),list=[...(enabled(u,2)?[s.feed]:[]),...(enabled(u,4)?[s.first,s.second]:[]),s.unit];
+  const s=stage146(u,r),list=[s.feed,s.first,s.second,s.unit];
   for(const b of list){
    for(const [dir,items]of [['投入',b.L],['产出',b.R]])for(const it of items){
     const mark=it.scope==='internal-stage'?it.key:'';

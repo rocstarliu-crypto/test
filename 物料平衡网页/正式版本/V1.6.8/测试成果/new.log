@@ -1,0 +1,10 @@
+PASS A02 all entry routes and 6+9 panels
+PASS A01 linked checks, type independent
+PASS A08 toolbar fixed before table
+PASS A04 consistent matrix toolbar
+PASS A05 reaction result and no repeated mass check
+PASS A10 no duplicate subtotal summary cards
+PASS A09 default sample count
+PASS A03 visibility-independent report rows
+PASS A12 frozen public fixture mass closure
+failures=0

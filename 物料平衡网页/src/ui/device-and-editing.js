@@ -51,6 +51,7 @@ function close(){if(holdArchive151){return fail('请先确认网页或本机数�
 const nameField=(v,title='名称')=>`<label>${title}<input name="label" required maxlength="45" autocomplete="off" value="${h(v)}"></label>`
 function fail(msg){$('#invalid').textContent=msg;return false}
 function confirm13(title,text,done){dialog(title,`<p>${h(text)}</p>`,done,'确认删除')}
+pop.addEventListener('change',e=>{if(['mod1','mod3'].includes(e.target.name)){const sib=pop.querySelector('[name=mod'+(e.target.name==='mod1'?3:1)+']');if(sib)sib.checked=e.target.checked}});
 pop.addEventListener('submit',e=>{e.preventDefault();if(!modalOK)return
  const fields=Object.fromEntries(new FormData(e.target));if('label'in fields){fields.label=fields.label.trim();if(!fields.label)return fail('名称不可为空')}
  if(modalOK(fields)!==false)close()
@@ -227,7 +228,7 @@ function act(k,a){
  case 'openSheet':return $('#upl').click()
  case 'template':return template()
  case 'backupMenu':return backMenu()
- case 'backout':return U.save('物料平衡_企业备份_V1.6.7.json',archiveJSON151())
+ case 'backout':return U.save('物料平衡_企业备份_V1.6.8.json',archiveJSON151())
  case 'saveCurrent160':return saveCurrent160()
  case 'archive151':return archiveMenu151()
  case 'atomRefresh151':{const q=atomRead151(Object.fromEntries(new FormData($('#modalform'))));return atomDialog151(a,q.weights,q.selected)}
@@ -242,7 +243,7 @@ function act(k,a){
  case 'unit':openSet.clear();UI.tab='proc';UI.unit=a;branch=0;return render()
  case 'newUnit':return orderOpen160()
  case 'editUnit':return unitForm(V())
- case 'delUnit':return confirm13('删除工序','确认删除“'+u.name+'”？直接指向它的出料改为待流转，分送给它的份额归还主去向。',()=>{
+ case 'delUnit':if(linkList168(P()).some(q=>q.uid===u.id||q.target===u.id))return toast('工序仍存在流股关联，请在全部工序排序窗口先解除去向');return confirm13('删除工序','确认删除“'+u.name+'”？',()=>{
   U.snap();P().units=P().units.filter(q=>q!==u);for(let t of P().units)for(let o of [...t.mx.three,...t.mx.native]){if(o.dest==='unit:'+u.id)o.dest='cat:pending';o.routes=o.routes?.filter(a=>a.uid!==u.id)}
   UI.unit=P().units[0]?.id;branch=0;redraw()
  })
