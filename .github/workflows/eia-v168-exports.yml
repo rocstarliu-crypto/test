@@ -1,0 +1,24 @@
+name: EIA V1.6.8 actual Excel and clipboard
+on:
+  push:
+    branches: [test/eia-v168-acceptance-20261218]
+    paths: ['.eia-v168-extra/**', '.github/workflows/eia-v168-exports.yml']
+permissions:
+  contents: read
+jobs:
+  excel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium
+      - run: gzip -dc .eia-v168-test/candidate.html.gz > candidate.html; sha256sum candidate.html
+      - run: node .eia-v168-extra/exports-browser.cjs candidate.html export-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: excel-v168
+          path: export-results/
