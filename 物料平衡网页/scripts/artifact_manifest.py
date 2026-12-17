@@ -1,7 +1,7 @@
 from pathlib import Path
 import hashlib,json
 root=Path(__file__).resolve().parent.parent
-release=root/'正式版本/V1.5.1'
+release=root/'正式版本/V1.6.0'
 target=release/'文件校验-Artifact-Manifest.json'
 files=[*release.rglob('*')]
 for d in ('src','vendor','scripts','tests','版本说明-Version-Records'):

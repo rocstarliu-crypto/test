@@ -1,0 +1,17 @@
+solve: 7/7 after approved label-only normalization
+micro: 1/1 after approved label-only normalization
+xlsx: 6/6 after approved label-only normalization
+FAIL missing scen/EA_分配.R.json
+FAIL
+scen/EA_分配.json
+/blocked: 缺失
+/error: 新增
+/problems: 缺失
+/totalIn: 缺失
+/totalOut: 缺失
+/warnings: 缺失
+FAIL
+scen/企业JSON备份.json
+/filename: '物料平衡_企业备份_V1.5.1.1.json' → '物料平衡_企业备份_V1.6.0.json'
+scen: 23/26 after approved label-only normalization
+NUMERIC/STRUCTURED: 37/40; failures=3

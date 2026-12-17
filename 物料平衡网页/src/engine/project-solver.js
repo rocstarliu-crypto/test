@@ -8,17 +8,17 @@ const active=(x,id,sid)=>!x.exclude?.[id+'|'+sid]
 const molFmt=v=>fmt(v,4)
 const exact=v=>fmt(v,4)
 function massRuleText(rule){return rule.allowed?'':'计量质量不相等，请人工核对并修改摩尔质量或系数，差值为0后继续。';}
-function enabled(u,n){return (u.mx.modules|| (u.mx.rx.length?[1,2,3,4]:[2,4])).includes(n)}
+function enabled(u,n){return (u.mx.modules|| (u.mx.rx.length||u.mx.reactionMode==='step'?[1,2,3,4]:[2,4])).includes(n)}
 function stoich(C,r,sub){
  const terms=C.map((c,i)=>[+r.nu[i]||0,sub[c.sid]?.M||0])
  const rule=E.reactionMass(...[false,true].map(v=>terms.filter((a,i)=>C[i].product===v)))
  return {mass:[rule.mR,rule.mP],rawDiff:rule.rawDiff,rule}
 }
-function buildGas(u,x,sub,issues){
- for(const c of (x.supp||[])){
-  u.feeds.push({id:c.id,mass:c.qty,mode:'abs',name:c.title||sub[c.sid]?.name,cat:c.cat,comp:[{id:c.id+'a',sid:c.sid,pct:100}]})
+function buildGas(u,x,sub,issues,supplies=x.supp||[]){
+ for(const c of supplies){
+  u.feeds.push({id:c.id,mass:c.qty,mode:'abs',name:c.title||sub[c.sid]?.name,cat:c.cat,comp:Array.isArray(c.parts)?c.parts.map((p,i)=>({id:c.id+'p'+i,sid:p.sid,pct:p.pct})):[{id:c.id+'a',sid:c.sid,pct:100}],...(c.stepAt?{stepAt:c.stepAt}:{}),...(c.doseId?{doseId:c.doseId}:{})})
  }
- for(const c of x.supp||[])if(c.loss>0)u.emis.push({id:c.id+'e',when:'pre',sid:c.sid,coef:c.loss,cu:c.lu||'pct',bf:c.id,dest:x.destPre,sname:x.preName,group:'pre'});
+ for(const c of supplies)if(Array.isArray(c.parts)){for(const [i,p]of c.parts.entries())if(p.loss>0)u.emis.push({id:c.id+'pe'+i,when:'pre',sid:p.sid,coef:p.loss,cu:'pct',bf:c.id,componentBasis:true,dest:x.destPre,sname:x.preName,group:'pre'});}else if(c.loss>0)u.emis.push({id:c.id+'e',when:'pre',sid:c.sid,coef:c.loss,cu:c.lu||'pct',bf:c.id,dest:x.destPre,sname:x.preName,group:'pre'});
  for(const [key,values] of Object.entries(x.arrivalGas||{}))for(const [sid,rate] of Object.entries(values))if(rate>0)u.emis.push({id:'arrival:'+key+':'+sid,when:'pre',sid,coef:rate,cu:'pct',bf:key,componentBasis:true,dest:x.destPre,sname:x.preName,group:'pre'});
  for(const e of x.sourceGas||[])if(e.coef>0)u.emis.push({...e,when:'pre',dest:x.destPre,sname:x.preName,group:'pre'});
  for(const raw of x.originalGas||[]){
@@ -62,7 +62,7 @@ const restPct=c=>Math.max(0,100-c.purity-(c.others||[]).reduce((a,z)=>a+z.pct,0)
 const wt=c=>c.mix?cut(c.purity,.000001)/100:1
 function compute(u,sub,up,extra,stats,sn){
  const x=u.mx,C=x.cols,B=C.find(c=>c.id===x.basis),bi=C.indexOf(B),mol=i=>sub[C[i]?.sid]?.M||0
- const select=x.rx.reduce((s,r)=>s+r.S,0),modes=x.rx.length&&B&&enabled(u,1)&&enabled(u,3),issues=[...(x.migrationIssues||[])],validation=[]
+ const step=x.reactionMode==='step', select=x.rx.reduce((s,r)=>s+r.S,0),modes=!step&&x.rx.length&&B&&enabled(u,1)&&enabled(u,3),issues=[...(x.migrationIssues||[])],validation=[]
  const pure=B?(active(x,B.id,B.sid)&&!B.noFeed?x.base*(1-rate(B.loss,B.lu)):0)+(up[B.sid]||0)+(extra[B.sid]||0):0
  const carried={},flows={},weight=(r,i)=>r.nu[bi]*mol(bi)>0?r.nu[i]*mol(i)/(r.nu[bi]*mol(bi)):0
  u.feeds=[];u.reactions=[];u.emis=[]
@@ -73,7 +73,7 @@ function compute(u,sub,up,extra,stats,sn){
   u.emis.push({id,when,sid,coef,cu,bf,dest,pol:sub[sid]?.name||'',sname:sname||'废气'})
  }
  if(modes&&Math.abs(select-100)>1e-6)issues.push('主副反应的选择性合计为 '+fmt(select)+'%，请调至 100%。')
- x.rx.forEach((r,i)=>{
+ if(!step)x.rx.forEach((r,i)=>{
    const take=[],gen=[],atoms={};let known=true
    C.forEach((c,k)=>{const n=r.nu[k];if(!(n>0))return
     const d=sub[c.sid];if(!d||!(d.M>0)){known=false;issues.push(sn(c.sid)+' 缺少摩尔质量');return}
@@ -103,7 +103,7 @@ function compute(u,sub,up,extra,stats,sn){
   if(byAmount&&den>0)c.excess=(c.actual/(c.overridePure?f:1)*f*(1-loss)+upstream+other)/den;
   const target=den*c.excess;
   const suggested=c.noFeed?0:modes&&c===B?x.base/f:linked?Math.max(0,target-upstream-other)/(1-loss)/f:c.qty;
-  const gross=byAmount?c.actual/(c.overridePure?f:1):suggested;
+  const gross=step?(c.noFeed?0:(x.step?.raw?.[c.id]??c.qty)):byAmount?c.actual/(c.overridePure?f:1):suggested;
   if(manual&&!byAmount&&den>0)c.actual=gross*(c.overridePure?f:1);
   if(linked&&!byAmount&&den>0&&target+Math.max(1e-9,1e-12*target)<upstream+other)issues.push((sub[c.sid]?.name||c.sid)+'：目标投料小于既有带入量，最小可行过量系数 '+exact((upstream+other)/den)+'；请重新核定。');
   const name=c.title||sub[c.sid]?.name||'原料',comp=[{id:c.id+'a',sid:c.sid,pct:f*100}]
@@ -121,14 +121,25 @@ function compute(u,sub,up,extra,stats,sn){
   for(const e of sides){
    const whole=c.scope==='whole',lu=whole?c.lu:e.lu,k=whole?c.loss:e.loss
    lossB+=gross*(e.pct/100)*rate(k,lu)
-   if(active(x,c.id,e.sid)&&e.sid&&e.pct&&C.some(a=>e.sid===a.sid&&!a.product))carried[e.sid]=(carried[e.sid]||0)+gross*e.pct/100*(1-rate(k,lu))
+   if(active(x,c.id,e.sid)&&e.sid&&e.pct&&(step||C.some(a=>e.sid===a.sid&&!a.product)))carried[e.sid]=(carried[e.sid]||0)+gross*e.pct/100*(1-rate(k,lu))
    addEm('pre',e.sid,k*e.pct/100,lu,c.id,e.id+'e')
   }
   flows[c.id]={ratio,target,gross,other,active:gross*f-lossA,lossA,lossB,net:gross-lossA-lossB,upstream,linked,suggested,f}
  }
  x.post.filter(z=>!z.group).forEach(z=>addEm('post',z.sid,z.rate,z.lu,'',z.id))
- for(const c of (x.supp||[]))if(active(x,c.id,c.sid))carried[c.sid]=(carried[c.sid]||0)+c.qty
- buildGas(u,x,sub,issues)
+ for(const c of (x.supp||[]))if(Array.isArray(c.parts)){for(const p of c.parts)if(active(x,c.id,p.sid))carried[p.sid]=(carried[p.sid]||0)+c.qty*p.pct/100*(1-rate(p.loss,'pct'));}else if(active(x,c.id,c.sid))carried[c.sid]=(carried[c.sid]||0)+c.qty*(step?1-rate(c.loss||0,c.lu):1)
+ let stepPlan;
+ if(step&&enabled(u,1)&&enabled(u,3)){
+  const known={...up};
+  for(const c of x.cols)if(!c.product&&!c.noFeed&&active(x,c.id,c.sid)){const f=flows[c.id];known[c.sid]=(known[c.sid]||0)+f.active;}
+  for(const [sid,v]of Object.entries(carried))known[sid]=(known[sid]||0)+v;
+  stepPlan=root.EIAStep.plan(x.step||{steps:[],doses:[]},sub,known);issues.push(...stepPlan.issues);
+  for(const r of x.step?.steps||[]){
+   const t=root.EIAStep.terms(r,sub);
+   if(!t.bad.length)u.reactions.push({id:r.id,manual:true,name:r.name,reactants:t.R,products:t.P,key:r.basis,X:+r.X,Y:'',stepSource:r.source||'stock',stepManual:r.manual});
+  }
+ }
+ buildGas(u,x,sub,issues,[...(x.supp||[]),...(stepPlan?.feeds||[])])
  if(!enabled(u,2)){u.feeds=[];u.emis=u.emis.filter(e=>e.when!=='pre'||String(e.id).startsWith('arrival:'));}
  if(enabled(u,3)&&!enabled(u,1))issues.push('反应模块缺少反应矩阵');
  if(!enabled(u,4))issues.push('分配模块已停用，不能形成出口流股');
@@ -140,14 +151,14 @@ function compute(u,sub,up,extra,stats,sn){
    u.split[sid]=split;
  }
  x.faults=[...new Set(issues)];
- stats.set(u.id,{flows,validation,pure,issues,carried,extra})
+ stats.set(u.id,{flows,validation,pure,issues,carried,extra,...(step?{stepPlan}:{})})
 }
 function solveProject(input, fallbackNames={}){
  const p=clone(input),stats=new Map();
  const sn=id=>p.substances.find(s=>s.id===id)?.name||fallbackNames[id]||'未选择';
  p.correctMass=false;
  const sub=Object.fromEntries(p.substances.map(s=>[s.id,E.resolveSubstance(s)]))
- let ups={},extras={},r,limit=p.units.some(u=>u.mx?.supp?.length||u.mx?.cols.some(c=>c.mix&&(c.others?.length||u.mx.cols.some(d=>!d.product&&d.sid===c.carry))))?55:p.units.some((u,i)=>[...(u.mx?.three||[]),...(u.mx?.native||[])].some(o=>o.dest.startsWith('unit:')&&p.units.findIndex(t=>t.id===o.dest.slice(5))<=i))?25:p.units.length+1
+ let ups={},extras={},r,limit=p.units.some(u=>u.mx?.reactionMode==='step'||u.mx?.supp?.length||u.mx?.cols.some(c=>c.mix&&(c.others?.length||u.mx.cols.some(d=>!d.product&&d.sid===c.carry))))?55:p.units.some((u,i)=>[...(u.mx?.three||[]),...(u.mx?.native||[])].some(o=>o.dest.startsWith('unit:')&&p.units.findIndex(t=>t.id===o.dest.slice(5))<=i))?25:p.units.length+1
  for(let i=0;i<Math.max(1,limit);i++){
   for(let u of p.units)if(u.mx)compute(u,sub,ups[u.id]||{},extras[u.id]||{},stats,sn)
   r=E.solve(p);let change=0

@@ -11,6 +11,7 @@
     "src/reports/result-tables.js"
   ],
   [
+    "src/engine/step-planning.js",
     "src/engine/project-solver.js",
     "src/ui/controller-prefix.js",
     "src/data/embedded-projects.js",
@@ -24,6 +25,7 @@
     "src/engine/inverse-targets.js",
     "src/ui/atomic151.js",
     "src/ui/trace151.js",
+    "src/ui/review160.js",
     "src/ui/bootstrap.js"
   ]
 ]

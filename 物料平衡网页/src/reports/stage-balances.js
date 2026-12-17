@@ -22,7 +22,7 @@ function externalIn146(u,r){
 }
 function gases146(u,r,when){
  // E.solve's emission key terminates with |pre or |post. Never infer the stage from the name or destination.
- return (r.emis||[]).filter(e=>e.key.endsWith('|'+when)).map(e=>named146(e.name,e.comp,e.key,E.CAT_LABEL[e.dest]||''));
+ return (r.emis||[]).filter(e=>e.key.endsWith('|'+when)).map(e=>named146(e.name,e.comp,e.key,(U.R.streams.find(s=>s.key===e.key)?.dest.kind==='unit'?outLabel(U.R.streams.find(s=>s.key===e.key)):E.CAT_LABEL[e.dest])||''));
 }
 function actualOut146(u){
  return U.R.streams.filter(s=>s.uid===u.id&&sum(s.comp)>1e-12).map(s=>named146(s.name,s.comp,s.key,outLabel(s)));
@@ -30,7 +30,7 @@ function actualOut146(u){
 function stage146(u,r){
  const pending=pending146(u,r),preGas=gases146(u,r,'pre'),postGas=gases146(u,r,'post');
  const loss=sum(r.loss)>1e-12?[named146('其他损耗 / 逸散',r.loss,u.id+':loss',E.CAT_LABEL[u.lossDest])]:[];
- const source=named146(u.mx.rx.length?'反应后釜内物料':'入釜物料',r.postSource,u.id+':stage:source');
+ const source=named146(hasRx160(u)?'反应后釜内物料':'入釜物料',r.postSource,u.id+':stage:source');
  const pri=U.R.streams.filter(s=>s.uid===u.id&&!s.isEmis&&!s.isLoss);
  const phases=[['g','气相'],['l','液相'],['s','固相']].flatMap(([p,name])=>{
   const found=pri.filter(s=>(s.phase||'l')===p&&sum(s.comp)>1e-12);
@@ -41,29 +41,29 @@ function stage146(u,r){
  const second={code:'split',title:'第二次平衡：气固液分配',L:[pending],R:phases};
  return {pending,feed:{code:'feed',title:'投料小计',L:fIn,R:fOut},first,second,unit:{code:'unit',title:'工序小计',L:fIn,R:actualOut146(u)}};
 }
-function localCell146(v,mode){const q=tonnes146(v,mode);return {t:fmt(q,4),raw:q}}
-function localSide146(list,expand,mode,exportMode){
- const rows=[],nums=v=>exportMode?[localCell146(v,'batch'),localCell146(v,'year')]:[localCell146(v,mode)];
+function localCell146(v,mode,ref){const q=tonnes146(v,mode);return {t:fmt(q,4),raw:q,...(ref?{ref,unit:mode==='batch'?'localBatch':'year'}:{})}}
+function localSide146(list,expand,mode,exportMode,u){
+ const rows=[],nums=(v,ref)=>exportMode?[localCell146(v,'batch'),localCell146(v,'year')]:[localCell146(v,mode,ref)];
  for(const it of list){
   const caption=it.name+(it.detail?' · '+it.detail:'');
-  rows.push([caption,'-',...nums(amount146(it))]);
-  if(expand)for(const [sid,q] of entries(it.comp))rows.push(['-',sn(sid),...nums(q)]);
+  const ref=tdStageRef(u,it);rows.push([caption,'-',...nums(amount146(it),ref)]);
+  if(expand)for(const [sid,q] of entries(it.comp))rows.push(['-',sn(sid),...nums(q,{...ref,sid})]);
  }
  return rows;
 }
 function localBalance146(u,balances,{mode=localUnit146(),forceExpand=false,exportMode=false}={}){
  const sides=balances.map(b=>{
-  const L=localSide146(b.L,forceExpand||localExpanded146(u,b.code,'in'),mode,exportMode),Rr=localSide146(b.R,forceExpand||localExpanded146(u,b.code,'out'),mode,exportMode);
+  const L=localSide146(b.L,forceExpand||localExpanded146(u,b.code,'in'),mode,exportMode,u),Rr=localSide146(b.R,forceExpand||localExpanded146(u,b.code,'out'),mode,exportMode,u);
   const ti=b.L.reduce((a,v)=>a+amount146(v),0),to=b.R.reduce((a,v)=>a+amount146(v),0),diff=ti-to;
   const tol=Math.max(1e-10,64*Number.EPSILON*Math.max(Math.abs(ti),Math.abs(to)));
   return {b,L,Rr,ti,to,diff,ok:Math.abs(diff)<=tol};
  });
  const n=Math.max(0,...sides.map(s=>Math.max(s.L.length,s.Rr.length))),sideCols=exportMode?4:3,partCols=sideCols*2,pad=Array(sideCols).fill('-');
  const rows=Array.from({length:n},(_,i)=>sides.flatMap(s=>[...(s.L[i]||pad),...(s.Rr[i]||pad)]));
- const label=mode==='batch'?'t/批次':'t/a',id='local146_'+u.id+'_'+balances.map(b=>b.code).join('_'),nums=v=>exportMode?[localCell146(v,'batch'),localCell146(v,'year')]:[localCell146(v,mode)];
+ const label=mode==='batch'?'t/批次':'t/a',id='local146_'+u.id+'_'+balances.map(b=>b.code).join('_'),nums=(v,ref)=>exportMode?[localCell146(v,'batch'),localCell146(v,'year')]:[localCell146(v,mode,ref)];
  const checkText=s=>{const v=m=>s.ok?'0':fmt(tonnes146(s.diff,m),4);return (s.ok?'平衡':'不平衡')+' · 差值 '+(exportMode?v('batch')+' t/批次；'+v('year')+' t/a':v(mode)+' '+label)};
  const head=exportMode?[{t:'投入名称',span:2},'t/批次','t/a',{t:'产出名称',span:2},'t/批次','t/a']:['投入物料','组分',label,'产出物料','组分',label];
- const model={id,sheet:u.name+'-'+balances.map(b=>b.code).join('-'),file:u.name+'-'+(balances.length===2?'分配阶段平衡':balances[0].title),local146:true,exportMode,header:[balances.map(b=>({t:b.title,span:partCols})),balances.flatMap(()=>head)],rows,foot:[sides.flatMap(s=>['合计','-',...nums(s.ti),'合计','-',...nums(s.to)]),sides.map(s=>({t:checkText(s),span:partCols}))],checks:sides.map(({ti,to,diff,ok})=>({ti,to,diff,ok}))};
+ const model={id,sheet:u.name+'-'+balances.map(b=>b.code).join('-'),file:u.name+'-'+(balances.length===2?'分配阶段平衡':balances[0].title),local146:true,exportMode,header:[balances.map(b=>({t:b.title,span:partCols})),balances.flatMap(()=>head)],rows,foot:[sides.flatMap(s=>['合计','-',...nums(s.ti,{type:'sum',items:s.b.L.map(it=>tdStageRef(u,it))}),'合计','-',...nums(s.to,{type:'sum',items:s.b.R.map(it=>tdStageRef(u,it))})]),sides.map(s=>({t:checkText(s),span:partCols}))],checks:sides.map(({ti,to,diff,ok})=>({ti,to,diff,ok}))};
  // The view remains compact. Copies and local Excel always use the same
  // eight-column, dual-unit template, with each balance on its own set of rows.
  if(!exportMode)model.exportParts=balances.map(b=>localBalance146(u,[b],{mode,forceExpand,exportMode:true}));

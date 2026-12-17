@@ -9,6 +9,7 @@ function applyCalculationProjection(p,calc){
   for(const k of ['feeds','reactions','emis'])u[k]=v[k];
   // Keep the existing authoritative outlet alias and exact property ordering.
   u.mx.faults=v.mx.faults;u.outlets=u.mx.three;u.split=v.split;
+  if(u.mx.step&&v.mx.step)for(const q of u.mx.step.doses||[]){const d=v.mx.step.doses.find(d=>d.id===q.id);if(d){q.qty=d.qty;q.k=d.k}}
   for(let j=0;j<u.mx.cols.length;j++){
    const c=u.mx.cols[j],d=v.mx.cols[j];
    if(Object.hasOwn(d,'excess'))c.excess=d.excess;

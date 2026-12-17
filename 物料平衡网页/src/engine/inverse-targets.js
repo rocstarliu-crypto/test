@@ -73,6 +73,7 @@ function multiTrial(source,goals){
  }
  targets.forEach((t,i)=>{const st=r0.streams.find(s=>s.key===t.stream),list=producer(st.uid,t.sid);if(list.length!==1)throw Error(t.label+'：未找到唯一反应来源，当前联合折算仅支持可独立追溯的化学反应产品。');mark(list[0].uid,list[0].rid,i)});
  const affected=new Set([...branches.keys()].map(k=>k.split('|')[0]));
+ if(initial.units.some(u=>affected.has(u.id)&&u.mx.reactionMode==='step'))throw Error('该目标涉及分步计量反应，请在分步矩阵核定各步基准与配料；原联合折算仅适用于普通主副反应。');
  // Process downstream reaction units in equipment order, retaining original non-reacting feeds.
  for(const u of initial.units)if(affected.has(u.id))for(const st of r0.streams.filter(s=>s.uid===u.id&&s.dest.kind==='unit')){const downstream=initial.units[st.dest.idx];if(!downstream)continue;if(initial.units.indexOf(downstream)<=initial.units.indexOf(u))throw Error('存在跨工序回流，无法唯一倒推；本次不修改数据。');affected.add(downstream.id)}
  function calculate(){

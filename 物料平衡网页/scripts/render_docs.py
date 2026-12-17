@@ -21,7 +21,7 @@ def replace_section(s,id,section,anchor):
 p=root/'版本更新总记录-Version-Register.md';s=p.read_text()
 rows='\n'.join(f"| [{x['version']}](#{x['version'].lower().replace('.','')}) | {x['base']} Project_A | {x['date']} | {x['summary']} | [查看原件](正式版本/{x['version']}/) |" for x,_ in records)
 # Don't insert HTML comments into markdown table body: use contiguous rows only.
-s=re.sub(r'\| \[V1\.5\.\d+\]\([^\n]+\n','',s)
+for x,_ in records:s=re.sub(r'\| \['+re.escape(x['version'])+r'\]\([^\n]+\n','',s)
 i=s.index('| [V1.4.7]');s=s[:i]+rows+'\n'+s[i:]
 blocks='\n\n'.join(f"### {x['version']}\n\n**基础版本：** {x['base']} Project_A　｜　**交付日期：** {x['date']}\n\n{body}" for x,body in records)
 s=replace_section(s,'register',blocks,'### V1.4.7');p.write_text(s)

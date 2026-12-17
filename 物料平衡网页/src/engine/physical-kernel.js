@@ -368,7 +368,7 @@ function solve(proj) {
       const {scaleP,dev}=rule;
       if(!rule.allowed&&!u.mx)warn('err',label+'计量质量差 '+rule.mR+' − '+rule.mP+' = '+rule.rawDiff+' g/mol，超出修正范围',u.id);
       const pr = { id: r.id, name: r.name || '反应', R: R.map((x, i) => ({ sid: x.sid, nu: cR[i] })), P: P.map((x, i) => ({ sid: x.sid, nu: cP[i] })),
-        key, nuKey: cR[kIdx], X, Y, scaleP, dev, rule, vid: null };
+        key, nuKey: cR[kIdx], X, Y, scaleP, dev, rule, vid: null, ...(r.stepSource?{stepSource:r.stepSource,stepManual:r.stepManual}:{}) };
       prep[u.id].push(pr);
     }
   }
@@ -399,7 +399,8 @@ function solve(proj) {
   // Route percentages are split together, not independently rounded on receipt.
   function routed(i,k,comp){const list=paths[i].filter(a=>a.k===k);const result=Object.fromEntries(list.map(a=>[a.key,{}]));for(const [sid,m] of Object.entries(comp)){const v=list.length===1?[m]:physicalShares(m,list.map(a=>a.pct));if(!v)return null;list.forEach((a,j)=>{if(v[j]>0)result[a.key][sid]=v[j]});}return result;}
 
-  const hasBack=paths.some((ds,i)=>ds.some(({d})=>d.kind==='unit'&&d.idx<=i));
+  const emisPaths=units.map((u,i)=>Object.entries(u.mx?.emisLinks||{}).map(([tail,target])=>({key:u.id+':emis:'+tail,idx:idxOf[target],tail})));
+  const hasBack=paths.some((ds,i)=>ds.some(({d})=>d.kind==='unit'&&d.idx<=i))||emisPaths.some((list,i)=>list.some(p=>p.idx<=i));
 
   /* 单元计算 */
   const EMIS_LABEL = { '*s': '颗粒物', '*l': 'VOCs', '*g': '废气', '*': '污染物' };
@@ -407,6 +408,7 @@ function solve(proj) {
     const cur = Object.assign({}, inlet); const gen = {}, con = {}, rlog = [], shortages = [];
     const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
     const emisS = {}, emisRows = {}, microAdjust=[], preGas={},postGas={},byRow={}, faults=[...(u.mx?.faults||[])];
+    if(Object.entries(u.mx?.emisLinks||{}).some(([k,v])=>idxOf[v]==null||v===u.id))faults.push('扣除流股去向不存在或指向本工序');
     if(upstreamError) faults.push('上游工序「'+upstreamError+'」尚未通过校核，已停止接收。')
     let postSource = {};
     const tolerance=(a,b=0)=>Math.max(1e-10,64*Number.EPSILON*Math.max(Math.abs(a),Math.abs(b)));
@@ -459,23 +461,30 @@ function solve(proj) {
     }
     const usable = (k,stock)=>Math.max(0,(stock[k]||0)-(locked[k]||0));
     
+    const isStep=u.mx?.reactionMode==='step',lots=[],future={};
+    if(isStep)for(const f of u.feeds||[])if(f.stepAt){for(const [sid,q]of Object.entries(lines[f.id]||{}))add(future,sid,q);}
+    const activeStock=()=>{const a={};for(const [sid,q]of Object.entries(cur))a[sid]=Math.max(0,q-(locked[sid]||0)-(future[sid]||0));return a;};
     for (const pr of prep[u.id]) {
       if(faults.length)break;
+      if(isStep)for(const f of u.feeds||[])if(f.stepAt===pr.id){for(const [sid,q]of Object.entries(lines[f.id]||{}))add(future,sid,-q);}
       if(!pr.rule.allowed){faults.push(pr.name+' · 计量质量差 '+pr.rule.rawDiff+' g/mol，人工配平后继续');break;}
-      const ks = S[pr.key]; const nKeyIn = usable(pr.key,pre) / ks.M;
+      const ks = S[pr.key]; const ss=isStep?activeStock():null,preStep=isStep?{...ss}:null;
+      let basis=isStep?root.EIAStep.basisOf({basis:pr.key,source:pr.stepSource,manual:pr.stepManual},ss,lots):usable(pr.key,pre);
+      if(isStep&&(!Number.isFinite(basis)||basis<0||basis>(ss[pr.key]||0)+tolerance(basis,ss[pr.key]||0))){faults.push(pr.name+' · 基准量 '+basis+' 超出本步可用量 '+(ss[pr.key]||0));break}
+      const nKeyIn = basis / ks.M;
       const consKey = pr.X * nKeyIn; const sel = pr.X > 0 ? pr.Y / pr.X : 1;
       let xi = sel * consKey / pr.nuKey, side = (1 - sel) * consKey, factor = 1, limiter = null;
       for (const x of pr.R) {
-        const need = x.nu * xi + (x.sid === pr.key ? side : 0); const avail = usable(x.sid,cur) / S[x.sid].M;
+        const need = x.nu * xi + (x.sid === pr.key ? side : 0); const avail = (isStep?(ss[x.sid]||0):usable(x.sid,cur)) / S[x.sid].M;
         if (need > 1e-15 && avail < need * factor - 1e-15) { factor = avail / need; limiter = x.sid; }
       }
       if(factor<1-1e-9){
         for(const x of pr.R){
-          const need=(x.nu*xi+(x.sid===pr.key?side:0))*S[x.sid].M,available=usable(x.sid,cur),gap=need-available;
+          const need=(x.nu*xi+(x.sid===pr.key?side:0))*S[x.sid].M,available=isStep?(ss[x.sid]||0):usable(x.sid,cur),gap=need-available;
           if(gap>tolerance(need,available)){
           // Ordinary shared-basis branches consume the same pool; calculate the total remaining planned demand for this component without running later reactions.
           const pending=prep[u.id].slice(prep[u.id].indexOf(pr));
-          const comparable=!u.mx?.independent&&pending.every(q=>q.key===pr.key&&q.rule.allowed);
+          const comparable=!isStep&&!u.mx?.independent&&pending.every(q=>q.key===pr.key&&q.rule.allowed);
           const remainingNeed=comparable?pending.reduce((acc,q)=>{
             const item=q.R.find(z=>z.sid===x.sid);if(!item)return acc;
             return acc+(item.nu*q.Y*nKeyIn/q.nuKey+(x.sid===q.key?(q.X-q.Y)*nKeyIn:0))*S[x.sid].M;
@@ -486,11 +495,12 @@ function solve(proj) {
       }
       xi *= factor; side *= factor;
       const used = {}, made = {}; let sumR = 0;
-      for (const x of pr.R) { const dm = x.nu * xi * S[x.sid].M; add(cur, x.sid, -dm); add(con, x.sid, dm); add(used, x.sid, dm); sumR += dm; }
+      for (const x of pr.R) { const dm = x.nu * xi * S[x.sid].M; if(isStep)root.EIAStep.lotUse(lots,ss,x.sid,dm,pr.stepSource,pr.key); add(cur, x.sid, -dm); add(con, x.sid, dm); add(used, x.sid, dm); sumR += dm; }
       for (const x of pr.P) { const dm = x.nu * xi * S[x.sid].M * pr.scaleP; add(cur, x.sid, dm); add(gen, x.sid, dm); add(made, x.sid, dm); }
+      if(isStep)lots.push({id:pr.id,comp:{...made}});
       rlog.push({ rid: pr.id, name: pr.name, key: pr.key, X: pr.X, Y: pr.Y, nKeyIn, xi, side, factor, limiter,
         convAct: nKeyIn > 0 ? (xi * pr.nuKey + side) / nKeyIn : 0, yieldAct: nKeyIn > 0 ? xi * pr.nuKey / nKeyIn : 0,
-        used, made, R: pr.R, P: pr.P, scaleP: pr.scaleP, rule: pr.rule });
+        used, made, R: pr.R, P: pr.P, scaleP: pr.scaleP, rule: pr.rule,...(isStep?{stepSource:pr.stepSource,before:preStep,after:activeStock()}:{}) });
       if (factor < 1 - 1e-9 && nKeyIn > 0) warn('warn', '工序“' + u.name + '”反应“' + pr.name + '”：' + S[limiter].name + ' 不足，实际转化量按可用量限制', u.id);
     }
     for (const k in cur) if (Math.abs(cur[k]) < 1e-12) cur[k] = 0;
@@ -563,7 +573,7 @@ function solve(proj) {
     }
   }
   const outsCur = {}; units.forEach(u => { outsCur[u.id] = u.outlets.map(() => ({})); });
-  const ev = {}; const upIn = {};
+  const ev = {}; const upIn = {},emisCur={};
   let it = 0, converged = !hasBack; const MAXIT = hasBack ? 800 : 1;
   while (it < MAXIT) {
     it++; let delta = 0;
@@ -576,8 +586,15 @@ function solve(proj) {
         arrivals.push({key,uid:v.id,oid:v.outlets[k].id,pct,comp});
         for(const sid in comp)up[sid]=(up[sid]||0)+comp[sid]
       }));
+      units.forEach((v,j)=>emisPaths[j].forEach(({key,idx})=>{
+        if(idx!==i)return;const comp=emisCur[key]||{};
+        if(ev[v.id]?.faults?.length)upstreamError=v.name;
+        arrivals.push({key,uid:v.id,oid:'emis',pct:100,comp});
+        for(const sid in comp)up[sid]=(up[sid]||0)+comp[sid];
+      }));
       const inlet = Object.assign({}, feedIn[u.id]); for (const sid in up) inlet[sid] = (inlet[sid] || 0) + up[sid];
       const r = evalUnit(u, inlet, arrivals, upstreamError);r.outs.forEach((o,k)=>{if(routed(i,k,o)===null)r.faults.push(u.outlets[k].name+' · 微量分送最低量超过可用库存')});if(r.faults.length)r.outs=r.outs.map(()=>({})); r.inlet = inlet; r.up = up; ev[u.id] = r;
+      for(const p of emisPaths[i]){const comp=r.faults.length?{}:(r.emis.find(e=>e.key===p.key)?.comp||{}),old=emisCur[p.key]||{};for(const sid of new Set([...Object.keys(comp),...Object.keys(old)]))delta+=Math.abs((comp[sid]||0)-(old[sid]||0));emisCur[p.key]=comp;}
       r.outs.forEach((o, k) => {
         const prev = outsCur[u.id][k]; const keys = new Set([...Object.keys(o), ...Object.keys(prev)]);
         keys.forEach(sid => { delta += Math.abs((o[sid] || 0) - (prev[sid] || 0)); }); outsCur[u.id][k] = o;
@@ -592,7 +609,7 @@ function solve(proj) {
   units.forEach((u, i) => {
     paths[i].forEach(({d,pct,key,k})=>{const o=u.outlets[k]; streams.push({key,uid:u.id,unitIdx:i,unitName:u.name,oid:o.id,name:o.name||'出料',phase:o.phase,customDest:o.customDest||'',pct,dest:d,comp:routed(i,k,ev[u.id].outs[k])?.[key]||{}})});
     ev[u.id].emis.forEach(e => streams.push({ key: e.key, uid: u.id, unitIdx: i, unitName: u.name, oid: 'emis', name: e.name, isEmis: true,
-      dest: { kind: 'cat', cat: e.dest }, comp: e.comp, pols: e.pols, polComp: e.polComp }));
+      dest: emisPaths[i].some(p=>p.key===e.key&&p.idx!=null)?{kind:'unit',idx:emisPaths[i].find(p=>p.key===e.key).idx}:{ kind: 'cat', cat: e.dest }, comp: e.comp, pols: e.pols, polComp: e.polComp }));
     streams.push({ key: u.id + ':loss', uid: u.id, unitIdx: i, unitName: u.name, oid: 'loss', name: '损耗/逸散', isLoss: true,
       dest: { kind: 'cat', cat: CAT_LABEL[u.lossDest] ? u.lossDest : 'fugitive' }, comp: ev[u.id].loss });
   });

@@ -1,0 +1,5 @@
+2026-12-17T00:09:36.6321975Z PASS actual trace open / close
+2026-12-17T00:09:36.9893290Z PASS actual batch order table, insert/delete
+2026-12-17T00:09:37.4164442Z PASS actual pure/mix input and compact page
+2026-12-17T00:09:37.7380473Z PASS actual exclusive step/ordinary mode and restored numerical results
+2026-12-17T00:09:38.2210551Z PASS actual save-as and reopen in new context

@@ -32,8 +32,16 @@ const rawcell=(x,d=4,ref,unit)=>({t:fa(x,d),raw:x,...(ref?{ref,unit}:{})});const
 
 /* ---------- 样例版式：物料平衡表（左投入 右产出） ---------- */
 function matItemsIn() {
-  return R().feedList.map(f => ({ name: f.name || '(未命名)', total: sum(f.comp), expand: UI.mbExpandIn !== false, dash: true, ref:{type:'feed',uid:f.uid,id:f.id},
-    comps: Object.keys(f.comp).filter(k => f.comp[k] > EPS).map(k => [sn(k), f.comp[k],{type:"feed",uid:f.uid,id:f.id,sid:k}]) }));
+  const groups=new Map(),items=[];
+  for(const f of R().feedList){
+   const key=window.D13.mergeSignature160(f),merge=!!U.P.mergeFeedGroups160?.[key]&&f.mass>0,ref={type:'feed',uid:f.uid,id:f.id};
+   if(!merge){items.push({name:f.name||'(未命名)',total:sum(f.comp),expand:UI.mbExpandIn!==false,dash:true,ref,comps:Object.keys(f.comp).filter(k=>f.comp[k]>EPS).map(k=>[sn(k),f.comp[k],{...ref,sid:k}])});continue;}
+   let it=groups.get(key);if(!it){it={name:f.name||'(未命名)',total:0,expand:UI.mbExpandIn!==false,dash:true,ref:{type:'sum',items:[]},comps:[],sources:[],parts:{}};groups.set(key,it);items.push(it);}
+   it.total+=sum(f.comp);it.ref.items.push(ref);it.sources.push(f.unitName+' / '+f.name);
+   for(const [sid,v]of Object.entries(f.comp)){if(v<=EPS)continue;let c=it.parts[sid];if(!c){c=it.parts[sid]=[sn(sid),0,{type:'sum',items:[]}];it.comps.push(c)}c[1]+=v;c[2].items.push({...ref,sid});}
+  }
+  for(const it of groups.values())if(it.sources.length>1)it.name+='（'+it.sources.length+'次投料合并）';
+  return items;
 }
 function matItemsOut() {
   const out = [];

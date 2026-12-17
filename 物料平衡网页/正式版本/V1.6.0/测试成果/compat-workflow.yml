@@ -1,0 +1,18 @@
+name: EIA V1.6.0 approved tab migration compatibility
+on:
+  push:
+    branches: [test/eia-v160-compat-20261217]
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium
+      - run: gzip -dc .eia-v160-test/old.html.gz > old.html && gzip -dc .eia-v160-test/new.html.gz > new.html && sha256sum *.html
+      - run: node .eia-v160-test/Compatibility_160.cjs old.html new.html

@@ -1,0 +1,14 @@
+2026-12-17T00:09:48.4777474Z 9d7e6bd0958023a37c172be37f1cd6f2d29c53a4ee9b82901af2aa564e9cc584  new.html
+2026-12-17T00:12:35.2562968Z 完成：529 个记录；备注 0 条
+2026-12-17T00:12:35.2563486Z 完成：523 个记录；备注 0 条
+2026-12-17T00:12:47.7690337Z - 新版：new.html（SHA-256 9d7e6bd0958023a3…）
+2026-12-17T00:12:47.7692369Z **结论：497 项不一致。**
+2026-12-17T00:12:48.0673396Z solve: 7/7 after approved label-only normalization
+2026-12-17T00:12:48.0673891Z micro: 1/1 after approved label-only normalization
+2026-12-17T00:12:48.0674218Z xlsx: 6/6 after approved label-only normalization
+2026-12-17T00:12:48.0674734Z FAIL missing scen/EA_分配.R.json
+2026-12-17T00:12:48.0674939Z FAIL
+2026-12-17T00:12:48.0676416Z FAIL
+2026-12-17T00:12:48.0677381Z scen: 23/26 after approved label-only normalization
+2026-12-17T00:12:48.0677689Z NUMERIC/STRUCTURED: 37/40; failures=3
+2026-12-17T00:12:48.0798859Z ##[error]Process completed with exit code 1.
