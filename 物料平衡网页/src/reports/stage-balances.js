@@ -169,10 +169,17 @@ function appendSheets(wb){
  const log=[['工序','反应','反应物 g/mol','生成物原值 g/mol','输入减输出 g/mol','偏差 %','计算系数（固定1）','理论生成量','生成量（不修正）','实际消耗量','实际生成量','实际差值','单位','质量校核']]
  const m=[['工序','反应','物质','方向','摩尔质量 g/mol','摩尔系数','计量质量 g/mol','反应比例','外投纯量 '+amount(),'过量系数','转化率 %','选择性 %']]
  const b=[['工序','物质','入釜的量','参与反应的量（消耗）','生成','反应后剩余或生成物的量','分配前废气','其他损耗','待流转量','差值','单位']]
- const c=[['来源工序','流股名称','去向','分送比例 %','物质','组分量','单位','是否内部流转']];const raw=[['数据类型','工序','物料/流股','物质','原始量','单位','年量 t/a','批次量']];for(const f of U.R.feedList)for(const [sid,v]of Object.entries(f.comp))raw.push(['外部投入',f.unitName,f.name,sn(sid),v,amount(),U.toA(v),U.toB(v)]);for(const s of U.R.streams)for(const [sid,v]of Object.entries(s.comp))raw.push([s.dest.kind==='unit'?'内部流转':'终端产出',s.unitName,s.name,sn(sid),v,amount(),U.toA(v),U.toB(v)]);for(const u of P().units)for(const a of U.R.ev[u.id].microAdjust||[])raw.push(['微量原值',u.name,a.row,sn(a.sid),a.raw,amount(),U.toA(a.raw),U.toB(a.raw)],['微量记账',u.name,a.row,sn(a.sid),a.booked,amount(),U.toA(a.booked),U.toB(a.booked)]);
+ const c=[['来源工序','流股名称','去向','实际转入比例 %','物质','组分量','单位','是否内部流转']];const raw=[['数据类型','工序','物料/流股','物质','原始量','单位','年量 t/a','批次量']];for(const f of U.R.feedList)for(const [sid,v]of Object.entries(f.comp))raw.push(['外部投入',f.unitName,f.name,sn(sid),v,amount(),U.toA(v),U.toB(v)]);for(const s of U.R.streams)for(const [sid,v]of Object.entries(s.comp))raw.push([s.dest.kind==='unit'?'内部流转':'终端产出',s.unitName,s.name,sn(sid),v,amount(),U.toA(v),U.toB(v)]);for(const u of P().units)for(const a of U.R.ev[u.id].microAdjust||[])raw.push(['微量原值',u.name,a.row,sn(a.sid),a.raw,amount(),U.toA(a.raw),U.toB(a.raw)],['微量记账',u.name,a.row,sn(a.sid),a.booked,amount(),U.toA(a.booked),U.toB(a.booked)]);
  for(const u of P().units){
   const x=u.mx,v=U.R.ev[u.id]
-  for(const br of x.rx){const base=independentBase(x,br),k=x.cols.indexOf(base),den=br.nu[k]*U.R.S[base.sid].M
+  if(isStep160(u)){
+   for(const br of x.step.steps){const t=window.EIAStep.terms(br,U.R.S),den=t.b?.nu*(U.R.S[br.basis]?.M||0);
+    for(const [side,prod] of [['re',false],['pr',true]])for(const [sid,n]of Object.entries(br[side])){
+     const M=U.R.S[sid]?.M||0,d=x.step.doses.find(q=>q.sid===sid);
+     m.push([u.name,br.name,sn(sid),prod?'生成物':'反应物',M,n,n*M,den?n*M/den:'',!prod&&sid===br.basis&&br.source==='manual'?br.manual:'',!prod&&d?(d.stepK?.[br.id]??1):'',br.X,''])
+    }
+   }
+  }else for(const br of x.rx){const base=independentBase(x,br),k=x.cols.indexOf(base),den=br.nu[k]*(U.R.S[base?.sid]?.M||0)
    x.cols.forEach((col,j)=>{const n=br.nu[j],M=U.R.S[col.sid].M,f=stats.get(u.id).flows[col.id]
     m.push([u.name,br.name,sn(col.sid),col.product?'生成物':'反应物',M,n,n*M,n*M/den,f?f.gross*f.f:'',col.product||x.independent?'':col.excess,x.independent?br.X:x.X,x.independent?(br.X&&br.Y!==''?br.Y/br.X*100:100):br.S])
    })

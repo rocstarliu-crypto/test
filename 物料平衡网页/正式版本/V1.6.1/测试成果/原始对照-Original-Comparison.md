@@ -1,0 +1,156 @@
+# 回归对照结果
+- 基准：old.html（SHA-256 9d7e6bd0958023a3…）
+- 新版：new.html（SHA-256 0fc708b3450ca7dd…）
+
+| 项目 | 总数 | 一致 | 不一致 |
+|---|---:|---:|---:|
+| 计算结果 | 7 | 1 | 6 |
+| 极微量情形 | 1 | 1 | 0 |
+| 操作场景 | 89 | 1 | 88 |
+| Excel导出 | 12 | 6 | 6 |
+| 页面内容 | 210 | 0 | 210 |
+| 页面截图 | 210 | 0 | 210 |
+
+**结论：520 项不一致。**
+
+- [计算结果] `solve/d16h0.json`
+    - /units[0]/mx/outletSlots161: 新增
+    - /units[0]/mx/phaseWeights: 缺失
+    - /units[1]/mx/outletSlots161: 新增
+    - /units[1]/mx/phaseWeights: 缺失
+- [计算结果] `solve/d1zrf.json`
+    - /dest[1]: 长度 4 → 3
+    - /dest[1][2]/cat: 'wastegas' → 'solid'
+    - /dest[4]: 长度 4 → 3
+    - /dest[4][2]/cat: 'wastegas' → 'solid'
+- [计算结果] `solve/d2klqi.json`
+    - /dest[1]: 长度 4 → 3
+    - /dest[1][2]/cat: 'wastegas' → 'solid'
+    - /dest[3]: 长度 4 → 3
+    - /dest[3][2]/cat: 'wastegas' → 'solid'
+- [计算结果] `solve/d5cons.json`
+    - /units[0]/mx/alloc/s_al2o3: 新增
+    - /units[0]/mx/alloc/s_cao: 新增
+    - /units[0]/mx/alloc/s_mgo: 新增
+    - /units[0]/mx/alloc/s_oh: 新增
+- [计算结果] `solve/d5x218.json`
+    - /units[0]/mx/outletSlots161: 新增
+    - /units[0]/mx/phaseWeights: 缺失
+    - /units[1]/mx/outletSlots161: 新增
+    - /units[1]/mx/phaseWeights: 缺失
+- [计算结果] `solve/d6e0cv.json`
+    - /units[0]/mx/outletSlots161: 新增
+    - /units[0]/mx/phaseWeights: 缺失
+    - /units[1]/mx/outletSlots161: 新增
+    - /units[1]/mx/phaseWeights: 缺失
+- [操作场景] `scen/A_出口改名.R.json`
+    - /dest[1]: 长度 4 → 3
+    - /dest[1][2]/cat: 'wastegas' → 'solid'
+    - /dest[4]: 长度 4 → 3
+    - /dest[4][2]/cat: 'wastegas' → 'solid'
+- [操作场景] `scen/A_出口改名.json`
+    - /undoRestores: 'True' → 'False'
+- [操作场景] `scen/A_出口改名.module.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [操作场景] `scen/A_出口改名.module.png`
+    - 页面尺寸 (1440, 1622) → (1440, 1585)
+- [操作场景] `scen/A_出口改名.res_mat.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [操作场景] `scen/A_出口改名.res_overview.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [操作场景] `scen/A_出口改名.res_p4.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [操作场景] `scen/A_反应尾气比例.R.json`
+    - /dest[1]: 长度 4 → 3
+    - /dest[1][2]/cat: 'wastegas' → 'solid'
+    - /dest[4]: 长度 4 → 3
+    - /dest[4][2]/cat: 'wastegas' → 'solid'
+- [操作场景] `scen/A_反应尾气比例.json`
+    - /undoRestores: 'True' → 'False'
+- [操作场景] `scen/A_反应尾气比例.module.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [操作场景] `scen/A_反应尾气比例.module.png`
+    - 页面尺寸 (1440, 1622) → (1440, 1585)
+- [操作场景] `scen/A_反应尾气比例.res_mat.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [Excel导出] `xlsx/d16h0.json`
+    - [13]/rows[2][0]: '流股明细与固液气分类 单位 t/批' → '流股明细与分配出口 单位 t/批'
+    - [13]/rows[3][4]: '固' → '固出口'
+    - [13]/rows[3][5]: '液' → '液出口'
+    - [13]/rows[3][6]: '气' → '气出口'
+- [Excel导出] `xlsx/d1zrf.json`
+    - [5]/rows[0]: 长度 15 → 13
+    - [5]/rows[1]: 长度 15 → 13
+    - [5]/rows[2]: 长度 15 → 13
+    - [5]/rows[3]: 长度 15 → 13
+- [Excel导出] `xlsx/d2klqi.json`
+    - [5]/rows[0]: 长度 14 → 13
+    - [5]/rows[1]: 长度 14 → 13
+    - [5]/rows[2]: 长度 14 → 13
+    - [5]/rows[3]: 长度 14 → 13
+- [Excel导出] `xlsx/d5cons.json`
+    - [13]/rows[2][0]: '流股明细与固液气分类 单位 t/批' → '流股明细与分配出口 单位 t/批'
+    - [13]/rows[3][4]: '固' → '固出口'
+    - [13]/rows[3][5]: '液' → '液出口'
+    - [13]/rows[3][6]: '气' → '气出口'
+- [Excel导出] `xlsx/d5x218.json`
+    - [13]/rows[2][0]: '流股明细与固液气分类 单位 t/批' → '流股明细与分配出口 单位 t/批'
+    - [13]/rows[3][4]: '固' → '固出口'
+    - [13]/rows[3][5]: '液' → '液出口'
+    - [13]/rows[3][6]: '气' → '气出口'
+- [Excel导出] `xlsx/d6e0cv.json`
+    - [13]/rows[2][0]: '流股明细与固液气分类 单位 t/批' → '流股明细与分配出口 单位 t/批'
+    - [13]/rows[3][4]: '固' → '固出口'
+    - [13]/rows[3][5]: '液' → '液出口'
+    - [13]/rows[3][6]: '气' → '气出口'
+- [页面内容] `html/d16h0__res_batch_batch.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_batch_year.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_dest_batch.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_dest_year.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_element_batch.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_element_year.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_mat.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_nums.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_overview_batch.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_overview_year.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_p4_batch.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面内容] `html/d16h0__res_p4_year.html`
+    - 第 399 字符起不同：'0</small></div></div>\n <div class="compa' → '1</small></div></div>\n <div class="compa'
+- [页面截图] `png/d16h0__res_batch_batch.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_batch_year.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_dest_batch.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_dest_year.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_element_batch.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_element_year.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_mat.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_nums.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_overview_batch.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_overview_year.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_p4_batch.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [页面截图] `png/d16h0__res_p4_year.png`
+    - 2470 个像素不同，区域 (168, 8, 1403, 93)
+- [操作场景] 另有 76 项未列出
+- [页面内容] 另有 198 项未列出
+- [页面截图] 另有 198 项未列出

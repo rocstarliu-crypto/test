@@ -395,7 +395,7 @@ function rxnTable(){
 const r=U.R;if(!r.rlogs.length)return '<p class="hint">本装置没有化学反应。</p>';
 const body=r.rlogs.map(l=>{const u=U.unit(l.uid), x=u.mx,branch=x?.rx.find(q=>q.id===l.rid),b=l.nKeyIn*r.S[l.key].M;
 const summary=o=>Object.keys(o).map(s=>sname(s)+' '+fmt(V(o[s]),4)).join(' · ');
-return `<tr><td>${esc(u.name)}</td><td>${esc(l.name)}<br>${eqText(l)}${l.rule.corrected?'<br><small>生成量 × '+Number(l.scaleP.toPrecision(12))+'</small>':''}</td><td>${sname(l.key)}</td><td>${fmt(V(b),3)}</td><td>${fmt(x&&!x.independent?x.X:l.X*100,2)}</td><td>${fmt(x?.independent?(l.X?l.Y/l.X*100:100):branch?branch.S:100,2)}</td><td>${fmt(l.convAct*100,2)}</td><td>${summary(l.used)}</td><td>${summary(l.made)}</td></tr>`}).join('');
+return `<tr><td>${esc(u.name)}</td><td>${esc(l.name)}<br>${eqText(l)}${l.rule.corrected?'<br><small>生成量 × '+Number(l.scaleP.toPrecision(12))+'</small>':''}</td><td>${sname(l.key)}</td><td>${fmt(V(b),3)}</td><td>${fmt(x&&x.reactionMode!=='step'&&!x.independent?x.X:l.X*100,2)}</td><td>${x?.reactionMode==='step'?'—':fmt(x?.independent?(l.X?l.Y/l.X*100:100):branch?branch.S:100,2)}</td><td>${fmt(l.convAct*100,2)}</td><td>${summary(l.used)}</td><td>${summary(l.made)}</td></tr>`}).join('');
 return wrap(`<thead><tr><th>工序</th><th>反应</th><th>基准组分</th><th>入釜 ${UL()}</th><th>总转化率 %</th><th>选择性 %</th><th>该反应实际转化占入釜 %</th><th>消耗 ${UL()}</th><th>生成 ${UL()}</th></tr></thead><tbody>${body}</tbody>`);
 }
 function wasteTable() {
@@ -631,13 +631,13 @@ function viewStreams() {
   const R = U.R, S = R.S; let rows = '';
   R.streams.forEach(s => {
     const t = sum(s.comp); if (t < EPS) return; const m = { s: 0, l: 0, g: 0 };
-    if(s.phase)m[s.phase]=t;else for (const sid in s.comp) m[S[sid].phase] += s.comp[sid];
+    if(s.phase)m[s.phase]=t;
     const comp = ordSids(Object.keys(s.comp)).filter(k => s.comp[k] > EPS).sort((a, b) => s.comp[b] - s.comp[a]).map(k => `${sname(k)} ${fmt(s.comp[k] / t * 100, 2)}%`).join('；');
-    rows += `<tr><td>${esc(s.unitName)}</td><td>${esc(s.name)}</td><td>${esc(destLabel(s.dest))}</td><td class="num b">${fmt(V(t), 3)}</td>${nzc(m.s)}${nzc(m.l)}${nzc(m.g)}<td>${streamState(m)}</td><td class="small">${comp}</td></tr>`;
+    rows += `<tr><td>${esc(s.unitName)}</td><td>${esc(s.name)}</td><td>${esc(destLabel(s.dest))}</td><td class="num b">${fmt(V(t), 3)}</td>${nzc(m.s)}${nzc(m.l)}${nzc(m.g)}<td>${s.phase?PHASE_LABEL[s.phase]+'出口':s.isEmis?(s.key.endsWith('|pre')?'投料扣除':'B1 分配前扣除'):'其他损耗'}</td><td class="small">${comp}</td></tr>`;
   });
-  return `<section class="panel"><h3>流股明细与固液气分类 <small>单位 ${UL()}</small></h3>
-    ${wrap(`<thead><tr><th>来源工序</th><th>流股</th><th>去向</th><th>总量</th><th>固</th><th>液</th><th>气</th><th>相态判定</th><th>组成（质量%）</th></tr></thead><tbody>${rows}</tbody>`)}
-    <p class="hint small">出口流股按分配模块指定的气、固、液相统计，与流股去向独立；其他损耗按物质基础相态统计。</p></section>`;
+  return `<section class="panel"><h3>流股明细与分配出口 <small>单位 ${UL()}</small></h3>
+    ${wrap(`<thead><tr><th>来源工序</th><th>流股</th><th>去向</th><th>总量</th><th>固出口</th><th>液出口</th><th>气出口</th><th>出口类别</th><th>组成（质量%）</th></tr></thead><tbody>${rows}</tbody>`)}
+    <p class="hint small">气、固、液仅是分配出口编号，不代表物料实际相态；扣除项独立列示，不再按物质相态推定出口。</p></section>`;
 }
 
 /* ================= 结果页框架 ================= */
@@ -679,7 +679,7 @@ U.render = render; U.requestRender = requestRender;
 /* ================= 数据操作 ================= */
 function toast(msg) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 4500); }
 UI.hist = []; UI.yr = false; UI.dl = undefined;
-function snap() { try { UI.hist.push(JSON.stringify(U.P)); if (UI.hist.length > 40) UI.hist.shift(); } catch (e) {} }
+function snap() { /* V1.6.1 centrally captures committed enterprise edits in save(). */ }
 function setProject(p, tab) {
   U.P = U.normalize(p); UI.unit = U.P.units[0] ? U.P.units[0].id : null; UI.sub = 'feeds'; UI.elScope = 'all'; UI.scaleT = ''; UI.yr = U.P.basis.period === 'year'; if (tab) UI.tab = tab; U.structural();
 }
@@ -713,7 +713,7 @@ function actClick(act, el) {
     case 'sub': UI.sub = d.v; return requestRender();
     case 'yr': UI.yr = d.v === '1'; return requestRender();
     case 'selUnit': UI.unit = d.id; return requestRender();
-    case 'undo': { const s = UI.hist.pop(); if (!s) return; try { U.P = U.normalize(JSON.parse(s)); } catch (e) { return; } window.D13.first(); if (!U.unit(UI.unit)) UI.unit = U.P.units[0] ? U.P.units[0].id : null; return U.structural(); }
+    case 'undo': return window.D13.undoGlobal161();
     case 'example': snap(); UI.rtab = 'mat'; return setProject(UI.exSel === 'etac' ? E.exampleProject() : E.examplePAC(), 'res');
     case 'newProj': snap(); return setProject({ name: '新项目', basis: { period: 'year', unit: 't', batchesPerYear: 300 }, substances: [], units: [E.newUnit('reactor', '工序1')] }, 'subs');
     case 'importJson': { const f = $('#fileIn'); if (f) { f.value = ''; f.click(); } return; }
