@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save playwright@1.51.1 && npx playwright install --with-deps chromium && python -m pip install pillow numpy
-      - run: git show HEAD^:.eia-v161-test/new166.html.gz | gzip -dc > old.html; gzip -dc .eia-v161-test/new167.html.gz > new.html; sha256sum *.html
+      - run: gzip -dc .eia-v161-test/new166.html.gz > old.html; gzip -dc .eia-v161-test/new167.html.gz > new.html; sha256sum *.html
       - name: Original independent tool, both versions
         run: |
           node .eia-v161-test/snapshot.js old.html old-results > old.log 2>&1 &
