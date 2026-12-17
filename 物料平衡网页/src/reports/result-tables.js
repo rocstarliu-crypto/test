@@ -719,6 +719,7 @@ function actClick(act, el) {
     case 'importJson': { const f = $('#fileIn'); if (f) { f.value = ''; f.click(); } return; }
     case 'exportJson': return exportJson();
     case 'exportXlsx': return exportXlsx();
+    case 'exportEia162': return exportEia162();
     case 'copyJson': return copyJson();
     case 'loadJsonText': { const t = $('#jsonText'); return loadJsonString(t ? t.value : ''); }
     case 'addSub': { snap(); const s = E.newSubstance(''); P.substances.push(s); UI.focusKey = `substances/#${s.id}/name`; return U.structural(); }
@@ -891,6 +892,41 @@ async function exportXlsx() {
   finally { UI.yr = y; UI.elScope = sc; }
 }
 
+/* V1.6.2: read-only enterprise EIA workbook; reuse canonical solver and report renderers. */
+function buildEia162(){
+ const devices=window.D13.production162();
+ if(!devices.length)throw Error('没有已建工序的生产装置。示例及空白装置不导出。');
+ const results=devices.map(d=>({d,calc:window.EIACompute.solveProject(d)}));
+ const bad=results.filter(x=>x.calc.result.blocked||!x.calc.result.converged);
+ if(bad.length)throw Error('以下生产装置尚未完成校核：'+bad.map(x=>x.d.name).join('、')+'。请修正后重新导出。');
+ const saved={p:U.P,r:U.R,ui:{...UI},models:{...U.v3.MODELS}},wb=XLSX.utils.book_new(), V3=U.v3;
+ const titles=new Set();
+ try{
+  for(const [i,{d,calc}] of results.entries()){
+   U.P=calc.projection;U.R=calc.result;UI.yr=false;UI.elScope='all';UI.mbExpandIn=UI.mbExpandProd=UI.mbExpandAll=true;
+   const pre=window.D13.company()+' · '+d.name+'｜年生产 '+U.batches()+' 批｜批次列单位 '+U.unitL()+'/批，年值单位 t/a';
+   const noWater=!Object.values(U.R.S).some(x=>x.isWater);
+   const water=noWater?'<h4>未维护计入水平衡的水物质，无法编制水平衡。</h4>':viewWater(true);
+   const elMissing=U.R.feedList.concat(U.R.terminals).some(x=>{const e=U.R.elOf(x.comp);return e.none>EPS||e.other>EPS});
+   const element=viewElementOld(true)+(elMissing?'<h4>元素数据不完整：存在未填组成或未涵盖部分，不能判定完整元素平衡。</h4>':'');
+   const html='<h3>物料平衡表</h3>'+V3.renderGrid(V3.matModel(),false)+'<h3>P4 分工序物料平衡</h3>'+viewP4(true)+'<h3>水平衡表</h3>'+water+'<h3>元素平衡表</h3>'+element;
+   const ws=sheetFrom(pre,html);
+   for(const cell of Object.values(ws))if(cell&&cell.t==='n')cell.z=cell.v>0&&cell.v<.0001?'"<0.0001"':'0.####';
+   let base=(String(i+1).padStart(2,'0')+' '+d.name).replace(/[\x5b\x5d:*?\/\\]/g,'_').replace(/'+$/,'').slice(0,31).replace(/'+$/,'');let name=base,j=2;
+   while(titles.has(name.toLowerCase())){const tail='-'+j++;name=base.slice(0,31-tail.length)+tail}
+   titles.add(name.toLowerCase());XLSX.utils.book_append_sheet(wb,ws,name);
+  }
+  return wb;
+ }finally{
+  U.P=saved.p;U.R=saved.r;for(const k of Object.keys(UI))if(!Object.hasOwn(saved.ui,k))delete UI[k];Object.assign(UI,saved.ui);
+  for(const k of Object.keys(V3.MODELS))delete V3.MODELS[k];Object.assign(V3.MODELS,saved.models);
+ }
+}
+async function exportEia162(){
+ if(!UI.dl)return toast('请在浏览器中打开本地文件后导出');
+ try{await loadXlsx();const wb=buildEia162();const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await doSave('环评专用表.xlsx',new Blob([out],{type:'application/octet-stream'}));}
+ catch(e){toast('导出环评专用表失败：'+e.message);}
+}
 /* ================= 启动 ================= */
 const localDl = { save: async ({ filename, data }) => {
   const b = data instanceof Blob ? data : new Blob([data], { type: 'application/json' });
@@ -908,7 +944,7 @@ function init() {
   setTimeout(() => { loadXlsx().catch(() => {}); }, 2500);
 }
 U.snap = snap; U.toast = toast; U.save = doSave; U.loadXlsx = loadXlsx;
-window.EIAUI.dbg = { toast, parseEq, exportXlsx, sheetFrom, loadXlsx };
+window.EIAUI.dbg = { toast, parseEq, exportXlsx, buildEia162, sheetFrom, loadXlsx };
 window.D13boot=init;
 })();
 
