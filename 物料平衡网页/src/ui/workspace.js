@@ -319,6 +319,7 @@ function compactResult168(C,body,head,tail,cls=''){
  return markup.replace(/<table class="mx" style="min-width:[^"]*">/,'<table class="mx" style="width:'+cols.reduce((a,b)=>a+b,0)+'ch;min-width:0">').replace(/<colgroup>[\s\S]*?<\/colgroup>/,'<colgroup>'+cols.map(n=>'<col style="width:'+n+'ch">').join('')+'</colgroup>');
 }
 const kinds=[...['卸料','转运','反应'].map(s=>[s,s+'废气']),['其他损耗','其他损耗']]
+function pendingNameEditor146(u,r){return '<div class="local146-name"><label>待分配物料名称 '+field('pendingName',pending146(u,r).name,'本工序待分配整股物料名称',false,'maxlength="80"')+'</label></div>'}
 function outputUI(u,x,r,partsOnly=false){
  const stopped=r.faults.length>0,calc=[];if(x.outletMigration161)return boxErr([x.outletMigration161]);
  const header=`<div class="line bar14"><h3>B1 分配前工艺废气及其他损耗</h3>${btn('addGroup','新增位置','plus','ghost')}</div>`
@@ -355,7 +356,7 @@ function outputUI(u,x,r,partsOnly=false){
  }
  const heads=native?['釜内物质','待分离',...u.outlets.map(o=>h(o.name)+' 权重'),'损耗 %','方式']:['釜内物质','待分配','气 %','固 %','液 %（自动）','合计']
  rows+=row(['釜内量合计',tdInline(sum(r.cur),{type:'unit',uid:u.id,field:'cur'}),...heads.slice(2).map(()=>'')],'total13')
- const editor='<div class="local146-name"><label>待分配物料名称 '+field('pendingName',pending146(u,r).name,'本工序待分配整股物料名称',false,'maxlength="80"')+'</label></div>'+wrap13(heads,rows,'split13')+`<p class="footline">${native?'按设备参数计算，可逐物质改为权重分配。手填权重按行归一化。':'气、固为出口编号，液出口自动补足至 100%；与物料实际相态、去向无关。'}</p>`
+ const editor=pendingNameEditor146(u,r)+wrap13(heads,rows,'split13')+`<p class="footline">${native?'按设备参数计算，可逐物质改为权重分配。手填权重按行归一化。':'气、固为出口编号，液出口自动补足至 100%；与物料实际相态、去向无关。'}</p>`
  const cardList=u.outlets.map((o,j)=>{
    const parts=r.outs[j],mass=sum(parts),ratio=o.goal>0&&mass>0?o.goal/mass:0
    const phase=''
